@@ -574,6 +574,7 @@ function updateTicket(){
   const m=M[ui.sym],v=validate(),t=v.t;
   $('#tBid').textContent=px2(m.bid);$('#tAsk').textContent=px2(m.ask);
   $('#tdTitle').textContent=(T.side==='buy'?'Buy ':'Sell ')+ui.sym;
+  const ltp=m.price>0?px2(m.price):'–';$('#sBuy').textContent='Buy '+ltp;$('#sSell').textContent='Sell '+ltp; // current price on the side buttons
   const q=t.qty>0?t.qty:0,ref=v.ref>0?v.ref:0;
   $('#sPx').textContent=ref?px2(ref):'–';
   $('#sVal').textContent=money(q*ref*uf(ui.sym));
