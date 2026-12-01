@@ -498,6 +498,7 @@ function renderQuick(){
   const m=M[ui.sym];if(!m)return;
   const s=$('#qSellPx'),b=$('#qBuyPx');
   if(s)s.textContent=m.bid?px2(m.bid):'–';if(b)b.textContent=m.ask?px2(m.ask):'–';
+  const qq=$('#qQty');if(qq&&document.activeElement!==qq)qq.value=$('#qty').value; // keep in step with the Trade panel
 }
 // instant market order: same checks as the Trade panel, and the panel's side and type are left as they were
 function instantOrder(side){
@@ -1380,6 +1381,8 @@ function bindTrade(){
   $('#posbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
   $('#pbClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
   $('#qSell').onclick=()=>instantOrder('sell');
+  $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value});
+  $('#qty').addEventListener('input',e=>{const qq=$('#qQty');if(qq)qq.value=e.target.value});
   $('#qBuy').onclick=()=>instantOrder('buy');
   const cm=$('#ctxmenu');
   $('.cwrap').addEventListener('contextmenu',openCtx);
