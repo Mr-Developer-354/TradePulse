@@ -16,6 +16,8 @@ npm start
 
 Open http://localhost:3000. Opening `index.html` directly will not work.
 
+**GitHub Pages:** the page at https://mr-developer-354.github.io/TradePulse/ needs the price proxy in `worker/` to show live prices. See `worker/README.md`.
+
 ## Modes
 
 Use the **India / Forex** switch in the header. Each mode has its own account, orders and history.
@@ -35,6 +37,7 @@ tradepulse/
 ├── index.html      Page layout (header with chart controls, tabbed watchlist/order-ticket side panel, chart, account tabs, settings dialog)
 ├── css/styles.css  Theme tokens (light/dark) and layout
 ├── js/app.js       All application logic
+├── worker/         Cloudflare Worker price proxy for the GitHub Pages site
 ├── package.json
 └── README.md
 ```

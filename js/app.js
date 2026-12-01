@@ -69,9 +69,12 @@ const M={};
 const OFF=-new Date().getTimezoneOffset()*60; // chart axis in the browser's local time
 function setBA(m){const h=S.spr/2e4;m.bid=m.price*(1-h);m.ask=m.price*(1+h)}
 const HIST={'1m':'1m|5d','5m':'5m|1mo','15m':'15m|1mo','1h':'60m|3mo','1D':'1d|1y'};
+// Where the price API lives. Empty = this server (Start.bat / npm start).
+// For the GitHub Pages site, set it to your Worker URL, e.g. 'https://tradepulse-api.your-name.workers.dev'
+const API_BASE='';
 async function api(path){
   let r;
-  try{r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(20000)})}
+  try{r=await fetch(API_BASE+path,{cache:'no-store',signal:AbortSignal.timeout(20000)})}
   catch(e){throw new Error(e.name==='TimeoutError'?'server did not answer in 20s':'cannot reach the local server (is Start.bat still running?)')}
   if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();if(j.error)m=j.error}catch(e){}throw new Error(m)}
   return r.json();
@@ -81,7 +84,7 @@ function banner(msg){
   if(!msg){if(b)b.hidden=true;return}
   if(!b){b=document.createElement('div');b.id='feedBanner';b.setAttribute('role','alert');document.body.prepend(b)}
   b.hidden=false;
-  b.innerHTML='<b>Live prices are not loading.</b> '+msg.replace(/</g,'&lt;')+' <span>Retrying automatically. To see the raw response open <a href="/api/quotes?symbols=TCS.NS,EURUSD=X" target="_blank">/api/quotes</a>.</span>';
+  b.innerHTML='<b>Live prices are not loading.</b> '+msg.replace(/</g,'&lt;')+' <span>Retrying automatically. To see the raw response open <a href="'+API_BASE+'/api/quotes?symbols=TCS.NS,EURUSD=X" target="_blank">/api/quotes</a>.</span>';
 }
 function setStatus(t,bad,tip){const el=document.querySelector('.brand small');if(el){el.textContent=t;el.style.color=bad?'var(--down)':'';el.title=tip||t}}
 function feed(){const m=M[ui.sym],st=m&&m.open===false?'market closed':'live';setStatus(CFG[MODE].name+' · '+st,false,CFG[MODE].name+' · '+st+' · '+CFG[MODE].src)} // short label, full source details in the tooltip
