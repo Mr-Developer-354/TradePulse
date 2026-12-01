@@ -350,7 +350,7 @@ button.bs:hover{background:var(--panel2)}
 .ghost.sell{--c:var(--down);--on-c:var(--on-down)}
 .ghost span{position:absolute;right:6px;bottom:3px;padding:1px 6px;border-radius:4px;background:var(--c,var(--ink));color:var(--on-c,var(--panel));font-size:11px;white-space:nowrap}
 body.placing,body.placing *{cursor:grabbing!important}
-.dtools{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;max-height:calc(100% - 16px);overflow-y:auto;scrollbar-width:none;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-left:none;border-radius:0 8px 8px 0}
+.dtools{position:absolute;left:0;top:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;overflow-y:auto;scrollbar-width:none;background:var(--panel);border:0;border-right:1px solid var(--line)}
 .dtools::-webkit-scrollbar{display:none}
 .dt{display:grid;place-items:center;width:28px;height:28px;padding:0;flex:none;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted)}
 .dt:hover{color:var(--ink);background:var(--panel2)}
