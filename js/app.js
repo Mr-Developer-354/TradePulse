@@ -812,11 +812,13 @@ function setBookH(h,persist){
   document.documentElement.style.setProperty('--bookH',h+'px');
   ui.bookH=h;if(persist)save();
 }
-function setSide(w,persist){ // Markets and Trade take turns in the same side panel
-  if(w!=='ticket')w='watch';
+// the order ticket is a popup now; the sidebar always shows Markets
+function openTicket(){const d=$('#tdlg');if(d&&!d.open)d.showModal()}
+function setSide(w,persist){
+  if(w==='ticket'&&persist)openTicket();
+  w='watch';
   ui.side=w;
-  const a=$('#pane-watch'),b=$('#pane-ticket');
-  if(a)a.hidden=w!=='watch';if(b)b.hidden=w!=='ticket';
+  const a=$('#pane-watch');if(a)a.hidden=false;
   $$('.stabs .st').forEach(x=>x.setAttribute('aria-selected',x.dataset.side===w));
   if(persist)save();
 }
@@ -1401,7 +1403,10 @@ function bindTrade(){
     $('#qSell').title=on?'Sell now at market (quantity from the Trade panel)':'Sell: open the order ticket';$('#qBuy').title=on?'Buy now at market (quantity from the Trade panel)':'Buy: open the order ticket'};
   ib.addEventListener('click',()=>{ui.instant=!ui.instant;save();applyInstant()});
   applyInstant();
-  $('#qSell').onclick=()=>{if(ui.instant)instantOrder('sell');else{setSide('ticket',true);$('#sSell').click()}};
+  // the order ticket moves into the popup dialog (its controls keep their ids)
+  $('#tdBody').appendChild($('#pane-ticket'));$('#pane-ticket').hidden=false;
+  $('#tdClose').onclick=()=>$('#tdlg').close();
+  $('#qSell').onclick=()=>{if(ui.instant)instantOrder('sell');else{openTicket();$('#sSell').click()}};
   $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value});
   $('#qty').addEventListener('input',e=>{for(const id of ['#qQty','#qPopIn']){const el=$(id);if(el)el.value=e.target.value};rememberQty(e.target.value)});
   // chart quantity box: opens the keypad popover; typing syncs the other boxes without rounding
@@ -1416,7 +1421,7 @@ function bindTrade(){
   $('#qpReset').addEventListener('click',()=>setQty(M[ui.sym].info.dq));
   document.addEventListener('pointerdown',e=>{if(!qp.contains(e.target)&&!e.target.closest('#qQty'))qp.hidden=true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')qp.hidden=true});
-  $('#qBuy').onclick=()=>{if(ui.instant)instantOrder('buy');else{setSide('ticket',true);$('#sBuy').click()}};
+  $('#qBuy').onclick=()=>{if(ui.instant)instantOrder('buy');else{openTicket();$('#sBuy').click()}};
   const cm=$('#ctxmenu');
   $('.cwrap').addEventListener('contextmenu',openCtx);
   cm.addEventListener('click',e=>{

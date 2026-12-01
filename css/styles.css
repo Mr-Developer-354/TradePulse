@@ -210,6 +210,10 @@ dialog p{margin:0;color:var(--muted);font-size:12px}
 .ctools .dsel{width:auto;height:30px;padding:0 8px;cursor:pointer}
 .qtrade[hidden]{display:none}
 .qqwrap[hidden]{display:none}
+.tdlg{padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(360px,92vw);max-height:90vh;overflow:auto;box-shadow:0 12px 36px rgba(0,0,0,.45)}
+.tdlg::backdrop{background:rgba(0,0,0,.4)}
+.tdlg-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tdlg-head h3{margin:0;font-size:14px;font-weight:600}
 .ibtn.on{border-color:var(--accent);color:var(--accent)}
 .qtrade{position:absolute;top:36px;left:12px;z-index:4;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .qtrade>*{flex:none}
