@@ -1394,6 +1394,11 @@ function bindTrade(){
   [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']].forEach(([id,k])=>$('#'+id).addEventListener('pointerdown',e=>startProtect(k,e)));
   $('#posbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
   $('#pbClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
+  // header switch: show or hide the instant SELL / BUY row on the chart (remembered)
+  const ib=$('#instBtn'),qrow=document.querySelector('.qtrade');
+  const applyInstant=()=>{const on=!!ui.instant;qrow.hidden=!on;ib.classList.toggle('on',on);ib.setAttribute('aria-pressed',String(on));ib.textContent='Instant trading: '+(on?'On':'Off')};
+  ib.addEventListener('click',()=>{ui.instant=!ui.instant;save();applyInstant()});
+  applyInstant();
   $('#qSell').onclick=()=>instantOrder('sell');
   $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value});
   $('#qty').addEventListener('input',e=>{for(const id of ['#qQty','#qPopIn']){const el=$(id);if(el)el.value=e.target.value};rememberQty(e.target.value)});
