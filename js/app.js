@@ -508,7 +508,8 @@ function renderQuick(){
   const m=M[ui.sym];if(!m)return;
   const pi=$('#qPopIn');if(pi&&document.activeElement!==pi)pi.value=$('#qty').value;
   const s=$('#qSellPx'),b=$('#qBuyPx');
-  if(s)s.textContent=m.bid?px2(m.bid):'–';if(b)b.textContent=m.ask?px2(m.ask):'–';
+  const ltp=m.price>0?px2(m.price):'–'; // current price on both chart buttons
+  if(s)s.textContent=ltp;if(b)b.textContent=ltp;
   const qq=$('#qQty');if(qq&&document.activeElement!==qq)qq.value=$('#qty').value; // keep in step with the Trade panel
   fitQty();
 }
