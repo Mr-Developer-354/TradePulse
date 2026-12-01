@@ -488,8 +488,8 @@ function buildWatch(){
   const box=$('#wl');box.innerHTML='';
   SYMS.forEach(i=>{
     const b=document.createElement('button');b.type='button';b.className='wi';b.dataset.sym=i.s;
-    b.title=i.s+' · '+i.n;b.setAttribute('aria-label',i.s+' '+i.n);
-    b.innerHTML='<span class="r"><span class="px"></span><span class="chg"></span></span>';
+    b.setAttribute('aria-label',i.s+' '+i.n);
+    b.innerHTML='<span class="l"><b>'+i.s+'</b><small class="cn">'+i.n+'</small></span><span class="r"><span class="px"></span><span class="chg"></span></span>';
     b.addEventListener('click',()=>setSymbol(i.s));
     box.appendChild(b);wiEls[i.s]={b,px:b.querySelector('.px'),chg:b.querySelector('.chg')};
   });
