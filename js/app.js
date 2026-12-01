@@ -593,11 +593,9 @@ function applySide(s){
 }
 function syncBracket(){T.bracket=$('#slChk').checked||$('#tpChk').checked;$('#slRow').classList.toggle('off',!$('#slChk').checked);$('#slPx').disabled=!$('#slChk').checked;$('#tpRow').classList.toggle('off',!$('#tpChk').checked);$('#tpPx').disabled=!$('#tpChk').checked}
 function applyType(t){
-  T.type=t;$('#limRow').classList.toggle('off',t!=='limit');$('#limitPx').disabled=t==='market';$('#stpRow').classList.toggle('off',t!=='stop');$('#stopPx').disabled=t==='market';$('#trlRow').hidden=t!=='trail';
-  $('#tdKind').textContent={market:'Market order',limit:'Limit order',stop:'Stop order',trail:'Trailing stop order'}[t];
-  $('#mktChk').checked=t==='market';$('#mktNote').hidden=t!=='market';
+  T.type=t;$('#limRow').classList.toggle('off',t!=='limit');$('#limitPx').disabled=t==='market';$('#stpRow').classList.toggle('off',t!=='stop');$('#stopPx').disabled=t==='market';$('#trlRow').classList.toggle('off',t!=='trail');$('#trailVal').disabled=t!=='trail';$('#trailUnit').disabled=t!=='trail';$('#slChk').disabled=$('#tpChk').disabled=t==='trail';
+  $('#mktChk').checked=t==='market';$('#trgChk').checked=t==='stop';$('#tslChk').checked=t==='trail';$('#mktNote').hidden=t!=='market';
   if(t==='trail'){$('#slChk').checked=false;$('#tpChk').checked=false;if(!$('#trailVal').value)$('#trailVal').value='2'}
-  $('#brkRows').hidden=t==='trail';
   syncBracket();
   updateHint();
   const m=M[ui.sym];
@@ -623,6 +621,7 @@ function setSymbol(sym){
   const q=$('#qty');q.step=info.step;$('#alSym').textContent=sym;$('#alPx').value=(m.price*1.01).toFixed(PR());
   const storedQty=ui.qtys&&ui.qtys[sym];
   if(storedQty!=null)q.value=storedQty;else if(changed)q.value=info.dq; // last quantity used for this symbol
+  $('#qtyLbl').textContent='Qty (Lot: '+fq(sym,info.step)+')';$('#tickLbl').textContent='Price (Tick: '+MM().toFixed(PR())+')';
   if(changed){$('#limitPx').value='';$('#stopPx').value='';$('#slPx').value='';$('#tpPx').value='';
     if(T.type!=='market')applyType(T.type);if(T.bracket)seedBracket()}
   rebuild();renderAll(true);save();
@@ -1579,10 +1578,7 @@ function bind(){
   // ticket
   $('#sBuy').onclick=()=>{applySide('buy');if(T.bracket)seedBracket();if(T.type==='stop')$('#stopPx').value=(M[ui.sym].price*1.01).toFixed(PR());updateTicket()};
   $('#sSell').onclick=()=>{applySide('sell');if(T.bracket)seedBracket();if(T.type==='stop')$('#stopPx').value=(M[ui.sym].price*.99).toFixed(PR());updateTicket()};
-  $('#otype').onchange=e=>applyType(e.target.value);
   ['qty','limitPx','stopPx','slPx','tpPx'].forEach(id=>$('#'+id).addEventListener('input',updateTicket));
-  const stepBy=d=>{const i=M[ui.sym].info,s=i.step*(i.step<1?10:1);const v=Math.max(0,(parseFloat($('#qty').value)||0)+d*s);$('#qty').value=Number(v.toFixed(decs(i.step)));updateTicket()};
-  $('#qMinus').onclick=()=>stepBy(-1);$('#qPlus').onclick=()=>stepBy(1);
   $('#qchips').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const m=M[ui.sym],sgn=T.side==='buy'?1:-1,ref=sgn>0?m.ask:m.bid,st=m.info.step;
@@ -1591,8 +1587,8 @@ function bind(){
   });
   $('#slChk').onchange=$('#tpChk').onchange=()=>{syncBracket();if(T.bracket)seedBracket();updateTicket()};
   $('#mktChk').onchange=e=>applyType(e.target.checked?'market':'limit');
-  // order type follows the fields: Market price ticked = market, a trigger price = stop, otherwise limit
-  $('#stopPx').addEventListener('input',e=>{if(T.type!=='market')applyType(e.target.value.trim()?'stop':'limit')});
+  $('#trgChk').onchange=e=>applyType(e.target.checked?'stop':'limit');
+  $('#tslChk').onchange=e=>applyType(e.target.checked?'trail':'limit');
   $('#tdCancel').onclick=()=>$('#tdlg').close();
   $('#submit').onclick=submitOrder;
   $('#mpClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
@@ -1632,7 +1628,7 @@ function bind(){
   $('#ob').addEventListener('click',e=>{
     const r=e.target.closest('.obr');if(!r||!r.dataset.px)return;
     applySide(r.dataset.side==='a'?'buy':'sell');
-    $('#otype').value='limit';applyType('limit');
+    applyType('limit');
     $('#limitPx').value=parseFloat(r.dataset.px).toFixed(PR());updateTicket();
   });
   // theme

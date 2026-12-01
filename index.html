@@ -67,29 +67,33 @@
             <summary>Order book <span class="mut">simulated depth, click a price to fill a limit order</span></summary>
             <div id="ob" class="ob"></div>
           </details>
-          <select id="otype" hidden><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop</option><option value="trail">Trailing stop</option></select>
-          <div class="tdKind" id="tdKind">Market order</div>
-          <div class="two">
-            <label class="f">Quantity
-              <div class="qrow"><button type="button" id="qMinus" aria-label="Decrease quantity">−</button><input class="in" id="qty" type="number" inputmode="decimal" min="0" step="1" value="10"><button type="button" id="qPlus" aria-label="Increase quantity">+</button></div>
+          <div class="fgrid">
+            <label class="f" id="qtyWrap"><span id="qtyLbl">Qty (Lot: 1)</span>
+              <input class="in" id="qty" type="number" inputmode="decimal" min="0" step="1" value="10">
             </label>
-            <label class="f off" id="limRow">Price (tick)<input class="in" id="limitPx" type="number" inputmode="decimal" step="any" disabled></label>
+            <label class="f off" id="limRow"><span id="tickLbl">Price (Tick: 0.01)</span><input class="in" id="limitPx" type="number" inputmode="decimal" step="any" disabled></label>
+            <label class="f off" id="stpRow"><span>Trigger price</span><input class="in" id="stopPx" type="number" inputmode="decimal" step="any" disabled></label>
           </div>
           <div class="chips" id="qchips" aria-label="Quantity shortcuts"><button type="button" data-p="25">25%</button><button type="button" data-p="50">50%</button><button type="button" data-p="75">75%</button><button type="button" data-p="100">Max</button></div>
-          <label class="chk"><input type="checkbox" id="mktChk"> Market price</label>
-          <div class="two">
-            <label class="f off" id="stpRow">Trigger price<input class="in" id="stopPx" type="number" inputmode="decimal" step="any" disabled></label>
+          <div class="fgrid">
+            <div></div>
+            <label class="chk"><input type="checkbox" id="mktChk"> Market price</label>
+            <label class="chk"><input type="checkbox" id="trgChk"> Trigger buy</label>
           </div>
-          <div class="two" id="trlRow" hidden>
-            <label class="f">Trail by<input class="in" id="trailVal" type="number" inputmode="decimal" min="0" step="0.1"></label>
-            <label class="f">Unit<select id="trailUnit"><option value="pct">Percent</option><option value="abs">Amount</option></select></label>
+          <div class="fgrid" id="brkRows">
+            <label class="f off" id="slRow"><span>Stop loss</span><input class="in" id="slPx" type="number" inputmode="decimal" step="any" disabled></label>
+            <label class="f off" id="trlRow"><span>Trailing stop loss</span>
+              <div class="two"><input class="in" id="trailVal" type="number" inputmode="decimal" min="0" step="0.1"><select id="trailUnit"><option value="pct">%</option><option value="abs">Amount</option></select></div>
+            </label>
+            <label class="f off" id="tpRow"><span>Take profit</span><input class="in" id="tpPx" type="number" inputmode="decimal" step="any" disabled></label>
           </div>
-          <div class="two" id="brkRows">
-            <label class="f off" id="slRow"><span class="fh"><input type="checkbox" id="slChk"> Stop loss</span><input class="in" id="slPx" type="number" inputmode="decimal" step="any" disabled></label>
-            <label class="f off" id="tpRow"><span class="fh"><input type="checkbox" id="tpChk"> Take profit</span><input class="in" id="tpPx" type="number" inputmode="decimal" step="any" disabled></label>
+          <div class="fgrid">
+            <label class="chk"><input type="checkbox" id="slChk"> SL</label>
+            <label class="chk"><input type="checkbox" id="tslChk"> TSL</label>
+            <label class="chk"><input type="checkbox" id="tpChk"> TP</label>
           </div>
         </div>
-          <div class="tdRight">
+        <div class="tdRight">
           <dl class="sum">
             <dt>Estimated price</dt><dd id="sPx">–</dd>
             <dt>Order value</dt><dd id="sVal">–</dd>

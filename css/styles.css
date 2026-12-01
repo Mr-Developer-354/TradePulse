@@ -499,3 +499,10 @@ body.placing,body.placing *{cursor:grabbing!important}
 .tdlg-head .tdpx b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .tdlg.buy .tdlg-head .tdpx,.tdlg.sell .tdlg-head .tdpx{color:rgba(255,255,255,.85)}
 .tdlg.buy .tdlg-head .tdpx b,.tdlg.sell .tdlg-head .tdpx b{color:#FFFFFF}
+
+/* order ticket: three-column field grid matching the broker layout */
+#tdBody .fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start}
+#tdBody .fgrid .chk{font-size:12px;white-space:nowrap}
+#tdBody .fgrid .f span{white-space:normal;line-height:1.25}
+#tdBody .f.off input:disabled,#tdBody .f.off .in:disabled{background:repeating-linear-gradient(45deg,var(--panel2) 0 6px,transparent 6px 12px)}
+#tdBody .f.off .in:disabled{color:var(--muted)}
