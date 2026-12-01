@@ -475,3 +475,5 @@ body.placing,body.placing *{cursor:grabbing!important}
 .tdlg-head .sidebtns button[aria-pressed="true"]{background:#FFFFFF}
 .tdlg.buy .tdlg-head .sidebtns button[aria-pressed="true"]{color:var(--accent)}
 .tdlg.sell .tdlg-head .sidebtns button[aria-pressed="true"]{color:var(--down)}
+/* order ticket: warning messages (e.g. market closed) sit on the right */
+#tdBody .msg{text-align:right}
