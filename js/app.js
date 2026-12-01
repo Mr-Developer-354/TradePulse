@@ -1241,6 +1241,41 @@ function placeUp(e){
   if(P.price!=null)dropOrder(P.side,P.price);
 }
 function placeCancel(){if(PLACE)cleanupPlace()}
+
+/* ---------- drag TP / SL / trailing stop from the position bar onto the chart ---------- */
+const PROT_NAME={tp:'Take profit',sl:'Stop loss',trail:'Trailing stop'};
+let PROT=null;
+function startProtect(kind,e){
+  if(e.button||!S.pos[ui.sym])return;
+  e.preventDefault();
+  PROT={kind,pid:e.pointerId,price:null};
+  document.body.classList.add('placing');
+  window.addEventListener('pointermove',protMove);
+  window.addEventListener('pointerup',protUp);
+  window.addEventListener('pointercancel',protCancel);
+}
+function protMove(e){
+  if(!PROT)return;
+  const r=$('#dsvg').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=$('#ghost');
+  const p=x>=0&&x<=r.width&&y>=0&&y<=r.height?yToP(y):null;
+  PROT.price=p==null?null:rpx(p);
+  if(PROT.price==null){g.hidden=true;return}
+  g.hidden=false;g.className='ghost';g.style.setProperty('--c',css(PROT.kind==='tp'?'--up':'--down'));
+  g.style.top=y+'px';g.style.right=psW()+'px';
+  g.querySelector('span').textContent=PROT_NAME[PROT.kind]+' @ '+px2(PROT.price);
+}
+function cleanupProtect(){
+  PROT=null;document.body.classList.remove('placing');
+  window.removeEventListener('pointermove',protMove);window.removeEventListener('pointerup',protUp);window.removeEventListener('pointercancel',protCancel);
+  const g=$('#ghost');if(g)g.hidden=true;
+}
+function protUp(){
+  if(!PROT)return;
+  const P=PROT;cleanupProtect();
+  if(P.price!=null)addProtect(P.kind,P.price);
+  renderAll(true);
+}
+function protCancel(){if(PROT)cleanupProtect()}
 function renderOverlay(){renderDraw();renderTrade();renderPosBar()}
 
 /* ---------- chart settings (TradingView-style options) ---------- */
@@ -1268,8 +1303,9 @@ function addProtect(kind,atPx){
   const ref=long?m.bid:m.ask;
   const o={sym,side,qty:q,reduceOnly:true,tag};
   if(kind==='trail'){
-    const abs=$('#trailUnit').value==='abs';
-    const v=abs?(parseFloat($('#trailVal').value)||1):Math.min(49,Math.max(.1,parseFloat($('#trailVal').value)||1));
+    const dragged=atPx!=null; // dropped on the chart: its distance from the price is the trail
+    const abs=dragged||$('#trailUnit').value==='abs';
+    const v=dragged?(rpx(Math.abs(atPx-ref))||1):abs?(parseFloat($('#trailVal').value)||1):Math.min(49,Math.max(.1,parseFloat($('#trailVal').value)||1));
     if(abs&&v>=ref){toast('Trail amount must be smaller than the price','err');return}
     const st=abs?(long?ref-v:ref+v):(long?ref*(1-v/100):ref*(1+v/100));
     Object.assign(o,{type:'trail',trailMode:abs?'abs':'pct',trailVal:v,ext:ref,stop:rpx(st)});
@@ -1318,6 +1354,7 @@ function bindTrade(){
   $('#pbTp').onclick=()=>addProtect('tp');
   $('#pbSl').onclick=()=>addProtect('sl');
   $('#pbTr').onclick=()=>addProtect('trail');
+  [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']].forEach(([id,k])=>$('#'+id).addEventListener('pointerdown',e=>startProtect(k,e)));
   $('#pbClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
   const cm=$('#ctxmenu');
   $('.cwrap').addEventListener('contextmenu',openCtx);
