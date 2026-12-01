@@ -366,7 +366,7 @@ body.placing,body.placing *{cursor:grabbing!important}
 #cdlg .chk{display:flex;align-items:center;gap:8px;color:var(--ink);cursor:pointer}
 
 /* position bar, right-click menu */
-.posbar{position:absolute;top:40px;right:8px;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--panel) 94%,transparent);font-size:12px;color:var(--muted)}
+.posbar{position:absolute;top:0;right:70px;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--panel) 94%,transparent);font-size:12px;color:var(--muted)}
 .posbar b{font-weight:600}
 .posbar .sm{font-size:12px;padding:2px 8px}
 .ctxmenu{position:absolute;z-index:30;min-width:180px;display:flex;flex-direction:column;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3)}

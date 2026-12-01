@@ -1288,9 +1288,14 @@ function addProtect(kind,atPx){
 }
 function renderPosBar(){
   const bar=$('#posbar');if(!bar)return;
-  const p=S.pos[ui.sym];bar.hidden=!p;if(!p)return;
+  const p=S.pos[ui.sym];if(!p){bar.hidden=true;return}
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
   $('#pbText').innerHTML=(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' @ '+px2(p.avg)+' · <b class="'+cls(pl)+'">'+smoney(pl)+'</b>';
+  // sit the bar on the position's average-price line; hide it if that price is off the chart
+  bar.hidden=false;
+  const y=pToY(p.avg),H=bar.parentElement.clientHeight;
+  if(y==null||y<0||y>H){bar.hidden=true;return}
+  bar.style.top=Math.max(0,Math.min(y-bar.offsetHeight/2,H-bar.offsetHeight))+'px';
 }
 
 /* ---------- right-click menu on the chart ---------- */
