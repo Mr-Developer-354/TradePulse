@@ -1,9 +1,0 @@
-{
-  "name": "tradepulse",
-  "version": "2.1.0",
-  "description": "Paper trading on real market data: India (NSE) and Forex modes",
-  "private": true,
-  "engines": { "node": ">=18" },
-  "scripts": { "start": "node server.js" },
-  "license": "MIT"
-}

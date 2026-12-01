@@ -75,7 +75,7 @@ const API_BASE='https://tradepulse-api.mr-developer354.workers.dev';
 async function api(path){
   let r;
   try{r=await fetch(API_BASE+path,{cache:'no-store',signal:AbortSignal.timeout(20000)})}
-  catch(e){throw new Error(e.name==='TimeoutError'?'server did not answer in 20s':'cannot reach the local server (is Start.bat still running?)')}
+  catch(e){throw new Error(e.name==='TimeoutError'?'server did not answer in 20s':'cannot reach the price server (check your connection and reload)')}
   if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();if(j.error)m=j.error}catch(e){}throw new Error(m)}
   return r.json();
 }

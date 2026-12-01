@@ -1,7 +1,7 @@
 # Price proxy (Cloudflare Worker)
 
-GitHub Pages only serves static files, so the live prices need this small proxy. It serves the same
-`/api/quotes` and `/api/history` endpoints as `server.js`, and only allows browser calls from your Pages site and localhost.
+GitHub Pages only serves static files, so the live prices need this small proxy. It serves the
+`/api/quotes` and `/api/history` endpoints, and only allows browser calls from your Pages site and localhost.
 
 ## Deploy (free Cloudflare account)
 
@@ -24,5 +24,5 @@ Commit and push. GitHub Pages republishes in about a minute. Open https://mr-dev
 ## Notes
 
 - To allow another site, set the `ALLOWED_ORIGINS` variable in the Worker settings (comma-separated origins).
-- Yahoo Finance's free feed can occasionally rate-limit or block requests from cloud IPs. If prices stop, use `Start.bat` locally.
+- Yahoo Finance's free feed can occasionally rate-limit or block requests from cloud IPs. If prices stop for a while, wait and reload.
 - The data is the same free Yahoo feed described in the main README. Paper trading only.

@@ -2,21 +2,9 @@
 
 A paper trading terminal on **real market prices** (not simulated), with India (NSE) and Forex modes, live candlestick charts, an order engine and performance analytics. Orders are paper only: nothing reaches a broker.
 
-## Run it
+## Use it
 
-Needs Node 18+ (no npm install). The small server proxies Yahoo Finance, because browsers can't call it directly.
-
-**Windows:** double-click `Start.bat`. It starts the server and opens the page in your browser. Keep its window open while trading.
-
-**Any OS:**
-
-```bash
-npm start
-```
-
-Open http://localhost:3000. Opening `index.html` directly will not work.
-
-**GitHub Pages:** the page at https://mr-developer-354.github.io/TradePulse/ needs the price proxy in `worker/` to show live prices. See `worker/README.md`.
+Open https://mr-developer-354.github.io/TradePulse/ in a browser. Prices come from a small Cloudflare Worker in `worker/` (see `worker/README.md`), which the page calls through `API_BASE` in `js/app.js`.
 
 ## Modes
 
@@ -27,18 +15,16 @@ Use the **India / Forex** switch in the header. Each mode has its own account, o
 
 ## Data accuracy
 
-Prices come from Yahoo Finance's free chart feed, polled every 4 seconds. Forex is near real time. **NSE quotes can lag about 15 minutes.** Bid/ask is not provided, so it is derived from the spread setting (basis points). Fills use that synthetic bid/ask, not a live order book, so the order book panel is hidden. For true real-time Indian data, replace `quote()` and `history()` in `server.js` with a broker API (Zerodha Kite, Upstox, Angel One, Fyers; needs your keys, kept server side). For forex, OANDA's practice API is a good fit.
+Prices come from Yahoo Finance's free chart feed, polled every 4 seconds. Forex is near real time. **NSE quotes can lag about 15 minutes.** Bid/ask is not provided, so it is derived from the spread setting (basis points). Fills use that synthetic bid/ask, not a live order book, so the order book panel is hidden. For true real-time Indian data, replace `quote()` and `history()` in `worker/src/index.js` with a broker API (Zerodha Kite, Upstox, Angel One, Fyers; needs your keys, kept server side). For forex, OANDA's practice API is a good fit.
 
 ## Project structure
 
 ```
 tradepulse/
-├── server.js       Static server + Yahoo Finance proxy (/api/quotes, /api/history)
 ├── index.html      Page layout (header with chart controls, tabbed watchlist/order-ticket side panel, chart, account tabs, settings dialog)
 ├── css/styles.css  Theme tokens (light/dark) and layout
 ├── js/app.js       All application logic
-├── worker/         Cloudflare Worker price proxy for the GitHub Pages site
-├── package.json
+├── worker/         Cloudflare Worker: Yahoo Finance proxy (/api/quotes, /api/history)
 └── README.md
 ```
 
@@ -59,6 +45,7 @@ tradepulse/
 | What | Look for |
 |---|---|
 | Add or edit symbols (Yahoo tickers) | `CFG.in.syms` / `CFG.fx.syms` |
+| Price API address | `API_BASE` (near the top of `js/app.js`) |
 | Symbols, currency, start balance, leverage, fees | `CFG` at the top of app.js |
 | Order execution rules | `execute()`, `processOrders()` (limit, stop, trailing), `marginCheck()` |
 | Alerts | `addAlert()`, `checkAlerts()` |
