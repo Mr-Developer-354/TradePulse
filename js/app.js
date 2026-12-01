@@ -10,7 +10,7 @@ const TF_BARS={'1m':600,'5m':500,'15m':500,'1h':500,'1D':400};
 const TF_SPEED={'1m':4,'5m':4,'15m':4,'1h':2,'1D':1};
 const YEAR=31536000;
 const SIGT=Math.sqrt(TICK_MS/1000*4/YEAR);
-const MODE=localStorage.getItem('dryrun.mode')==='fx'?'fx':'in';
+const MODE=localStorage.getItem('tradepulse.mode')==='fx'?'fx':'in';
 const CFG={
  in:{name:'India',cur:'₹',loc:'en-IN',bal:1000000,lev:[1,5],fee:20,spr:2,src:'NSE via Yahoo Finance (can lag ~15 min)',
   syms:[['RELIANCE','Reliance Industries','RELIANCE.NS'],['TCS','Tata Consultancy','TCS.NS'],['HDFCBANK','HDFC Bank','HDFCBANK.NS'],['INFY','Infosys','INFY.NS'],['ICICIBANK','ICICI Bank','ICICIBANK.NS'],['SBIN','State Bank of India','SBIN.NS'],['BHARTIARTL','Bharti Airtel','BHARTIARTL.NS'],['ITC','ITC Ltd','ITC.NS'],['LT','Larsen & Toubro','LT.NS'],['NIFTYBEES','Nifty 50 ETF','NIFTYBEES.NS']]},
@@ -43,7 +43,7 @@ function toast(msg,kind){
 }
 
 /* ---------- state & persistence ---------- */
-const KEY='dryrun.v2.'+MODE;
+const KEY='tradepulse.v2.'+MODE;
 const defaults=()=>({cash:CFG[MODE].bal,start:CFG[MODE].bal,lev:CFG[MODE].lev[0],fee:CFG[MODE].fee,spr:CFG[MODE].spr,pos:{},orders:[],hist:[],eq:[],nextId:1,realized:0,alerts:[]});
 let S=defaults();
 let saved={};
@@ -861,7 +861,7 @@ const IND_NAMES={vol:'Volume',sma:'SMA 20',ema:'EMA 50',bb:'Bollinger Bands',rsi
 function fillIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC[e.dataset.ic]||''})}
 
 /* ---------- drawing tools, chart settings and trading on the chart ---------- */
-const DRAW_KEY='dryrun.draw.v1.'+MODE; // drawings are kept per symbol in this browser, apart from the account
+const DRAW_KEY='tradepulse.draw.v1.'+MODE; // drawings are kept per symbol in this browser, apart from the account
 const DR_TOOLS={trend:'Trend line: drag from start to end (Esc to cancel)',ray:'Ray: drag to set the direction (Esc to cancel)',ext:'Extended line: drag to set the slope (Esc to cancel)',hline:'Horizontal line: click a price (Esc to cancel)',vline:'Vertical line: click a time (Esc to cancel)',cross:'Cross line: click where it crosses (Esc to cancel)',rect:'Rectangle: drag across the area (Esc to cancel)',ellipse:'Ellipse: drag across the area (Esc to cancel)',brush:'Brush: drag to draw freehand (Esc to cancel)',fib:'Fib retracement: drag from the start to the end of the move (Esc to cancel)',measure:'Measure: drag to read the change (Esc to cancel)',text:'Text note: click where it goes (Esc to cancel)'};
 const DCOL={trend:'var(--accent)',ray:'var(--accent)',ext:'var(--accent)',hline:'var(--c1)',vline:'var(--c1)',cross:'var(--c1)',rect:'var(--accent)',ellipse:'var(--accent)',brush:'var(--accent)',fib:'var(--c2)',measure:'var(--ink)',text:'var(--ink)'};
 const FIB_LV=[0,.236,.382,.5,.618,.786,1];
@@ -1428,7 +1428,7 @@ function bindDraw(){
 
 /* ---------- events ---------- */
 function bind(){
-  $$('#modeSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m===MODE)return;save();localStorage.setItem('dryrun.mode',b.dataset.m);location.reload()}});
+  $$('#modeSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m===MODE)return;save();localStorage.setItem('tradepulse.mode',b.dataset.m);location.reload()}});
   // timeframe, chart type, indicators (dropdowns)
   const tfSel=$('#tfSel');
   Object.keys(TFS).forEach(tf=>{const o=document.createElement('option');o.value=tf;o.textContent=tf;tfSel.appendChild(o)});
