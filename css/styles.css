@@ -373,6 +373,7 @@ body.placing,body.placing *{cursor:grabbing!important}
 .posbar .sm{font-size:12px;padding:2px 8px}
 .posbar .sm{display:none}
 .posbar:hover .sm,.posbar:focus-within .sm{display:inline-block}
+.posbar .sm.done{display:none!important}
 .posbar[hidden]{display:none}
 .ctxmenu{position:absolute;z-index:30;min-width:180px;display:flex;flex-direction:column;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .ctxmenu button{text-align:left;height:30px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--ink);white-space:nowrap}
