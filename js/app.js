@@ -1307,7 +1307,7 @@ function openCtx(e){
   const p=rpx(raw),pos=S.pos[ui.sym],box=$('#ctxmenu');
   const items=[['buy','Buy at '+px2(p)],['sell','Sell at '+px2(p)],['alert','Alert at '+px2(p)]];
   if(pos){items.push(['tp','Take profit at '+px2(p)],['sl','Stop loss at '+px2(p)])}
-  items.push(['reset','Reset chart view']);
+  items.push(['reset','Reset chart view'],['chart','Chart settings…']);
   box.innerHTML=items.map(([a,l])=>'<button type="button" data-act="'+a+'">'+escH(l)+'</button>').join('');
   box.dataset.px=p;
   box.style.left=Math.max(0,Math.min(x,r.width-190))+'px';
@@ -1328,6 +1328,7 @@ function bindTrade(){
     else if(a==='alert'){addAlert(ui.sym,px)}
     else if(a==='tp'||a==='sl')addProtect(a,px);
     else if(a==='reset')rebuild();
+    else if(a==='chart'){fillChartSettings();$('#cdlg').showModal();return}
     renderAll(true);
   });
   document.addEventListener('pointerdown',e=>{if(!cm.contains(e.target))cm.hidden=true});
