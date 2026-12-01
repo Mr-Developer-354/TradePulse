@@ -70,8 +70,8 @@ button{cursor:pointer}
 .wi[aria-current="true"]{background:var(--panel2);border-left-color:var(--accent)}
 .wi b{font-weight:600}
 .wi small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
-.wi .r{text-align:right}
-.wi .px{display:block;transition:color .5s}
+.wi .r{display:flex;align-items:baseline;gap:10px;white-space:nowrap;text-align:right}
+.wi .px{transition:color .5s}
 .wi .px.u{color:var(--up);transition:none}.wi .px.d{color:var(--down);transition:none}
 .wi .chg{font-size:11px}
 @media (max-width:1099px){
