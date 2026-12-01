@@ -1119,13 +1119,13 @@ function pillEl(o){
 }
 function renderTrade(){
   const box=$('#tlayer');if(!box||!SR.main)return;
-  const H=$('#dsvg').getBoundingClientRect().height,right=(psW()+6)+'px',want={};
+  const H=$('#dsvg').getBoundingClientRect().height,want={};
   for(const o of S.orders){
     if(o.sym!==ui.sym)continue;
     const price=o.type==='limit'?o.limit:o.stop;
     if(!(price>0))continue;
     const el=pillEl(o);want[o.id]=1;
-    el.style.right=right;
+    el.style.left='12px';el.style.right='auto'; // order labels sit on the chart's left edge, 12px in
     if(TDRAG&&TDRAG.oid===o.id)continue; // while dragging, the pointer decides where it sits
     let y=pToY(price),edge='';
     if(y==null)continue;
