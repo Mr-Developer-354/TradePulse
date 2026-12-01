@@ -533,7 +533,7 @@ function renderWatch(){
 /* ---------- ticket ---------- */
 const T={side:'buy',type:'market',bracket:false};
 function readTicket(){
-  return {qty:parseFloat($('#qty').value),limit:parseFloat($('#limitPx').value),stop:parseFloat($('#stopPx').value),sl:parseFloat($('#slPx').value),tp:parseFloat($('#tpPx').value),trail:parseFloat($('#trailVal').value),unit:$('#trailUnit').value};
+  return {qty:parseFloat($('#qty').value),limit:parseFloat($('#limitPx').value),stop:parseFloat($('#stopPx').value),sl:$('#slChk').checked?parseFloat($('#slPx').value):NaN,tp:$('#tpChk').checked?parseFloat($('#tpPx').value):NaN,trail:parseFloat($('#trailVal').value),unit:$('#trailUnit').value};
 }
 function validate(){
   const t=readTicket(),m=M[ui.sym],side=T.side,sgn=side==='buy'?1:-1,step=m.info.step;
@@ -573,11 +573,13 @@ function validate(){
 function updateTicket(){
   const m=M[ui.sym],v=validate(),t=v.t;
   $('#tBid').textContent=px2(m.bid);$('#tAsk').textContent=px2(m.ask);
+  $('#tdTitle').textContent=(T.side==='buy'?'Buy ':'Sell ')+ui.sym;
   const q=t.qty>0?t.qty:0,ref=v.ref>0?v.ref:0;
   $('#sPx').textContent=ref?px2(ref):'–';
   $('#sVal').textContent=money(q*ref*uf(ui.sym));
   $('#sMar').textContent=T.type==='trail'?'–':money(q*ref*uf(ui.sym)/S.lev);
   $('#sFee').textContent=money(S.fee);
+  $('#sAvl').textContent=money(Math.max(0,equity()-marginUsed())*S.lev);
   const old=S.pos[ui.sym]?S.pos[ui.sym].qty:0,nq=Math.round((old+v.sgn*q)*1e6)/1e6;
   $('#sAft').textContent=nq===0?'Flat':(nq>0?'Long ':'Short ')+fq(ui.sym,Math.abs(nq));
   $('#tmsg').textContent=v.msg||'';
@@ -587,12 +589,16 @@ function updateTicket(){
   sub.textContent=pre+(T.side==='buy'?'Buy ':'Sell ')+(q?fq(ui.sym,q)+' ':'')+ui.sym;
 }
 function applySide(s){
-  T.side=s;$('#sBuy').setAttribute('aria-pressed',s==='buy');$('#sSell').setAttribute('aria-pressed',s==='sell');updateTicket();
+  T.side=s;$('#tdlg').classList.toggle('buy',s==='buy');$('#tdlg').classList.toggle('sell',s==='sell');$('#sBuy').setAttribute('aria-pressed',s==='buy');$('#sSell').setAttribute('aria-pressed',s==='sell');updateTicket();
 }
+function syncBracket(){T.bracket=$('#slChk').checked||$('#tpChk').checked;$('#slRow').hidden=!$('#slChk').checked;$('#tpRow').hidden=!$('#tpChk').checked;$('#brkRows').hidden=!T.bracket}
 function applyType(t){
   T.type=t;$('#limRow').hidden=t!=='limit';$('#stpRow').hidden=t!=='stop';$('#trlRow').hidden=t!=='trail';
-  if(t==='trail'){T.bracket=false;$('#brk').checked=false;$('#brkRows').hidden=true;if(!$('#trailVal').value)$('#trailVal').value='2'}
-  $('#brkLbl').hidden=t==='trail';
+  $$('#otSegs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
+  $('#mktChk').checked=t==='market';$('#mktNote').hidden=t!=='market';
+  if(t==='trail'){$('#slChk').checked=false;$('#tpChk').checked=false;if(!$('#trailVal').value)$('#trailVal').value='2'}
+  $('#brkChks').hidden=t==='trail';
+  syncBracket();
   updateHint();
   const m=M[ui.sym];
   if(t==='limit'&&!$('#limitPx').value)$('#limitPx').value=m.price.toFixed(PR());
@@ -1584,7 +1590,10 @@ function bind(){
     const mx=maxQty(ui.sym,sgn,ref),q=Math.floor(mx*b.dataset.p/100/st+1e-9)*st;
     $('#qty').value=Number(q.toFixed(decs(st)));updateTicket();
   });
-  $('#brk').onchange=e=>{T.bracket=e.target.checked;$('#brkRows').hidden=!T.bracket;if(T.bracket)seedBracket();updateTicket()};
+  $('#slChk').onchange=$('#tpChk').onchange=()=>{syncBracket();if(T.bracket)seedBracket();updateTicket()};
+  $('#mktChk').onchange=e=>applyType(e.target.checked?'market':'limit');
+  $$('#otSegs button').forEach(b=>b.addEventListener('click',()=>{$('#otype').value=b.dataset.t;applyType(b.dataset.t)}));
+  $('#tdCancel').onclick=()=>$('#tdlg').close();
   $('#submit').onclick=submitOrder;
   $('#mpClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
   // tabs
@@ -1674,6 +1683,7 @@ if(ui.theme)document.documentElement.dataset.theme=ui.theme;
   setSide(ui.side);
   initResize();
   setSymbol(ui.sym);
+  applyType(T.type); // default order type: sets the Market tab and Market price box
   $$('.tabs button.t').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===ui.tab));
   ['positions','orders','alerts','history','perf'].forEach(t=>$('#tab-'+t).hidden=t!==ui.tab);
   dirty.orders=dirty.hist=true;

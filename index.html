@@ -71,33 +71,35 @@
             <button type="button" class="b" id="sBuy" aria-pressed="true">Buy</button>
             <button type="button" class="s" id="sSell" aria-pressed="false">Sell</button>
           </div>
-          <label class="f">Order type
-            <select id="otype"><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop</option><option value="trail">Trailing stop</option></select>
-          </label>
+          <div class="segs" id="otSegs" role="group" aria-label="Order type"><button type="button" data-t="market">Market</button><button type="button" data-t="limit">Limit</button><button type="button" data-t="stop">Stop</button><button type="button" data-t="trail">Trailing</button></div>
+          <select id="otype" hidden><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop</option><option value="trail">Trailing stop</option></select>
+          <label class="chk"><input type="checkbox" id="mktChk"> Market price</label>
           <label class="f">Quantity
             <div class="qrow"><button type="button" id="qMinus" aria-label="Decrease quantity">−</button><input class="in" id="qty" type="number" inputmode="decimal" min="0" step="1" value="10"><button type="button" id="qPlus" aria-label="Increase quantity">+</button></div>
           </label>
           <div class="chips" id="qchips" aria-label="Quantity shortcuts"><button type="button" data-p="25">25%</button><button type="button" data-p="50">50%</button><button type="button" data-p="75">75%</button><button type="button" data-p="100">Max</button></div>
-          <label class="f" id="limRow" hidden>Limit price<input class="in" id="limitPx" type="number" inputmode="decimal" step="any"></label>
-          <label class="f" id="stpRow" hidden>Stop price<input class="in" id="stopPx" type="number" inputmode="decimal" step="any"></label>
+          <label class="f" id="limRow" hidden>Price (limit)<input class="in" id="limitPx" type="number" inputmode="decimal" step="any"></label>
+          <label class="f" id="stpRow" hidden>Trigger price<input class="in" id="stopPx" type="number" inputmode="decimal" step="any"></label>
           <div class="two" id="trlRow" hidden>
             <label class="f">Trail by<input class="in" id="trailVal" type="number" inputmode="decimal" min="0" step="0.1"></label>
             <label class="f">Unit<select id="trailUnit"><option value="pct">Percent</option><option value="abs">Amount</option></select></label>
           </div>
-          <label class="chk" id="brkLbl"><input type="checkbox" id="brk"> Attach stop loss and take profit</label>
+          <div class="chkrow" id="brkChks"><label class="chk"><input type="checkbox" id="slChk"> Stop loss</label><label class="chk"><input type="checkbox" id="tpChk"> Take profit</label></div>
           <div class="two" id="brkRows" hidden>
-            <label class="f">Stop loss<input class="in" id="slPx" type="number" inputmode="decimal" step="any"></label>
-            <label class="f">Take profit<input class="in" id="tpPx" type="number" inputmode="decimal" step="any"></label>
+            <label class="f" id="slRow" hidden>Stop loss<input class="in" id="slPx" type="number" inputmode="decimal" step="any"></label>
+            <label class="f" id="tpRow" hidden>Take profit<input class="in" id="tpPx" type="number" inputmode="decimal" step="any"></label>
           </div>
           <dl class="sum">
             <dt>Estimated price</dt><dd id="sPx">–</dd>
             <dt>Order value</dt><dd id="sVal">–</dd>
             <dt>Margin needed</dt><dd id="sMar">–</dd>
+            <dt>Available</dt><dd id="sAvl">–</dd>
             <dt>Commission</dt><dd id="sFee">–</dd>
             <dt>Position after</dt><dd id="sAft">–</dd>
           </dl>
           <p class="msg" id="tmsg" role="alert"></p>
-          <button class="submit buy" id="submit" type="button">Buy AAPL</button>
+          <p class="notice" id="mktNote" hidden>A market order carries the risk of adverse execution.</p>
+          <div class="tfoot"><button class="submit buy" id="submit" type="button">Buy AAPL</button><button type="button" class="btn" id="tdCancel">Close</button></div>
           <div class="minipos" id="minipos" hidden>
             <div class="mt"><span id="mpName"></span><button class="sm" id="mpClose" type="button">Close position</button></div>
             <div id="mpPl" style="margin-top:4px"></div>

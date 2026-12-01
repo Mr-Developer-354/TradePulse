@@ -449,3 +449,20 @@ body.placing,body.placing *{cursor:grabbing!important}
 #tdBody .submit.sell{background:var(--down)}
 #tdBody .msg:empty{display:none}
 #tdBody .minipos{border-top:1px solid var(--line);padding-top:10px}
+
+/* ticket popup: header takes the side colour, order-type tabs, SL / TP checkboxes, footer */
+#tdBody .ticket .ph h2{display:none}
+#tdBody .ticket .ph{padding:0 14px 12px}
+.tdlg.buy .tdlg-head{background:var(--accent);border-bottom:0}
+.tdlg.sell .tdlg-head{background:var(--down);border-bottom:0}
+.tdlg.buy .tdlg-head h3,.tdlg.sell .tdlg-head h3{color:#FFFFFF;font-size:15px}
+.tdlg.buy .tdlg-head .ibtn,.tdlg.sell .tdlg-head .ibtn{background:transparent;border-color:rgba(255,255,255,.45);color:#FFFFFF}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.segs button{height:34px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+.segs button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+#tdBody .chkrow{display:flex;gap:18px;flex-wrap:wrap}
+#tdBody .notice{margin:0;font-size:12px;color:var(--muted);background:var(--panel2);padding:8px 10px;border-radius:6px}
+#tdBody .tfoot{display:grid;grid-template-columns:1fr 110px;gap:8px}
+#tdBody .tfoot .submit{width:100%}
+#tdBody input[type=number]::-webkit-inner-spin-button,#tdBody input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#tdBody input[type=number]{-moz-appearance:textfield;appearance:textfield}
