@@ -494,8 +494,15 @@ function buildWatch(){
     box.appendChild(b);wiEls[i.s]={b,px:b.querySelector('.px'),chg:b.querySelector('.chg')};
   });
 }
+// one place that sets the quantity everywhere (Trade panel, chart box, popover)
+function setQty(v){
+  const i=M[ui.sym].info,n=Math.max(0,Number(Number(v).toFixed(decs(i.step))));
+  for(const id of ['#qty','#qQty','#qPopIn']){const el=$(id);if(el)el.value=n}
+  updateTicket();
+}
 function renderQuick(){
   const m=M[ui.sym];if(!m)return;
+  const pi=$('#qPopIn');if(pi&&document.activeElement!==pi)pi.value=$('#qty').value;
   const s=$('#qSellPx'),b=$('#qBuyPx');
   if(s)s.textContent=m.bid?px2(m.bid):'–';if(b)b.textContent=m.ask?px2(m.ask):'–';
   const qq=$('#qQty');if(qq&&document.activeElement!==qq)qq.value=$('#qty').value; // keep in step with the Trade panel
@@ -1382,7 +1389,19 @@ function bindTrade(){
   $('#pbClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
   $('#qSell').onclick=()=>instantOrder('sell');
   $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value});
-  $('#qty').addEventListener('input',e=>{const qq=$('#qQty');if(qq)qq.value=e.target.value});
+  $('#qty').addEventListener('input',e=>{for(const id of ['#qQty','#qPopIn']){const el=$(id);if(el)el.value=e.target.value}});
+  // chart quantity box: opens the keypad popover; typing syncs the other boxes without rounding
+  const qp=$('#qPop');
+  const showQp=()=>{qp.hidden=false};
+  $('#qQty').addEventListener('focus',showQp);$('#qQty').addEventListener('click',showQp);
+  $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qPopIn').value=e.target.value;updateTicket()});
+  $('#qPopIn').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qQty').value=e.target.value;updateTicket()});
+  qp.querySelectorAll('[data-qset]').forEach(b=>b.addEventListener('click',()=>setQty(+b.dataset.qset)));
+  qp.querySelectorAll('[data-qstep]').forEach(b=>b.addEventListener('click',()=>{
+    const i=M[ui.sym].info,st=i.step*(i.step<1?10:1);setQty((parseFloat($('#qty').value)||0)+(+b.dataset.qstep)*st)}));
+  $('#qpReset').addEventListener('click',()=>setQty(M[ui.sym].info.dq));
+  document.addEventListener('pointerdown',e=>{if(!qp.contains(e.target)&&!e.target.closest('#qQty'))qp.hidden=true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')qp.hidden=true});
   $('#qBuy').onclick=()=>instantOrder('buy');
   const cm=$('#ctxmenu');
   $('.cwrap').addEventListener('contextmenu',openCtx);
