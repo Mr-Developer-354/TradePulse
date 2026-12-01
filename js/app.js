@@ -509,6 +509,7 @@ function renderQuick(){
   const pi=$('#qPopIn');if(pi&&document.activeElement!==pi)pi.value=$('#qty').value;
   const s=$('#qSellPx'),b=$('#qBuyPx');
   if(s)s.textContent=m.bid?px2(m.bid):'–';if(b)b.textContent=m.ask?px2(m.ask):'–';
+  const tb=$('#tdBid'),ta=$('#tdAsk');if(tb)tb.textContent=m.bid?px2(m.bid):'–';if(ta)ta.textContent=m.ask?px2(m.ask):'–';
   const qq=$('#qQty');if(qq&&document.activeElement!==qq)qq.value=$('#qty').value; // keep in step with the Trade panel
   fitQty();
 }
