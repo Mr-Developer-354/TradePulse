@@ -1328,7 +1328,7 @@ function renderPosBar(){
   const bar=$('#posbar');if(!bar)return;
   const p=S.pos[ui.sym];if(!p){bar.hidden=true;return}
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
-  $('#pbText').innerHTML=(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' @ '+px2(p.avg)+' · <b class="'+cls(pl)+'">'+smoney(pl)+'</b>';
+  $('#pbText').innerHTML=(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' · <b class="'+cls(pl)+'">'+smoney(pl)+'</b>';
   // hide TP / SL / TS once that protection is already on the chart
   for(const [id,k] of [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']])
     $('#'+id).classList.toggle('done',S.orders.some(o=>o.sym===ui.sym&&o.reduceOnly&&o.tag===TAGS[k]));
