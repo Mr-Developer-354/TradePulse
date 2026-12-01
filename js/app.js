@@ -1101,7 +1101,7 @@ function ordLabel(o){
 }
 function setPillText(el,o,price,edge){
   const pre=edge==='top'?'▲ ':edge==='bot'?'▼ ':'';
-  el.querySelector('.tx').textContent=pre+ordLabel(o)+' · '+fq(o.sym,o.qty); // the price is shown on the price scale
+  el.querySelector('.tx').textContent=pre+fq(o.sym,o.qty)+' · '+ordLabel(o); // the price is shown on the price scale
   // colour by type: stop loss red, take profit blue, other orders by side
   const kind=o.tag==='Stop loss'?'sl':o.tag==='Take profit'?'tp':(o.side==='buy'?'buy':'sell');
   el.classList.toggle('buy',kind==='buy');el.classList.toggle('sell',kind==='sell'||kind==='sl');el.classList.toggle('tp',kind==='tp');
