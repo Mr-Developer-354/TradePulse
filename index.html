@@ -115,8 +115,9 @@
           <div class="legend" id="legend"></div>
           <div class="qtrade" aria-label="Instant order">
             <button type="button" class="qb sell" id="qSell" title="Sell now at market (quantity from the Trade panel)"><small>SELL</small><b id="qSellPx">–</b></button>
-            <input class="in qq" id="qQty" type="number" inputmode="decimal" min="0" step="1" aria-label="Quantity for instant orders" title="Quantity for instant SELL / BUY (same as the Trade panel)">
-            <div class="qpop" id="qPop" hidden>
+            <span class="qqwrap">
+              <input class="in qq" id="qQty" type="number" inputmode="decimal" min="0" step="1" aria-label="Quantity for instant orders" title="Quantity for instant SELL / BUY (same as the Trade panel)">
+              <div class="qpop" id="qPop" hidden>
               <label class="qp-lbl" for="qPopIn">Quantity</label>
               <input class="in qp-in" id="qPopIn" type="number" inputmode="decimal" min="0" step="1" aria-label="Quantity">
               <div class="qp-row"><button type="button" data-qstep="-1" aria-label="Decrease quantity">−</button><button type="button" data-qstep="1" aria-label="Increase quantity">+</button></div>
@@ -129,6 +130,7 @@
             </div>
             <button type="button" class="qb buy" id="qBuy" title="Buy now at market (quantity from the Trade panel)"><small>BUY</small><b id="qBuyPx">–</b></button>
             </div>
+            </span>
           <div id="chart"></div>
           <svg id="dsvg" class="dsvg" aria-label="Chart drawings"></svg>
           <div class="posbar" id="posbar" hidden>
