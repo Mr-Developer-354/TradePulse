@@ -70,23 +70,27 @@
           </details>
           <div class="segs" id="otSegs" role="group" aria-label="Order type"><button type="button" data-t="market">Market</button><button type="button" data-t="limit">Limit</button><button type="button" data-t="stop">Stop</button><button type="button" data-t="trail">Trailing</button></div>
           <select id="otype" hidden><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop</option><option value="trail">Trailing stop</option></select>
-          <label class="chk"><input type="checkbox" id="mktChk"> Market price</label>
-          <label class="f">Quantity
-            <div class="qrow"><button type="button" id="qMinus" aria-label="Decrease quantity">−</button><input class="in" id="qty" type="number" inputmode="decimal" min="0" step="1" value="10"><button type="button" id="qPlus" aria-label="Increase quantity">+</button></div>
-          </label>
+          <div class="tdKind" id="tdKind">Market order</div>
+          <div class="two">
+            <label class="f">Quantity
+              <div class="qrow"><button type="button" id="qMinus" aria-label="Decrease quantity">−</button><input class="in" id="qty" type="number" inputmode="decimal" min="0" step="1" value="10"><button type="button" id="qPlus" aria-label="Increase quantity">+</button></div>
+            </label>
+            <label class="f off" id="limRow">Price (tick)<input class="in" id="limitPx" type="number" inputmode="decimal" step="any" disabled></label>
+          </div>
           <div class="chips" id="qchips" aria-label="Quantity shortcuts"><button type="button" data-p="25">25%</button><button type="button" data-p="50">50%</button><button type="button" data-p="75">75%</button><button type="button" data-p="100">Max</button></div>
-          <label class="f" id="limRow" hidden>Price (limit)<input class="in" id="limitPx" type="number" inputmode="decimal" step="any"></label>
-          <label class="f" id="stpRow" hidden>Trigger price<input class="in" id="stopPx" type="number" inputmode="decimal" step="any"></label>
+          <label class="chk"><input type="checkbox" id="mktChk"> Market price</label>
+          <div class="two">
+            <label class="f off" id="stpRow">Trigger price<input class="in" id="stopPx" type="number" inputmode="decimal" step="any" disabled></label>
+          </div>
           <div class="two" id="trlRow" hidden>
             <label class="f">Trail by<input class="in" id="trailVal" type="number" inputmode="decimal" min="0" step="0.1"></label>
             <label class="f">Unit<select id="trailUnit"><option value="pct">Percent</option><option value="abs">Amount</option></select></label>
           </div>
-          <div class="chkrow" id="brkChks"><label class="chk"><input type="checkbox" id="slChk"> Stop loss</label><label class="chk"><input type="checkbox" id="tpChk"> Take profit</label></div>
-          <div class="two" id="brkRows" hidden>
-            <label class="f" id="slRow" hidden>Stop loss<input class="in" id="slPx" type="number" inputmode="decimal" step="any"></label>
-            <label class="f" id="tpRow" hidden>Take profit<input class="in" id="tpPx" type="number" inputmode="decimal" step="any"></label>
+          <div class="two" id="brkRows">
+            <label class="f off" id="slRow"><span class="fh"><input type="checkbox" id="slChk"> Stop loss</span><input class="in" id="slPx" type="number" inputmode="decimal" step="any" disabled></label>
+            <label class="f off" id="tpRow"><span class="fh"><input type="checkbox" id="tpChk"> Take profit</span><input class="in" id="tpPx" type="number" inputmode="decimal" step="any" disabled></label>
           </div>
-          </div>
+        </div>
           <div class="tdRight">
           <dl class="sum">
             <dt>Estimated price</dt><dd id="sPx">–</dd>

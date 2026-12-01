@@ -487,3 +487,12 @@ body.placing,body.placing *{cursor:grabbing!important}
 #tdBody .tdFoot .tfoot{display:flex;gap:8px;width:100%}
 #tdBody .tdFoot .submit{flex:1;height:28px;font-size:12px;font-weight:600}
 #tdBody .tdFoot #tdCancel{width:88px;height:28px;font-size:12px;font-weight:600}
+
+/* order ticket inputs: pill order-type tabs, greyed (hatched) fields when not in use */
+#tdBody .segs{display:flex;gap:6px;border:0;overflow:visible}
+#tdBody .segs button{flex:1;height:30px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;box-shadow:none}
+#tdBody .segs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#FFFFFF;box-shadow:none}
+#tdBody .tdKind{font-size:13px;font-weight:600;color:var(--ink)}
+#tdBody .f.off{opacity:.55}
+#tdBody .f.off .in{background:repeating-linear-gradient(45deg,var(--panel2) 0 6px,transparent 6px 12px)}
+#tdBody .fh{display:flex;align-items:center;gap:6px;color:var(--muted)}
