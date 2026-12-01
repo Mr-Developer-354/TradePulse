@@ -469,7 +469,7 @@ function updatePosLine(){
   trailLines.forEach(t=>{try{t.line.applyOptions({price:t.o.stop})}catch(e){}});
   const p=S.pos[ui.sym];if(!p||!posLine)return;
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
-  posLine.applyOptions({title:(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' · '+smoney(pl),color:pl>=0?css('--up'):css('--down')});
+  posLine.applyOptions({title:'',color:pl>=0?css('--up'):css('--down')});
 }
 
 /* equity chart */
