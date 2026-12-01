@@ -466,3 +466,12 @@ body.placing,body.placing *{cursor:grabbing!important}
 #tdBody .tfoot .submit{width:100%}
 #tdBody input[type=number]::-webkit-inner-spin-button,#tdBody input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #tdBody input[type=number]{-moz-appearance:textfield;appearance:textfield}
+
+/* buy / sell selector sits in the popup header, just before the close button */
+.tdlg-head{gap:8px}
+.tdlg-head h3{margin-right:auto}
+.tdlg-head .sidebtns{display:grid;grid-template-columns:auto auto;border:1px solid rgba(255,255,255,.6);border-radius:6px;overflow:hidden}
+.tdlg-head .sidebtns button{height:26px;padding:0 12px;border:0;background:transparent;color:#FFFFFF;font-size:12px;font-weight:600;border-radius:0}
+.tdlg-head .sidebtns button[aria-pressed="true"]{background:#FFFFFF}
+.tdlg.buy .tdlg-head .sidebtns button[aria-pressed="true"]{color:var(--accent)}
+.tdlg.sell .tdlg-head .sidebtns button[aria-pressed="true"]{color:var(--down)}
