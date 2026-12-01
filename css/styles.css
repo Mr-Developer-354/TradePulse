@@ -210,7 +210,7 @@ dialog p{margin:0;color:var(--muted);font-size:12px}
 .ctools .dsel{width:auto;height:30px;padding:0 8px;cursor:pointer}
 .qtrade[hidden]{display:none}
 .qqwrap[hidden]{display:none}
-.tdlg{padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(360px,92vw);max-height:none;overflow:visible;box-shadow:0 12px 36px rgba(0,0,0,.45)}
+.tdlg{padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(360px,92vw);max-height:90vh;overflow:auto;box-shadow:0 12px 36px rgba(0,0,0,.45)}
 .tdlg::backdrop{background:rgba(0,0,0,.4)}
 .tdlg-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
 .tdlg-head h3{margin:0;font-size:14px;font-weight:600}
@@ -420,7 +420,7 @@ body.placing,body.placing *{cursor:grabbing!important}
 .tflyout svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- order ticket popup (redesigned) ---------- */
-.tdlg{width:min(360px,92vw);border-radius:12px;max-height:none;overflow:visible}
+.tdlg{width:min(360px,92vw);border-radius:12px}
 .tdlg-head{padding:12px 14px;border-bottom:0}
 #tdBody .ticket{padding:0;border:0;background:transparent}
 #tdBody .ticket>.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 12px;border:0}
@@ -428,24 +428,23 @@ body.placing,body.placing *{cursor:grabbing!important}
 #tdBody .quote{display:flex;gap:6px}
 #tdBody .quote span{font-size:11px;color:var(--muted);padding:3px 7px;border-radius:5px;background:var(--panel2)}
 #tdBody .quote b{color:var(--ink);font-weight:600;margin-left:2px}
-#tdBody .body{display:flex;flex-direction:column;gap:8px;padding:0 14px 12px}
+#tdBody .body{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
 #tdBody .sidebtns{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 #tdBody .sidebtns button{height:40px;border:0;background:var(--panel2);color:var(--muted);font-size:14px;font-weight:600;border-radius:0}
 #tdBody .sidebtns button[aria-pressed="true"].b{background:var(--accent);color:#FFFFFF}
 #tdBody .sidebtns button[aria-pressed="true"].s{background:var(--down);color:#FFFFFF}
-#tdBody .f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
-#tdBody .f select,#tdBody .f .in{height:32px}
-#tdBody .qrow{display:grid;grid-template-columns:34px 1fr 34px;gap:6px}
-#tdBody .qrow button{height:32px}
-#tdBody .qrow .in{height:32px}
+#tdBody .f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+#tdBody .f select,#tdBody .f .in{height:36px}
+#tdBody .qrow{display:grid;grid-template-columns:36px 1fr 36px;gap:6px}
+#tdBody .qrow button{height:36px}
 #tdBody .qrow .in{text-align:center}
 #tdBody .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#tdBody .chips button{height:26px;font-size:12px}
+#tdBody .chips button{height:28px;font-size:12px}
 #tdBody .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#tdBody .sum{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0;padding:8px 12px;background:var(--panel2);border-radius:8px;font-size:12px}
+#tdBody .sum{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;padding:10px 12px;background:var(--panel2);border-radius:8px;font-size:12px}
 #tdBody .sum dt{color:var(--muted)}
 #tdBody .sum dd{margin:0;text-align:right;color:var(--ink)}
-#tdBody .submit{height:40px;font-size:14px;font-weight:600;border-radius:8px;border:0;color:#FFFFFF}
+#tdBody .submit{height:44px;font-size:14px;font-weight:600;border-radius:8px;border:0;color:#FFFFFF}
 #tdBody .submit.buy{background:var(--accent)}
 #tdBody .submit.sell{background:var(--down)}
 #tdBody .msg:empty{display:none}
@@ -453,13 +452,13 @@ body.placing,body.placing *{cursor:grabbing!important}
 
 /* ticket popup: header takes the side colour, order-type tabs, SL / TP checkboxes, footer */
 #tdBody .ticket .ph h2{display:none}
-#tdBody .ticket .ph{padding:0 14px 10px}
+#tdBody .ticket .ph{padding:0 14px 12px}
 .tdlg.buy .tdlg-head{background:var(--accent);border-bottom:0}
 .tdlg.sell .tdlg-head{background:var(--down);border-bottom:0}
 .tdlg.buy .tdlg-head h3,.tdlg.sell .tdlg-head h3{color:#FFFFFF;font-size:15px}
 .tdlg.buy .tdlg-head .ibtn,.tdlg.sell .tdlg-head .ibtn{background:transparent;border-color:rgba(255,255,255,.45);color:#FFFFFF}
 .segs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.segs button{height:32px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+.segs button{height:34px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
 .segs button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
 #tdBody .chkrow{display:flex;gap:18px;flex-wrap:wrap}
 #tdBody .notice{margin:0;font-size:12px;color:var(--muted);background:var(--panel2);padding:8px 10px;border-radius:6px}
