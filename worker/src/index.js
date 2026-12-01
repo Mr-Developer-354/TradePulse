@@ -1,10 +1,10 @@
 // Cloudflare Worker: the price proxy for the GitHub Pages site.
-// Same two endpoints as server.js (/api/quotes, /api/history), plus CORS so only your site can call it.
+// Serves /api/quotes and /api/history for the GitHub Pages site, with CORS so only that site can call it.
 // Deploy: see worker/README.md
 
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', Accept: 'application/json,text/plain,*/*', 'Accept-Language': 'en-US,en;q=0.9' };
 // Sites allowed to call this API. Override with the ALLOWED_ORIGINS variable (comma-separated) in the Worker settings.
-const DEFAULT_ORIGINS = ['https://mr-developer-354.github.io', 'http://localhost:3000', 'http://127.0.0.1:3000'];
+const DEFAULT_ORIGINS = ['https://mr-developer-354.github.io'];
 const SYM = /^[\w^.=-]{1,20}$/;
 const cache = new Map(); // best effort: lives as long as this Worker instance
 
