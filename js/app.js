@@ -1411,7 +1411,6 @@ function bindTrade(){
   applyInstant();
   // the order ticket moves into the popup dialog (its controls keep their ids)
   $('#tdBody').appendChild($('#pane-ticket'));$('#pane-ticket').hidden=false;
-  $('#tdClose').onclick=()=>$('#tdlg').close();
   $('#qSell').onclick=()=>{if(ui.instant)instantOrder('sell');else{openTicket();$('#sSell').click()}};
   $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value});
   $('#qty').addEventListener('input',e=>{for(const id of ['#qQty','#qPopIn']){const el=$(id);if(el)el.value=e.target.value};rememberQty(e.target.value)});
