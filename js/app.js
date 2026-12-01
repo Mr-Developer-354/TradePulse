@@ -1292,6 +1292,7 @@ function renderPosBar(){
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
   $('#pbText').innerHTML=(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' @ '+px2(p.avg)+' · <b class="'+cls(pl)+'">'+smoney(pl)+'</b>';
   // sit the bar on the position's average-price line; hide it if that price is off the chart
+  bar.style.setProperty('--c',pl>=0?css('--up'):css('--down'));
   bar.hidden=false;
   const y=pToY(p.avg),H=bar.parentElement.clientHeight;
   if(y==null||y<0||y>H){bar.hidden=true;return}
