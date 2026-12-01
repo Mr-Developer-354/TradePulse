@@ -485,5 +485,5 @@ body.placing,body.placing *{cursor:grabbing!important}
 /* order ticket: proper footer bar across the full popup width */
 #tdBody .tdFoot{margin:0;padding:12px 14px 14px;border-top:1px solid var(--line)}
 #tdBody .tdFoot .tfoot{display:flex;gap:8px;width:100%}
-#tdBody .tdFoot .submit{flex:1;height:40px}
-#tdBody .tdFoot #tdCancel{width:120px;height:40px}
+#tdBody .tdFoot .submit{flex:1;height:28px;font-size:12px;font-weight:600}
+#tdBody .tdFoot #tdCancel{width:88px;height:28px;font-size:12px;font-weight:600}
