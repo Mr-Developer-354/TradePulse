@@ -593,9 +593,8 @@ function applySide(s){
 }
 function syncBracket(){T.bracket=$('#slChk').checked||$('#tpChk').checked;$('#slRow').classList.toggle('off',!$('#slChk').checked);$('#slPx').disabled=!$('#slChk').checked;$('#tpRow').classList.toggle('off',!$('#tpChk').checked);$('#tpPx').disabled=!$('#tpChk').checked}
 function applyType(t){
-  T.type=t;$('#limRow').classList.toggle('off',t!=='limit');$('#limitPx').disabled=t!=='limit';$('#stpRow').classList.toggle('off',t!=='stop');$('#stopPx').disabled=t!=='stop';$('#trlRow').hidden=t!=='trail';
+  T.type=t;$('#limRow').classList.toggle('off',t!=='limit');$('#limitPx').disabled=t==='market';$('#stpRow').classList.toggle('off',t!=='stop');$('#stopPx').disabled=t==='market';$('#trlRow').hidden=t!=='trail';
   $('#tdKind').textContent={market:'Market order',limit:'Limit order',stop:'Stop order',trail:'Trailing stop order'}[t];
-  $$('#otSegs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
   $('#mktChk').checked=t==='market';$('#mktNote').hidden=t!=='market';
   if(t==='trail'){$('#slChk').checked=false;$('#tpChk').checked=false;if(!$('#trailVal').value)$('#trailVal').value='2'}
   $('#brkRows').hidden=t==='trail';
@@ -1592,7 +1591,8 @@ function bind(){
   });
   $('#slChk').onchange=$('#tpChk').onchange=()=>{syncBracket();if(T.bracket)seedBracket();updateTicket()};
   $('#mktChk').onchange=e=>applyType(e.target.checked?'market':'limit');
-  $$('#otSegs button').forEach(b=>b.addEventListener('click',()=>{$('#otype').value=b.dataset.t;applyType(b.dataset.t)}));
+  // order type follows the fields: Market price ticked = market, a trigger price = stop, otherwise limit
+  $('#stopPx').addEventListener('input',e=>{if(T.type!=='market')applyType(e.target.value.trim()?'stop':'limit')});
   $('#tdCancel').onclick=()=>$('#tdlg').close();
   $('#submit').onclick=submitOrder;
   $('#mpClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
