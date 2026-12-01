@@ -72,8 +72,6 @@ button{cursor:pointer}
 .wi small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
 .wi .r{display:flex;align-items:baseline;gap:10px;white-space:nowrap;text-align:right}
 .wi .l{display:flex;align-items:baseline;min-width:0;white-space:nowrap}
-.wi small.cn{display:none;margin-left:6px;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.wi:hover small.cn{display:inline-block}
 .wi .px{transition:color .5s}
 .wi .px.u{color:var(--up);transition:none}.wi .px.d{color:var(--down);transition:none}
 .wi .chg{font-size:11px}
