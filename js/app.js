@@ -494,7 +494,19 @@ function buildWatch(){
     box.appendChild(b);wiEls[i.s]={b,px:b.querySelector('.px'),chg:b.querySelector('.chg')};
   });
 }
+function renderQuick(){
+  const m=M[ui.sym];if(!m)return;
+  const s=$('#qSellPx'),b=$('#qBuyPx');
+  if(s)s.textContent=m.bid?px2(m.bid):'–';if(b)b.textContent=m.ask?px2(m.ask):'–';
+}
+// instant market order: same checks as the Trade panel, and the panel's side and type are left as they were
+function instantOrder(side){
+  const keep={side:T.side,type:T.type,bracket:T.bracket};
+  Object.assign(T,{side,type:'market',bracket:false});
+  try{submitOrder()}finally{Object.assign(T,keep)}
+}
 function renderWatch(){
+  renderQuick();
   for(const i of SYMS){
     const m=M[i.s],e=wiEls[i.s],ch=(m.price/m.prev-1)*100;
     e.b.classList.toggle('live',!!S.pos[i.s]); // open position: marked in the watchlist
@@ -1367,6 +1379,8 @@ function bindTrade(){
   [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']].forEach(([id,k])=>$('#'+id).addEventListener('pointerdown',e=>startProtect(k,e)));
   $('#posbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
   $('#pbClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
+  $('#qSell').onclick=()=>instantOrder('sell');
+  $('#qBuy').onclick=()=>instantOrder('buy');
   const cm=$('#ctxmenu');
   $('.cwrap').addEventListener('contextmenu',openCtx);
   cm.addEventListener('click',e=>{
