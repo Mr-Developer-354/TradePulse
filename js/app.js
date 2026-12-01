@@ -1102,7 +1102,9 @@ function ordLabel(o){
 function setPillText(el,o,price,edge){
   const pre=edge==='top'?'▲ ':edge==='bot'?'▼ ':'';
   const full=ordLabel(o),short={'Stop loss':'SL','Take profit':'TP','Trailing stop':'TS'}[full]||full;
-  el.querySelector('.tx').textContent=pre+fq(o.sym,o.qty)+' · '+short; // the price is shown on the price scale
+  // expected result if this exit fills at its price (the price itself is on the price scale)
+  const pos=S.pos[o.sym],exp=o.reduceOnly&&pos&&price>0?(price-pos.avg)*pos.qty*uf(o.sym):null;
+  el.querySelector('.tx').textContent=pre+fq(o.sym,o.qty)+' · '+short+(exp!=null?' · '+smoney(exp):'');
   // colour by type: stop loss red, take profit blue, other orders by side
   const kind=o.tag==='Stop loss'?'sl':o.tag==='Take profit'?'tp':(o.side==='buy'?'buy':'sell');
   el.classList.toggle('buy',kind==='buy');el.classList.toggle('sell',kind==='sell'||kind==='sl');el.classList.toggle('tp',kind==='tp');
