@@ -425,9 +425,6 @@ body.placing,body.placing *{cursor:grabbing!important}
 #tdBody .ticket{padding:0;border:0;background:transparent}
 #tdBody .ticket>.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 12px;border:0}
 #tdBody .ticket .ph h2{font-size:15px;font-weight:600}
-#tdBody .quote{display:flex;gap:6px}
-#tdBody .quote span{font-size:11px;color:var(--muted);padding:3px 7px;border-radius:5px;background:var(--panel2)}
-#tdBody .quote b{color:var(--ink);font-weight:600;margin-left:2px}
 #tdBody .body{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
 #tdBody .sidebtns{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 #tdBody .sidebtns button{height:40px;border:0;background:var(--panel2);color:var(--muted);font-size:14px;font-weight:600;border-radius:0}

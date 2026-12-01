@@ -573,7 +573,6 @@ function validate(){
 }
 function updateTicket(){
   const m=M[ui.sym],v=validate(),t=v.t;
-  $('#tBid').textContent=px2(m.bid);$('#tAsk').textContent=px2(m.ask);
   $('#tdTitle').textContent=(T.side==='buy'?'Buy ':'Sell ')+ui.sym;
   const q=t.qty>0?t.qty:0,ref=v.ref>0?v.ref:0;
   $('#sPx').textContent=ref?px2(ref):'–';
