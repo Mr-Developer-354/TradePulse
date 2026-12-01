@@ -69,8 +69,7 @@ button{cursor:pointer}
 .wi:hover{background:var(--panel2)}
 .wi[aria-current="true"]{background:var(--panel2);border-left-color:var(--accent)}
 .wi.live{background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.wi.live .l{position:relative;padding-left:12px}
-.wi.live .l::before{content:'';position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--accent)}
+.wi.live .l::after{content:'';flex:none;align-self:center;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--accent)}
 .wi b{font-weight:600}
 .wi small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
 .wi .r{display:flex;align-items:baseline;gap:10px;white-space:nowrap;text-align:right}
