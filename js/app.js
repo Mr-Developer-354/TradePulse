@@ -497,6 +497,7 @@ function buildWatch(){
 function renderWatch(){
   for(const i of SYMS){
     const m=M[i.s],e=wiEls[i.s],ch=(m.price/m.prev-1)*100;
+    e.b.classList.toggle('live',!!S.pos[i.s]); // open position: marked in the watchlist
     e.px.textContent=px2(m.price);
     e.chg.textContent=spct(ch);e.chg.className='chg '+cls(ch);
     if(m.dir){e.px.className='px '+(m.dir>0?'u':'d');setTimeout(()=>{e.px.className='px'},200)}
