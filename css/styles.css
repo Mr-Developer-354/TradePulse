@@ -225,7 +225,7 @@ dialog p{margin:0;color:var(--muted);font-size:12px}
 /* quantity boxes on the chart: no up / down spinner arrows, only the value */
 .qtrade .qq::-webkit-inner-spin-button,.qtrade .qq::-webkit-outer-spin-button,.qp-in::-webkit-inner-spin-button,.qp-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .qtrade .qq,.qp-in{-moz-appearance:textfield;appearance:textfield}
-.qtrade .qq{width:5ch;field-sizing:content;min-width:0;height:34px;padding:0 6px;text-align:center}
+.qtrade .qq{field-sizing:content;min-width:0;height:34px;padding:0 6px;text-align:center}
 .dd{position:relative}
 .dd summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;cursor:pointer;user-select:none}
 .dd summary::-webkit-details-marker{display:none}

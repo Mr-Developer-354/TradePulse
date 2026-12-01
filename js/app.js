@@ -495,12 +495,14 @@ function buildWatch(){
   });
 }
 // one place that sets the quantity everywhere (Trade panel, chart box, popover)
+// size the chart quantity box to its value (works in every browser)
+function fitQty(){const el=$('#qQty');if(el)el.style.width=(String(el.value||'0').length+1.5)+'ch'}
 // last quantity typed or chosen for each symbol, kept in the saved state
 function rememberQty(v){ui.qtys=ui.qtys||{};ui.qtys[ui.sym]=v;save()}
 function setQty(v){
   const i=M[ui.sym].info,n=Math.max(0,Number(Number(v).toFixed(decs(i.step))));
   for(const id of ['#qty','#qQty','#qPopIn']){const el=$(id);if(el)el.value=n}
-  rememberQty(n);updateTicket();
+  rememberQty(n);fitQty();updateTicket();
 }
 function renderQuick(){
   const m=M[ui.sym];if(!m)return;
@@ -508,6 +510,7 @@ function renderQuick(){
   const s=$('#qSellPx'),b=$('#qBuyPx');
   if(s)s.textContent=m.bid?px2(m.bid):'–';if(b)b.textContent=m.ask?px2(m.ask):'–';
   const qq=$('#qQty');if(qq&&document.activeElement!==qq)qq.value=$('#qty').value; // keep in step with the Trade panel
+  fitQty();
 }
 // instant market order: same checks as the Trade panel, and the panel's side and type are left as they were
 function instantOrder(side){
@@ -1398,7 +1401,7 @@ function bindTrade(){
   const qp=$('#qPop');
   const showQp=()=>{qp.hidden=false};
   $('#qQty').addEventListener('focus',showQp);$('#qQty').addEventListener('click',showQp);
-  $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qPopIn').value=e.target.value;rememberQty(e.target.value);updateTicket()});
+  $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qPopIn').value=e.target.value;rememberQty(e.target.value);fitQty();updateTicket()});
   $('#qPopIn').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qQty').value=e.target.value;rememberQty(e.target.value);updateTicket()});
   qp.querySelectorAll('[data-qset]').forEach(b=>b.addEventListener('click',()=>setQty(+b.dataset.qset)));
   qp.querySelectorAll('[data-qstep]').forEach(b=>b.addEventListener('click',()=>{
