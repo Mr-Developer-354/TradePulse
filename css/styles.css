@@ -418,3 +418,34 @@ body.placing,body.placing *{cursor:grabbing!important}
 .tflyout button{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--ink);text-align:left;white-space:nowrap}
 .tflyout button:hover{background:var(--panel2)}
 .tflyout svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- order ticket popup (redesigned) ---------- */
+.tdlg{width:min(360px,92vw);border-radius:12px}
+.tdlg-head{padding:12px 14px;border-bottom:0}
+#tdBody .ticket{padding:0;border:0;background:transparent}
+#tdBody .ticket>.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 12px;border:0}
+#tdBody .ticket .ph h2{font-size:15px;font-weight:600}
+#tdBody .quote{display:flex;gap:6px}
+#tdBody .quote span{font-size:11px;color:var(--muted);padding:3px 7px;border-radius:5px;background:var(--panel2)}
+#tdBody .quote b{color:var(--ink);font-weight:600;margin-left:2px}
+#tdBody .body{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
+#tdBody .sidebtns{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#tdBody .sidebtns button{height:40px;border:0;background:var(--panel2);color:var(--muted);font-size:14px;font-weight:600;border-radius:0}
+#tdBody .sidebtns button[aria-pressed="true"].b{background:var(--accent);color:#FFFFFF}
+#tdBody .sidebtns button[aria-pressed="true"].s{background:var(--down);color:#FFFFFF}
+#tdBody .f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+#tdBody .f select,#tdBody .f .in{height:36px}
+#tdBody .qrow{display:grid;grid-template-columns:36px 1fr 36px;gap:6px}
+#tdBody .qrow button{height:36px}
+#tdBody .qrow .in{text-align:center}
+#tdBody .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tdBody .chips button{height:28px;font-size:12px}
+#tdBody .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tdBody .sum{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;padding:10px 12px;background:var(--panel2);border-radius:8px;font-size:12px}
+#tdBody .sum dt{color:var(--muted)}
+#tdBody .sum dd{margin:0;text-align:right;color:var(--ink)}
+#tdBody .submit{height:44px;font-size:14px;font-weight:600;border-radius:8px;border:0;color:#FFFFFF}
+#tdBody .submit.buy{background:var(--accent)}
+#tdBody .submit.sell{background:var(--down)}
+#tdBody .msg:empty{display:none}
+#tdBody .minipos{border-top:1px solid var(--line);padding-top:10px}
