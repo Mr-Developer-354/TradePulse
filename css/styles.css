@@ -366,7 +366,8 @@ body.placing,body.placing *{cursor:grabbing!important}
 #cdlg .chk{display:flex;align-items:center;gap:8px;color:var(--ink);cursor:pointer}
 
 /* position bar, right-click menu */
-.posbar{position:absolute;top:0;left:12px;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-start;max-width:calc(100% - 24px);height:20px;padding:0 6px 0 8px;border:0;border-radius:4px;background:var(--c,var(--accent));color:var(--on-c,#fff);font-size:11px;line-height:1;white-space:nowrap}
+.posbar{position:absolute;top:0;left:12px;z-index:5;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);font-size:11px;line-height:1;white-space:nowrap}
+.posbar #pbText{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:4px;background:var(--c,var(--accent));color:var(--on-c,#fff)}
 .posbar b{font-weight:600;color:inherit}
 .posbar .sm{font-size:12px;padding:2px 8px}
 .posbar .sm{display:none}
