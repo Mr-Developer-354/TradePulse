@@ -496,7 +496,7 @@ function buildWatch(){
 }
 // one place that sets the quantity everywhere (Trade panel, chart box, popover)
 // size the chart quantity box to its value (works in every browser)
-function fitQty(){const el=$('#qQty');if(el)el.style.width=(String(el.value||'0').length+1.5)+'ch'}
+function fitQty(){const el=$('#qQty');if(el)el.style.width='calc('+Math.max(3,String(el.value||'0').length)+'ch + 20px)'} // room for padding and border
 // last quantity typed or chosen for each symbol, kept in the saved state
 function rememberQty(v){ui.qtys=ui.qtys||{};ui.qtys[ui.sym]=v;save()}
 function setQty(v){
