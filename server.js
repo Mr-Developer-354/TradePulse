@@ -63,4 +63,4 @@ http.createServer(async (req, res) => {
     if (!file.startsWith(ROOT + path.sep) || /server\.js|package\.json/.test(file)) return send(res, 404, 'Not found', 'text/plain');
     fs.readFile(file, (e, buf) => e ? send(res, 404, 'Not found', 'text/plain') : send(res, 200, buf, MIME[path.extname(file)] || 'application/octet-stream'));
   } catch (e) { logErr('server', e.message); send(res, 502, { error: e.message }); }
-}).listen(PORT, HOST, () => console.log(`Dry Run on http://${HOST}:${PORT}`));
+}).listen(PORT, HOST, () => console.log(`TradePulse on http://${HOST}:${PORT}`));

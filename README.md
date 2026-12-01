@@ -1,4 +1,4 @@
-# Dry Run: Paper Trading Platform
+# TradePulse: Paper Trading Platform
 
 A paper trading terminal on **real market prices** (not simulated), with India (NSE) and Forex modes, live candlestick charts, an order engine and performance analytics. Orders are paper only: nothing reaches a broker.
 
@@ -30,7 +30,7 @@ Prices come from Yahoo Finance's free chart feed, polled every 4 seconds. Forex 
 ## Project structure
 
 ```
-dry-run/
+tradepulse/
 ├── server.js       Static server + Yahoo Finance proxy (/api/quotes, /api/history)
 ├── index.html      Page layout (header with chart controls, tabbed watchlist/order-ticket side panel, chart, account tabs, settings dialog)
 ├── css/styles.css  Theme tokens (light/dark) and layout
