@@ -343,6 +343,7 @@ button.bs:hover{background:var(--panel2)}
 .tpill{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:4px;height:20px;padding:0 3px 0 8px;border-radius:4px;background:var(--c,var(--accent));color:var(--on-c,#fff);font-size:11px;line-height:1;white-space:nowrap;pointer-events:auto;cursor:ns-resize;touch-action:none;user-select:none;box-shadow:0 1px 4px rgba(0,0,0,.25);max-width:calc(100% - 100px)}
 .tpill.buy{--c:var(--up);--on-c:var(--on-up)}
 .tpill.sell{--c:var(--down);--on-c:var(--on-down)}
+.tpill.tp{--c:var(--accent);--on-c:#FFFFFF}
 .tpill.nodrag{cursor:default}
 .tpill.drag{box-shadow:0 3px 12px rgba(0,0,0,.35)}
 .tpill.bad{outline:2px solid var(--down);outline-offset:1px}
