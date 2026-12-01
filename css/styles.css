@@ -477,3 +477,8 @@ body.placing,body.placing *{cursor:grabbing!important}
 .tdlg.sell .tdlg-head .sidebtns button[aria-pressed="true"]{color:var(--down)}
 /* order ticket: warning messages (e.g. market closed) sit on the right */
 #tdBody .msg{text-align:right}
+/* order ticket: two segments side by side (inputs left, summary and buttons right) */
+.tdlg{width:min(680px,94vw)}
+#tdBody .body{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;align-items:start}
+#tdBody .tdLeft,#tdBody .tdRight{display:flex;flex-direction:column;gap:8px;min-width:0}
+@media (max-width:640px){#tdBody .body{grid-template-columns:1fr}}

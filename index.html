@@ -63,6 +63,7 @@
         <div class="ph"><h2>Trade <span id="tSym">AAPL</span></h2>
           <div class="quote"><span>Bid <b id="tBid">–</b></span><span>Ask <b id="tAsk">–</b></span></div></div>
         <div class="body">
+          <div class="tdLeft">
           <details class="obwrap" open>
             <summary>Order book <span class="mut">simulated depth, click a price to fill a limit order</span></summary>
             <div id="ob" class="ob"></div>
@@ -85,6 +86,8 @@
             <label class="f" id="slRow" hidden>Stop loss<input class="in" id="slPx" type="number" inputmode="decimal" step="any"></label>
             <label class="f" id="tpRow" hidden>Take profit<input class="in" id="tpPx" type="number" inputmode="decimal" step="any"></label>
           </div>
+          </div>
+          <div class="tdRight">
           <dl class="sum">
             <dt>Estimated price</dt><dd id="sPx">–</dd>
             <dt>Order value</dt><dd id="sVal">–</dd>
@@ -99,6 +102,7 @@
           <div class="minipos" id="minipos" hidden>
             <div class="mt"><span id="mpName"></span><button class="sm" id="mpClose" type="button">Close position</button></div>
             <div id="mpPl" style="margin-top:4px"></div>
+          </div>
           </div>
         </div>
       </div>
