@@ -119,19 +119,19 @@
             <span class="qqwrap">
               <input class="in qq" id="qQty" type="number" inputmode="decimal" min="0" step="1" aria-label="Quantity for instant orders" title="Quantity for instant SELL / BUY (same as the Trade panel)">
               <div class="qpop" id="qPop" hidden>
-              <label class="qp-lbl" for="qPopIn">Quantity</label>
-              <input class="in qp-in" id="qPopIn" type="number" inputmode="decimal" min="0" step="1" aria-label="Quantity">
-              <div class="qp-row"><button type="button" data-qstep="-1" aria-label="Decrease quantity">−</button><button type="button" data-qstep="1" aria-label="Increase quantity">+</button></div>
-              <div class="qp-grid">
-                <button type="button" data-qset="1">1</button><button type="button" data-qset="5">5</button>
-                <button type="button" data-qset="25">25</button><button type="button" data-qset="100">100</button>
-                <button type="button" data-qset="500">500</button><button type="button" data-qset="1000">1000</button>
+                <label class="qp-lbl" for="qPopIn">Quantity</label>
+                <input class="in qp-in" id="qPopIn" type="number" inputmode="decimal" min="0" step="1" aria-label="Quantity">
+                <div class="qp-row"><button type="button" data-qstep="-1" aria-label="Decrease quantity">−</button><button type="button" data-qstep="1" aria-label="Increase quantity">+</button></div>
+                <div class="qp-grid">
+                  <button type="button" data-qset="1">1</button><button type="button" data-qset="5">5</button>
+                  <button type="button" data-qset="25">25</button><button type="button" data-qset="100">100</button>
+                  <button type="button" data-qset="500">500</button><button type="button" data-qset="1000">1000</button>
+                </div>
+                <div class="qp-row"><button type="button" data-qset="0" aria-label="Clear quantity">C</button><button type="button" id="qpReset" aria-label="Reset to default quantity">↺</button></div>
               </div>
-              <div class="qp-row"><button type="button" data-qset="0" aria-label="Clear quantity">C</button><button type="button" id="qpReset" aria-label="Reset to default quantity">↺</button></div>
-            </div>
-            <button type="button" class="qb buy" id="qBuy" title="Buy now at market (quantity from the Trade panel)"><small>BUY</small><b id="qBuyPx">–</b></button>
-            </div>
             </span>
+            <button type="button" class="qb buy" id="qBuy" title="Buy now at market (quantity from the Trade panel)"><small>BUY</small><b id="qBuyPx">–</b></button>
+          </div>
           <div id="chart"></div>
           <svg id="dsvg" class="dsvg" aria-label="Chart drawings"></svg>
           <div class="posbar" id="posbar" hidden>
