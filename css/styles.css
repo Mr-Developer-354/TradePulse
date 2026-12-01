@@ -208,13 +208,6 @@ dialog p{margin:0;color:var(--muted);font-size:12px}
 
 /* chart toolbar dropdowns */
 .ctools .dsel{width:auto;height:30px;padding:0 8px;cursor:pointer}
-.qtrade{display:inline-flex;gap:4px}
-.qb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;height:34px;padding:0 10px;border:0;border-radius:4px;color:#FFFFFF;line-height:1.1;cursor:pointer}
-.qb small{font-size:10px;font-weight:600;letter-spacing:.04em}
-.qb b{font-size:14px;font-weight:600}
-.qb.sell{background:var(--down)}
-.qb.buy{background:var(--accent)}
-.qb:hover{filter:brightness(1.1)}
 .dd{position:relative}
 .dd summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;cursor:pointer;user-select:none}
 .dd summary::-webkit-details-marker{display:none}
