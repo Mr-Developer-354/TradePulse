@@ -1266,6 +1266,7 @@ function protMove(e){
 }
 function cleanupProtect(){
   PROT=null;document.body.classList.remove('placing');
+  if(document.activeElement&&document.activeElement.closest('#posbar'))document.activeElement.blur(); // hide the buttons again
   window.removeEventListener('pointermove',protMove);window.removeEventListener('pointerup',protUp);window.removeEventListener('pointercancel',protCancel);
   const g=$('#ghost');if(g)g.hidden=true;
 }
@@ -1355,6 +1356,7 @@ function bindTrade(){
   $('#pbSl').onclick=()=>addProtect('sl');
   $('#pbTr').onclick=()=>addProtect('trail');
   [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']].forEach(([id,k])=>$('#'+id).addEventListener('pointerdown',e=>startProtect(k,e)));
+  $('#posbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
   $('#pbClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
   const cm=$('#ctxmenu');
   $('.cwrap').addEventListener('contextmenu',openCtx);
