@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" style="--bookH:42px">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dry Run · Paper Trading</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.4" style="color:var(--accent)"><rect x="3" y="9" width="6" height="11" rx="1"/><path d="M6 4v5M6 20v4"/><rect x="11" y="5" width="6" height="14" rx="1"/><path d="M14 2v3M14 19v5"/><rect x="19" y="11" width="6" height="9" rx="1"/><path d="M22 7v4M22 20v3"/></g></svg>
+      <div><h1>Dry Run</h1><small>Paper trading · live market data</small></div>
+    </div>
+    <div class="ctools" role="toolbar" aria-label="Chart controls">
+      <select class="dsel" id="tfSel" aria-label="Timeframe"></select>
+      <details class="dd icononly" id="typeDD">
+        <summary id="typeSum" title="Chart type: Candles" aria-label="Chart type"><span class="ic" id="typeIc"></span></summary>
+        <div class="ddmenu small" id="typeBox" role="menu" aria-label="Chart type">
+          <button type="button" class="opt" role="menuitemradio" data-t="candle"><span class="ic" data-ic="candle"></span>Candles</button>
+          <button type="button" class="opt" role="menuitemradio" data-t="bar"><span class="ic" data-ic="bar"></span>Bars</button>
+          <button type="button" class="opt" role="menuitemradio" data-t="line"><span class="ic" data-ic="line"></span>Line</button>
+        </div>
+      </details>
+      <details class="dd icononly" id="indDD">
+        <summary id="indSum" title="Indicators" aria-label="Indicators"><span class="ics" id="indIcons"></span></summary>
+        <div class="ddmenu" id="indBox" role="group" aria-label="Indicators">
+          <label><input type="checkbox" data-i="vol"><span class="ic" data-ic="vol"></span>Volume</label>
+          <label><input type="checkbox" data-i="sma"><span class="ic" data-ic="sma"></span>SMA 20</label>
+          <label><input type="checkbox" data-i="ema"><span class="ic" data-ic="ema"></span>EMA 50</label>
+          <label><input type="checkbox" data-i="bb"><span class="ic" data-ic="bb"></span>Bollinger Bands</label>
+          <label><input type="checkbox" data-i="rsi"><span class="ic" data-ic="rsi"></span>RSI 14</label>
+          <label><input type="checkbox" data-i="macd"><span class="ic" data-ic="macd"></span>MACD 12 26 9</label>
+        </div>
+      </details>
+      <button class="chip" id="alertArm" type="button" aria-pressed="false">Set alert</button>
+    </div>
+    <div class="stats" aria-live="off">
+      <div class="stat"><span>Equity</span><b id="hEq">–</b></div>
+      <div class="stat"><span>Buying power</span><b id="hBp">–</b></div>
+      <div class="stat"><span>Open P&amp;L</span><b id="hUp">–</b></div>
+      <div class="stat"><span>Total return</span><b id="hRet">–</b></div>
+    </div>
+    <div class="tools">
+      <div class="seg" id="modeSeg" role="group" aria-label="Market"><button type="button" data-m="in" aria-pressed="false">India</button><button type="button" data-m="fx" aria-pressed="false">Forex</button></div>
+      <button class="ibtn icon" id="themeBtn" type="button" aria-label="Switch colour theme" title="Switch colour theme"><svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 11.6A6.8 6.8 0 0 1 8.4 3.5a6.8 6.8 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></g></svg></button>
+      <button class="ibtn icon" id="setBtn" type="button" aria-label="Account settings" title="Account settings"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 16.8c.6-3 3.1-4.6 6.2-4.6s5.6 1.6 6.2 4.6"/></g></svg></button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <aside class="side" aria-label="Markets and order ticket">
+      <div class="stabs" role="tablist" aria-label="Side panel">
+        <button type="button" class="st" role="tab" data-side="watch" aria-selected="true"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 4.5h8M6 8h8M6 11.5h8"/><path d="M2.6 4.5h.1M2.6 8h.1M2.6 11.5h.1" stroke-width="2"/></g></svg>Markets</button>
+        <button type="button" class="st" role="tab" data-side="ticket" aria-selected="false"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M5 13.5v-11M5 2.5 2.5 5M5 2.5 7.5 5M11 2.5v11M11 13.5 8.5 11M11 13.5l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Trade</button>
+      </div>
+      <div class="watch" id="pane-watch" role="tabpanel" aria-label="Markets">
+        <div class="ph"><h2>Markets</h2><span style="color:var(--muted);font-size:11px">Live</span></div>
+        <input class="search" id="search" type="search" placeholder="Filter symbols" aria-label="Filter symbols">
+        <div class="list" id="wl"></div>
+      </div>
+      <div class="ticket" id="pane-ticket" role="tabpanel" aria-label="Order ticket" hidden>
+        <div class="ph"><h2>Trade <span id="tSym">AAPL</span></h2>
+          <div class="quote"><span>Bid <b id="tBid">–</b></span><span>Ask <b id="tAsk">–</b></span></div></div>
+        <div class="body">
+          <details class="obwrap" open>
+            <summary>Order book <span class="mut">simulated depth, click a price to fill a limit order</span></summary>
+            <div id="ob" class="ob"></div>
+          </details>
+          <div class="sidebtns" role="group" aria-label="Side">
+            <button type="button" class="b" id="sBuy" aria-pressed="true">Buy</button>
+            <button type="button" class="s" id="sSell" aria-pressed="false">Sell</button>
+          </div>
+          <label class="f">Order type
+            <select id="otype"><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop</option><option value="trail">Trailing stop</option></select>
+          </label>
+          <label class="f">Quantity
+            <div class="qrow"><button type="button" id="qMinus" aria-label="Decrease quantity">−</button><input class="in" id="qty" type="number" inputmode="decimal" min="0" step="1" value="10"><button type="button" id="qPlus" aria-label="Increase quantity">+</button></div>
+          </label>
+          <div class="chips" id="qchips" aria-label="Quantity shortcuts"><button type="button" data-p="25">25%</button><button type="button" data-p="50">50%</button><button type="button" data-p="75">75%</button><button type="button" data-p="100">Max</button></div>
+          <label class="f" id="limRow" hidden>Limit price<input class="in" id="limitPx" type="number" inputmode="decimal" step="any"></label>
+          <label class="f" id="stpRow" hidden>Stop price<input class="in" id="stopPx" type="number" inputmode="decimal" step="any"></label>
+          <div class="two" id="trlRow" hidden>
+            <label class="f">Trail by<input class="in" id="trailVal" type="number" inputmode="decimal" min="0" step="0.1"></label>
+            <label class="f">Unit<select id="trailUnit"><option value="pct">Percent</option><option value="abs">Amount</option></select></label>
+          </div>
+          <label class="chk" id="brkLbl"><input type="checkbox" id="brk"> Attach stop loss and take profit</label>
+          <div class="two" id="brkRows" hidden>
+            <label class="f">Stop loss<input class="in" id="slPx" type="number" inputmode="decimal" step="any"></label>
+            <label class="f">Take profit<input class="in" id="tpPx" type="number" inputmode="decimal" step="any"></label>
+          </div>
+          <dl class="sum">
+            <dt>Estimated price</dt><dd id="sPx">–</dd>
+            <dt>Order value</dt><dd id="sVal">–</dd>
+            <dt>Margin needed</dt><dd id="sMar">–</dd>
+            <dt>Commission</dt><dd id="sFee">–</dd>
+            <dt>Position after</dt><dd id="sAft">–</dd>
+          </dl>
+          <p class="msg" id="tmsg" role="alert"></p>
+          <button class="submit buy" id="submit" type="button">Buy AAPL</button>
+          <div class="minipos" id="minipos" hidden>
+            <div class="mt"><span id="mpName"></span><button class="sm" id="mpClose" type="button">Close position</button></div>
+            <div id="mpPl" style="margin-top:4px"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="chartp" aria-label="Chart">
+      <div class="cwrap">
+        <div class="legend" id="legend"></div>
+        <div id="chart"></div>
+        <svg id="dsvg" class="dsvg" aria-label="Chart drawings"></svg>
+        <div class="posbar" id="posbar" hidden>
+          <span id="pbText"></span>
+          <button type="button" class="sm" id="pbTp" title="Add a take-profit order for the whole position">+ Take profit</button>
+          <button type="button" class="sm" id="pbSl" title="Add a stop-loss order for the whole position">+ Stop loss</button>
+          <button type="button" class="sm" id="pbTr" title="Add a trailing stop for the whole position (distance from Trade panel)">+ Trailing stop</button>
+          <button type="button" class="sm" id="pbClose" title="Close the position at market">Close</button>
+        </div>
+        <div class="ctxmenu" id="ctxmenu" role="menu" hidden></div>
+        <div id="tlayer" class="tlayer"><div id="ghost" class="ghost" hidden><span></span></div></div>
+        <div class="dtools" id="dtools" role="toolbar" aria-label="Drawing and trading tools"></div>
+        <div class="tflyout" id="tflyout" role="menu" hidden></div>
+        <div class="hint" id="chartHint" hidden>Click the chart to set the order price</div>
+      </div>
+      <div id="subs" hidden>
+        <div class="sub" id="rsiBox" hidden><span class="lbl" id="rsiLbl">RSI 14</span><div class="plot"></div></div>
+        <div class="sub" id="macdBox" hidden><span class="lbl" id="macdLbl">MACD 12 26 9</span><div class="plot"></div></div>
+      </div>
+    </section>
+
+    <section class="book" aria-label="Account activity" data-mode="collapsed">
+      <div class="rz" id="rz" role="separator" aria-orientation="horizontal" aria-label="Resize account panel (drag, or use arrow keys; double-click to reset)" tabindex="0"></div>
+      <div class="tabs" role="tablist">
+        <button class="t" role="tab" data-tab="positions" aria-selected="true">Positions<span class="n" id="nPos">0</span></button>
+        <button class="t" role="tab" data-tab="orders" aria-selected="false">Open orders<span class="n" id="nOrd">0</span></button>
+        <button class="t" role="tab" data-tab="alerts" aria-selected="false">Alerts<span class="n" id="nAl">0</span></button>
+        <button class="t" role="tab" data-tab="history" aria-selected="false">Trade history</button>
+        <button class="t" role="tab" data-tab="perf" aria-selected="false">Performance</button>
+        <div class="bsum" id="bsum" aria-label="Account summary">
+          <button type="button" class="bs" data-tab="positions" title="Show positions"><span class="k">Positions</span><b id="bsPos">0</b><span class="bsl" id="bsPosList"></span></button>
+          <button type="button" class="bs" data-tab="orders" title="Show open orders"><span class="k">Open orders</span><b id="bsOrd">0</b></button>
+          <button type="button" class="bs opt" data-tab="alerts" title="Show alerts"><span class="k">Alerts</span><b id="bsAl">0</b></button>
+          <span class="bs"><span class="k">Open P&amp;L</span><b id="bsUp">–</b></span>
+          <button type="button" class="bs" data-tab="perf" title="Show performance"><span class="k">Net P&amp;L</span><b id="bsNet">–</b><b id="bsRet" class="sub2"></b></button>
+          <span class="bs"><span class="k">Win rate</span><b id="bsWin">–</b></span>
+        </div>
+        <span class="sp"></span>
+        <button class="sm" id="closeAll" type="button" hidden>Close all positions</button>
+        <button class="sm" id="cancelAll" type="button" hidden>Cancel all orders</button>
+        <button class="sm" id="clrAl" type="button" hidden>Clear triggered</button>
+        <div class="bk-btns" id="bkBtns" role="group" aria-label="Panel size">
+          <button type="button" class="bk" id="bkToggle" aria-label="Collapse panel" title="Collapse panel"><svg class="i-collapse" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 5.75 8 10.25l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-open" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 10.25 8 5.75l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="bk" id="bkMax" aria-pressed="false" aria-label="Maximize panel" title="Maximize panel"><svg class="i-max" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 2.5H2.5V6M10 2.5h3.5V6M6 13.5H2.5V10M10 13.5h3.5V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-restore" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6H6V2.5M13.5 6H10V2.5M2.5 10H6v3.5M13.5 10H10v3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="tbody" id="tab-positions" role="tabpanel">
+        <table><thead><tr><th>Symbol</th><th class="r">Qty</th><th class="r">Avg price</th><th class="r">Last</th><th class="r">Market value</th><th class="r">Open P&amp;L</th><th class="r"></th></tr></thead><tbody id="posBody"></tbody></table>
+        <div class="empty" id="posEmpty">No open positions. Choose a symbol, set a quantity and place an order.</div>
+      </div>
+      <div class="tbody" id="tab-orders" role="tabpanel" hidden>
+        <table><thead><tr><th>Placed</th><th>Symbol</th><th>Side</th><th>Type</th><th class="r">Qty</th><th class="r">Trigger price</th><th>Note</th><th class="r"></th></tr></thead><tbody id="ordBody"></tbody></table>
+        <div class="empty" id="ordEmpty">No open orders. Limit, stop and bracket orders wait here until the market reaches them.</div>
+      </div>
+      <div class="tbody" id="tab-alerts" role="tabpanel" hidden>
+        <div class="alform"><span>Alert me when <b id="alSym">AAPL</b> reaches</span><input class="in" id="alPx" type="number" step="any" inputmode="decimal" aria-label="Alert price"><button class="btn pri" id="alAdd" type="button">Add alert</button><span class="mut">Or use Set alert above the chart, then click a price.</span></div>
+        <table><thead><tr><th>Created</th><th>Symbol</th><th>Condition</th><th class="r">Alert price</th><th class="r">Distance</th><th>Status</th><th class="r"></th></tr></thead><tbody id="alBody"></tbody></table>
+        <div class="empty" id="alEmpty">No alerts yet. You get a notification and a short beep when a price is reached.</div>
+      </div>
+      <div class="tbody" id="tab-history" role="tabpanel" hidden>
+        <table><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Type</th><th class="r">Qty</th><th class="r">Fill price</th><th class="r">Commission</th><th class="r">Realised P&amp;L</th></tr></thead><tbody id="hisBody"></tbody></table>
+        <div class="empty" id="hisEmpty">Filled orders will appear here.</div>
+      </div>
+      <div class="tbody" id="tab-perf" role="tabpanel" hidden>
+        <div class="perf"><div class="pstats" id="pstats"></div><div id="eqChart"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3>Account settings</h3>
+    <p>Prices are real market quotes. Orders are paper only: nothing is real money and no orders reach a broker.</p>
+    <label class="f">Starting balance (used when you reset)<input class="in" id="sBal" type="number" min="1000" step="1000"></label>
+    <label class="f">Leverage<select id="sLev"><option value="1">1× (cash account)</option><option value="2">2×</option><option value="5">5×</option></select></label>
+    <div class="two">
+      <label class="f">Commission per order<input class="in" id="sFeeIn" type="number" min="0" step="0.01"></label>
+      <label class="f">Spread (basis points)<input class="in" id="sSpr" type="number" min="0" max="50" step="0.5"></label>
+    </div>
+    <div class="row">
+      <button class="btn dng" id="rstBtn" type="button">Reset account</button>
+      <span><button class="btn" value="cancel">Close</button> <button class="btn pri" id="saveSet" type="button">Save settings</button></span>
+    </div>
+  </form>
+</dialog>
+<dialog id="cdlg">
+  <form method="dialog" id="cdlgForm">
+    <h3>Chart settings</h3>
+    <p>Colours and grid for the chart. Drawings are kept per symbol in this browser.</p>
+    <div class="two">
+      <label class="f">Up candle colour<input class="in" id="cUp" type="color"></label>
+      <label class="f">Down candle colour<input class="in" id="cDn" type="color"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="cGrid"> Show grid lines</label>
+    <label class="chk"><input type="checkbox" id="cMagnet"> Magnet crosshair (snaps to bars)</label>
+    <div class="two">
+      <label class="f">Background<input class="in" id="cBg" type="color"></label>
+      <label class="f">Grid colour<input class="in" id="cGridC" type="color"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="cVol"> Show volume</label>
+    <label class="chk"><input type="checkbox" id="cLast"> Show last price line and label</label>
+    <div class="row">
+      <button class="btn" id="cReset" type="button">Reset to theme</button>
+      <span><button class="btn" value="cancel">Close</button> <button class="btn pri" id="cSave" type="button">Save</button></span>
+    </div>
+  </form>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
