@@ -71,7 +71,7 @@ function setBA(m){const h=S.spr/2e4;m.bid=m.price*(1-h);m.ask=m.price*(1+h)}
 const HIST={'1m':'1m|5d','5m':'5m|1mo','15m':'15m|1mo','1h':'60m|3mo','1D':'1d|1y'};
 // Where the price API lives. Empty = this server (Start.bat / npm start).
 // For the GitHub Pages site, set it to your Worker URL, e.g. 'https://tradepulse-api.your-name.workers.dev'
-const API_BASE='';
+const API_BASE='https://tradepulse-api.mr-developer354.workers.dev';
 async function api(path){
   let r;
   try{r=await fetch(API_BASE+path,{cache:'no-store',signal:AbortSignal.timeout(20000)})}
