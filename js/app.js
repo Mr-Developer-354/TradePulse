@@ -495,10 +495,12 @@ function buildWatch(){
   });
 }
 // one place that sets the quantity everywhere (Trade panel, chart box, popover)
+// last quantity typed or chosen for each symbol, kept in the saved state
+function rememberQty(v){ui.qtys=ui.qtys||{};ui.qtys[ui.sym]=v;save()}
 function setQty(v){
   const i=M[ui.sym].info,n=Math.max(0,Number(Number(v).toFixed(decs(i.step))));
   for(const id of ['#qty','#qQty','#qPopIn']){const el=$(id);if(el)el.value=n}
-  updateTicket();
+  rememberQty(n);updateTicket();
 }
 function renderQuick(){
   const m=M[ui.sym];if(!m)return;
@@ -610,7 +612,9 @@ function setSymbol(sym){
   const m=M[sym],info=m.info;
   $('#tSym').textContent=sym;
   const q=$('#qty');q.step=info.step;$('#alSym').textContent=sym;$('#alPx').value=(m.price*1.01).toFixed(PR());
-  if(changed){q.value=info.dq;$('#limitPx').value='';$('#stopPx').value='';$('#slPx').value='';$('#tpPx').value='';
+  const storedQty=ui.qtys&&ui.qtys[sym];
+  if(storedQty!=null)q.value=storedQty;else if(changed)q.value=info.dq; // last quantity used for this symbol
+  if(changed){$('#limitPx').value='';$('#stopPx').value='';$('#slPx').value='';$('#tpPx').value='';
     if(T.type!=='market')applyType(T.type);if(T.bracket)seedBracket()}
   rebuild();renderAll(true);save();
 }
@@ -1389,13 +1393,13 @@ function bindTrade(){
   $('#pbClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
   $('#qSell').onclick=()=>instantOrder('sell');
   $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value});
-  $('#qty').addEventListener('input',e=>{for(const id of ['#qQty','#qPopIn']){const el=$(id);if(el)el.value=e.target.value}});
+  $('#qty').addEventListener('input',e=>{for(const id of ['#qQty','#qPopIn']){const el=$(id);if(el)el.value=e.target.value};rememberQty(e.target.value)});
   // chart quantity box: opens the keypad popover; typing syncs the other boxes without rounding
   const qp=$('#qPop');
   const showQp=()=>{qp.hidden=false};
   $('#qQty').addEventListener('focus',showQp);$('#qQty').addEventListener('click',showQp);
-  $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qPopIn').value=e.target.value;updateTicket()});
-  $('#qPopIn').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qQty').value=e.target.value;updateTicket()});
+  $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qPopIn').value=e.target.value;rememberQty(e.target.value);updateTicket()});
+  $('#qPopIn').addEventListener('input',e=>{$('#qty').value=e.target.value;$('#qQty').value=e.target.value;rememberQty(e.target.value);updateTicket()});
   qp.querySelectorAll('[data-qset]').forEach(b=>b.addEventListener('click',()=>setQty(+b.dataset.qset)));
   qp.querySelectorAll('[data-qstep]').forEach(b=>b.addEventListener('click',()=>{
     const i=M[ui.sym].info,st=i.step*(i.step<1?10:1);setQty((parseFloat($('#qty').value)||0)+(+b.dataset.qstep)*st)}));
