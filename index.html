@@ -110,21 +110,23 @@
 
     <section class="chartp" aria-label="Chart">
       <div class="cwrap">
-        <div class="legend" id="legend"></div>
-        <div id="chart"></div>
-        <svg id="dsvg" class="dsvg" aria-label="Chart drawings"></svg>
-        <div class="posbar" id="posbar" hidden>
-          <span id="pbText"></span>
-          <button type="button" class="sm" id="pbTp" title="Add a take-profit order for the whole position">+ Take profit</button>
-          <button type="button" class="sm" id="pbSl" title="Add a stop-loss order for the whole position">+ Stop loss</button>
-          <button type="button" class="sm" id="pbTr" title="Add a trailing stop for the whole position (distance from Trade panel)">+ Trailing stop</button>
-          <button type="button" class="sm" id="pbClose" title="Close the position at market">Close</button>
-        </div>
-        <div class="ctxmenu" id="ctxmenu" role="menu" hidden></div>
-        <div id="tlayer" class="tlayer"><div id="ghost" class="ghost" hidden><span></span></div></div>
         <div class="dtools" id="dtools" role="toolbar" aria-label="Drawing and trading tools"></div>
+        <div class="cplot">
+          <div class="legend" id="legend"></div>
+          <div id="chart"></div>
+          <svg id="dsvg" class="dsvg" aria-label="Chart drawings"></svg>
+          <div class="posbar" id="posbar" hidden>
+            <span id="pbText"></span>
+            <button type="button" class="sm" id="pbTp" title="Add a take-profit order for the whole position">+ Take profit</button>
+            <button type="button" class="sm" id="pbSl" title="Add a stop-loss order for the whole position">+ Stop loss</button>
+            <button type="button" class="sm" id="pbTr" title="Add a trailing stop for the whole position (distance from Trade panel)">+ Trailing stop</button>
+            <button type="button" class="sm" id="pbClose" title="Close the position at market">Close</button>
+          </div>
+          <div class="ctxmenu" id="ctxmenu" role="menu" hidden></div>
+          <div id="tlayer" class="tlayer"><div id="ghost" class="ghost" hidden><span></span></div></div>
+          <div class="hint" id="chartHint" hidden>Click the chart to set the order price</div>
+        </div>
         <div class="tflyout" id="tflyout" role="menu" hidden></div>
-        <div class="hint" id="chartHint" hidden>Click the chart to set the order price</div>
       </div>
       <div id="subs" hidden>
         <div class="sub" id="rsiBox" hidden><span class="lbl" id="rsiLbl">RSI 14</span><div class="plot"></div></div>
