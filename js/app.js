@@ -457,7 +457,7 @@ function syncLines(){
   if(p){posLine=SR.main.createPriceLine({price:p.avg,color:css('--accent'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
   for(const k in LINE_BY_OID)delete LINE_BY_OID[k];
   S.orders.filter(o=>o.sym===ui.sym).forEach(o=>{
-    const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:o.tag==='Stop loss'?css('--down'):o.tag==='Take profit'?css('--up'):css('--c1'),lineWidth:1,lineStyle:1,axisLabelVisible:false,title:''});
+    const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:o.reduceOnly?(o.tag==='Stop loss'?css('--down'):o.tag==='Take profit'?css('--up'):css('--c1')):(o.side==='buy'?css('--accent'):css('--down')),lineWidth:1,lineStyle:1,axisLabelVisible:false,title:''});
     priceLines.push(line);LINE_BY_OID[o.id]=line;
     if(o.type==='trail')trailLines.push({o,line});
   });
