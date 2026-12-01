@@ -1397,7 +1397,7 @@ function bindTrade(){
   // header switch: show or hide the instant SELL / BUY row on the chart (remembered)
   // normal mode: SELL / BUY on the chart open the order ticket; instant mode: quantity box and one-click orders
   const ib=$('#instBtn'),qrow=document.querySelector('.qtrade'),qwrap=qrow.querySelector('.qqwrap');
-  const applyInstant=()=>{const on=!!ui.instant;qrow.classList.toggle('simple',!on);qwrap.hidden=!on;ib.classList.toggle('on',on);ib.setAttribute('aria-pressed',String(on));ib.textContent='Instant trading: '+(on?'On':'Off');
+  const applyInstant=()=>{const on=!!ui.instant;qrow.classList.toggle('simple',!on);qwrap.hidden=!on;ib.classList.toggle('on',on);ib.setAttribute('aria-pressed',String(on));ib.title='Instant trading: '+(on?'on':'off');
     $('#qSell').title=on?'Sell now at market (quantity from the Trade panel)':'Sell: open the order ticket';$('#qBuy').title=on?'Buy now at market (quantity from the Trade panel)':'Buy: open the order ticket'};
   ib.addEventListener('click',()=>{ui.instant=!ui.instant;save();applyInstant()});
   applyInstant();
