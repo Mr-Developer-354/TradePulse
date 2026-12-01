@@ -1101,12 +1101,13 @@ function ordLabel(o){
 }
 function setPillText(el,o,price,edge){
   const pre=edge==='top'?'▲ ':edge==='bot'?'▼ ':'';
-  el.querySelector('.tx').textContent=pre+fq(o.sym,o.qty)+' · '+ordLabel(o); // the price is shown on the price scale
+  const full=ordLabel(o),short={'Stop loss':'SL','Take profit':'TP','Trailing stop':'TS'}[full]||full;
+  el.querySelector('.tx').textContent=pre+fq(o.sym,o.qty)+' · '+short; // the price is shown on the price scale
   // colour by type: stop loss red, take profit blue, other orders by side
   const kind=o.tag==='Stop loss'?'sl':o.tag==='Take profit'?'tp':(o.side==='buy'?'buy':'sell');
   el.classList.toggle('buy',kind==='buy');el.classList.toggle('sell',kind==='sell'||kind==='sl');el.classList.toggle('tp',kind==='tp');
   el.classList.toggle('nodrag',!canDragOrd(o));
-  el.title=canDragOrd(o)?'Drag up or down to change the price':'Moves automatically';
+  el.title=full+' · '+(canDragOrd(o)?'Drag up or down to change the price':'Moves automatically');
 }
 function pillEl(o){
   let el=PILLS[o.id];
