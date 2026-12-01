@@ -1571,7 +1571,6 @@ function bind(){
   indDD.addEventListener('toggle',()=>{if(indDD.open)typeDD.open=false});
   $('#chart').addEventListener('mouseenter',()=>hovering=true);
   $('#chart').addEventListener('mouseleave',()=>{hovering=false;showLegend(null)});
-  $('.stabs').addEventListener('click',e=>{const b=e.target.closest('.st');if(b)setSide(b.dataset.side,true)});
   // ticket
   $('#sBuy').onclick=()=>{applySide('buy');if(T.bracket)seedBracket();if(T.type==='stop')$('#stopPx').value=(M[ui.sym].price*1.01).toFixed(PR());updateTicket()};
   $('#sSell').onclick=()=>{applySide('sell');if(T.bracket)seedBracket();if(T.type==='stop')$('#stopPx').value=(M[ui.sym].price*.99).toFixed(PR());updateTicket()};
