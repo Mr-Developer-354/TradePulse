@@ -1395,11 +1395,13 @@ function bindTrade(){
   $('#posbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
   $('#pbClose').onclick=()=>{closePosition(ui.sym);renderAll(true)};
   // header switch: show or hide the instant SELL / BUY row on the chart (remembered)
-  const ib=$('#instBtn'),qrow=document.querySelector('.qtrade');
-  const applyInstant=()=>{const on=!!ui.instant;qrow.hidden=!on;ib.classList.toggle('on',on);ib.setAttribute('aria-pressed',String(on));ib.textContent='Instant trading: '+(on?'On':'Off')};
+  // normal mode: SELL / BUY on the chart open the order ticket; instant mode: quantity box and one-click orders
+  const ib=$('#instBtn'),qrow=document.querySelector('.qtrade'),qwrap=qrow.querySelector('.qqwrap');
+  const applyInstant=()=>{const on=!!ui.instant;qrow.classList.toggle('simple',!on);qwrap.hidden=!on;ib.classList.toggle('on',on);ib.setAttribute('aria-pressed',String(on));ib.textContent='Instant trading: '+(on?'On':'Off');
+    $('#qSell').title=on?'Sell now at market (quantity from the Trade panel)':'Sell: open the order ticket';$('#qBuy').title=on?'Buy now at market (quantity from the Trade panel)':'Buy: open the order ticket'};
   ib.addEventListener('click',()=>{ui.instant=!ui.instant;save();applyInstant()});
   applyInstant();
-  $('#qSell').onclick=()=>instantOrder('sell');
+  $('#qSell').onclick=()=>{if(ui.instant)instantOrder('sell');else{setSide('ticket',true);$('#sSell').click()}};
   $('#qQty').addEventListener('input',e=>{$('#qty').value=e.target.value});
   $('#qty').addEventListener('input',e=>{for(const id of ['#qQty','#qPopIn']){const el=$(id);if(el)el.value=e.target.value};rememberQty(e.target.value)});
   // chart quantity box: opens the keypad popover; typing syncs the other boxes without rounding
@@ -1414,7 +1416,7 @@ function bindTrade(){
   $('#qpReset').addEventListener('click',()=>setQty(M[ui.sym].info.dq));
   document.addEventListener('pointerdown',e=>{if(!qp.contains(e.target)&&!e.target.closest('#qQty'))qp.hidden=true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')qp.hidden=true});
-  $('#qBuy').onclick=()=>instantOrder('buy');
+  $('#qBuy').onclick=()=>{if(ui.instant)instantOrder('buy');else{setSide('ticket',true);$('#sBuy').click()}};
   const cm=$('#ctxmenu');
   $('.cwrap').addEventListener('contextmenu',openCtx);
   cm.addEventListener('click',e=>{
