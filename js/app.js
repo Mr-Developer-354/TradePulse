@@ -19,7 +19,8 @@ const CFG={
 };
 const POLL_MS=5000;
 // qc: symbol quoting "quote currency per USD", used to convert P&L of non-USD-quoted pairs into the USD account
-let SYMS=CFG[MODE].syms.map(a=>{const fx=MODE==='fx';return {s:a[0],n:a[1],y:a[2],step:fx?1000:1,dq:fx?10000:10,qc:fx&&a[0].slice(3)!=='USD'?'USD'+a[0].slice(3):null}});
+const mkSym=(s,n,y)=>{const fx=MODE==='fx';return {s,n,y,step:fx?1000:1,dq:fx?10000:10,qc:fx&&s.slice(3)!=='USD'?'USD'+s.slice(3):null}};
+let SYMS=CFG[MODE].syms.map(a=>mkSym(a[0],a[1],a[2]));
 
 /* ---------- helpers ---------- */
 const FD={};const nf=d=>FD[d]||(FD[d]=new Intl.NumberFormat(CFG[MODE].loc,{minimumFractionDigits:d,maximumFractionDigits:d}));
@@ -53,6 +54,7 @@ try{
   if(raw){const o=JSON.parse(raw);S=Object.assign(defaults(),o.S||{});saved=o.prices||{};
     ui=Object.assign(ui,o.ui||{});ui.inds=Object.assign({vol:true,sma:true,ema:false,bb:false,rsi:false,macd:false},(o.ui||{}).inds||{})}
 }catch(e){}
+if(Array.isArray(ui.custom))for(const c of ui.custom){if(c&&/^[A-Z0-9-]{1,20}$/.test(c.s)&&c.y&&!SYMS.some(x=>x.s===c.s))SYMS.push(mkSym(c.s,c.n||c.s,c.y))}
 if(!SYMS.some(x=>x.s===ui.sym))ui.sym=SYMS[0].s;
 if(!TFS[ui.tf])ui.tf='5m';
 ui.bookMode='collapsed'; // the account panel always starts collapsed on page load / refresh
@@ -107,7 +109,7 @@ function pushTick(m,now){
   }
 }
 async function pollQuotes(first){
-  const d=await api('/api/quotes?symbols='+SYMS.map(i=>i.y).join(','));
+  const d={};for(let i=0;i<SYMS.length;i+=20)Object.assign(d,await api('/api/quotes?symbols='+SYMS.slice(i,i+20).map(x=>x.y).join(',')));
   let changed=false;const pending={};
   for(const info of SYMS){
     const q=d[info.y];if(!q||!(q.price>0))continue;
@@ -493,6 +495,49 @@ function buildWatch(){
     b.addEventListener('click',()=>setSymbol(i.s));
     box.appendChild(b);wiEls[i.s]={b,px:b.querySelector('.px'),chg:b.querySelector('.chg')};
   });
+}
+/* ---------- watchlist import / export ---------- */
+// Text format, one symbol per line, as TradingView writes it: NSE:RELIANCE-EQ (India) or FX:EURUSD (forex).
+// Blank lines and lines starting with # are ignored.
+function parseListLine(line){
+  const m=/^(?:([A-Za-z]+):)?([A-Za-z0-9-]{1,20}?)(?:-EQ)?$/i.exec(line);
+  if(!m)return null;
+  const ex=(m[1]||'').toUpperCase(),base=m[2].toUpperCase();
+  if(MODE==='fx')return /^[A-Z]{6}$/.test(base)&&(!ex||ex==='FX')?{s:base,y:base+'=X'}:null;
+  if(ex&&ex!=='NSE')return null;
+  return {s:base,y:base+'.NS'};
+}
+async function importList(text){
+  const have=new Set(SYMS.map(i=>i.s)),cand=[];let bad=0;
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim();if(!line||line.startsWith('#'))continue;
+    const p=parseListLine(line);
+    if(!p){bad++;continue}
+    if(have.has(p.s))continue;
+    have.add(p.s);cand.push(p);
+  }
+  if(!cand.length){toast(bad?'No valid symbols in that file':'Nothing new to add','err');return}
+  const q={};
+  for(let i=0;i<cand.length;i+=20)Object.assign(q,await api('/api/quotes?symbols='+cand.slice(i,i+20).map(p=>p.y).join(',')));
+  const ok=cand.filter(p=>q[p.y]&&q[p.y].price>0),nf=cand.filter(p=>!(q[p.y]&&q[p.y].price>0));
+  if(!ok.length){toast('None of the symbols in that file were found','err');return}
+  ui.custom=(ui.custom||[]).concat(ok.map(p=>({s:p.s,y:p.y,n:p.s})));
+  ok.forEach(p=>SYMS.push(mkSym(p.s,p.s,p.y)));
+  await pollQuotes(false); // creates the market data for the new symbols
+  buildWatch();$('#search').dispatchEvent(new Event('input'));renderWatch();save();
+  let msg='Added '+ok.length+' symbol'+(ok.length===1?'':'s');
+  if(nf.length)msg+=' · not found: '+nf.map(p=>p.s).join(', ');
+  if(bad)msg+=' · skipped '+bad+' invalid line'+(bad===1?'':'s');
+  toast(msg,nf.length||bad?'':'ok');
+}
+function exportList(){
+  const lines=SYMS.map(i=>MODE==='fx'?'FX:'+i.s:'NSE:'+i.s+'-EQ');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}));
+  a.download=(MODE==='fx'?'forex':'india')+'_watchlist.txt';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('Exported '+lines.length+' symbol'+(lines.length===1?'':'s'),'ok');
 }
 // one place that sets the quantity everywhere (Trade panel, chart box, popover)
 // size the chart quantity box to its value (works in every browser)
@@ -1611,6 +1656,12 @@ function bind(){
     const q=e.target.value.trim().toLowerCase();
     SYMS.forEach(i=>{wiEls[i.s].b.hidden=!!q&&!(i.s.toLowerCase().includes(q)||i.n.toLowerCase().includes(q))});
   });
+  // watchlist menu: import / export
+  $('#wlMenuBtn').onclick=e=>{e.stopPropagation();const p=$('#wlPop');p.hidden=!p.hidden;$('#wlMenuBtn').setAttribute('aria-expanded',String(!p.hidden))};
+  document.addEventListener('click',e=>{if(!e.target.closest('.wlmenu')){$('#wlPop').hidden=true;$('#wlMenuBtn').setAttribute('aria-expanded','false')}});
+  $('#wlImport').onclick=()=>{$('#wlPop').hidden=true;$('#wlFile').click()};
+  $('#wlExport').onclick=()=>{$('#wlPop').hidden=true;exportList()};
+  $('#wlFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await importList(await f.text())}catch(err){toast('Import failed: '+err.message,'err')}};
   // alerts, order book, trailing stop
   $('#alertArm').onclick=()=>setArm(!alertArm);
   bindDraw();

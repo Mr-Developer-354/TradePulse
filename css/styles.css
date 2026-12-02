@@ -354,7 +354,7 @@ button.bs:hover{background:var(--panel2)}
 .st:hover{color:var(--ink)}
 .st[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .side .watch,.side .ticket{flex:1;min-height:0}
-.side .watch .ph{display:none}
+.side .watch .ph{display:flex}
 
 /* drawing tools, trading on the chart, chart settings */
 .dsvg{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
@@ -506,3 +506,11 @@ body.placing,body.placing *{cursor:grabbing!important}
 #tdBody .fgrid .f span{white-space:normal;line-height:1.25}
 #tdBody .f.off input:disabled,#tdBody .f.off .in:disabled{background:repeating-linear-gradient(45deg,var(--panel2) 0 6px,transparent 6px 12px)}
 #tdBody .f.off .in:disabled{color:var(--muted)}
+
+/* watchlist options menu */
+.wlmenu{position:relative;margin-left:auto}
+.wlbtn{width:28px;height:26px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;font-size:16px;line-height:1;cursor:pointer}
+.wlpop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:170px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.wlpop[hidden]{display:none}
+.wlpop button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font-size:12px;cursor:pointer}
+.wlpop button:hover,.wlpop button:focus-visible{background:var(--panel2)}

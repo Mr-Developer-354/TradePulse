@@ -55,7 +55,15 @@
   <main class="grid">
     <aside class="side" aria-label="Markets and order ticket">
       <div class="watch" id="pane-watch" role="tabpanel" aria-label="Markets">
-        <div class="ph"><h2>Markets</h2><span style="color:var(--muted);font-size:11px">Live</span></div>
+        <div class="ph"><h2>Markets</h2><span style="color:var(--muted);font-size:11px">Live</span>
+          <div class="wlmenu">
+            <button type="button" class="wlbtn" id="wlMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Watchlist options" title="Watchlist options">⋯</button>
+            <div class="wlpop" id="wlPop" role="menu" hidden>
+              <button type="button" role="menuitem" id="wlImport">Import list…</button>
+              <button type="button" role="menuitem" id="wlExport">Export list</button>
+            </div>
+          </div>
+          <input type="file" id="wlFile" accept=".txt,.csv,text/plain" hidden></div>
         <input class="search" id="search" type="search" placeholder="Filter symbols" aria-label="Filter symbols">
         <div class="list" id="wl"></div>
       </div>
