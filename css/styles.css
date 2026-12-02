@@ -542,14 +542,15 @@ body.resizing-x{user-select:none;cursor:col-resize}
 @media (max-width:1099px){.swz{display:none}}
 
 /* watchlist: column headers (sort) and manual order (drag grip) */
-.wlhead{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;border-bottom:1px solid var(--grid);font-size:11px;color:var(--muted)}
+.wlhead{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:6px 14px;border-bottom:1px solid var(--grid);font-size:11px;color:var(--muted)}
 .wlhead button{background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
 .wlhead button:hover{color:var(--ink)}
 .wlhead button[aria-sort="ascending"],.wlhead button[aria-sort="descending"]{color:var(--ink);font-weight:600}
 .wlhead button::after{content:attr(data-arrow);display:inline-block;width:9px;font-size:9px;margin-left:3px;text-align:center}
+.wlhead .wlc-sym{flex:1;min-width:0}
 .wlhead .wlc-last{width:var(--pxW,58px);text-align:right}
 .wlhead .wlc-chg{width:var(--chgW,56px);text-align:right}
-.wlhead .wlc-last button,.wlhead .wlc-chg button{width:100%;text-align:right;white-space:nowrap}
+.wlhead .wlc-last button,.wlhead .wlc-chg button{display:flex;justify-content:flex-end;align-items:center;width:100%;white-space:nowrap}
 .wi .px{width:var(--pxW,58px);text-align:right;white-space:nowrap}
 .wi .chg{width:var(--chgW,56px);text-align:right;white-space:nowrap}
 /* drag grip: on the left edge, shown on hover, manual order only */
