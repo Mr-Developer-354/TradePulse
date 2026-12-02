@@ -547,11 +547,11 @@ body.resizing-x{user-select:none;cursor:col-resize}
 .wlhead button:hover{color:var(--ink)}
 .wlhead button[aria-sort="ascending"],.wlhead button[aria-sort="descending"]{color:var(--ink);font-weight:600}
 .wlhead button::after{content:attr(data-arrow);display:inline-block;width:10px;font-size:9px;margin-left:2px}
-.wlhead .wlc-last{width:70px;text-align:right}
-.wlhead .wlc-chg{width:62px;text-align:right}
+.wlhead .wlc-last{width:var(--pxW,58px);text-align:right}
+.wlhead .wlc-chg{width:var(--chgW,56px);text-align:right}
 .wlhead .wlc-last button,.wlhead .wlc-chg button{width:100%;text-align:right}
-.wi .px{min-width:58px;text-align:right}
-.wi .chg{min-width:56px;text-align:right}
+.wi .px{width:var(--pxW,58px);text-align:right;white-space:nowrap}
+.wi .chg{width:var(--chgW,56px);text-align:right;white-space:nowrap}
 /* drag grip: on the left edge, shown on hover, manual order only */
 .wi .wgrip{position:absolute;left:3px;top:50%;transform:translateY(-50%);display:none;color:var(--muted);cursor:grab;font-size:14px;line-height:1;padding:2px 1px;touch-action:none;user-select:none}
 #wl:not(.sorted) .wgrip{display:block;opacity:.45}

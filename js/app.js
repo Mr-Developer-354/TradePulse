@@ -710,6 +710,20 @@ function renderWatch(){
     if(m.dir){e.px.className='px '+(m.dir>0?'u':'d');setTimeout(()=>{e.px.className='px'},200)}
     e.b.setAttribute('aria-current',i.s===ui.sym?'true':'false');
   }
+  fitWatchColumns();
+}
+// Last and Chg% columns take the width of their widest content (values and header label)
+const wlMeasure=document.createElement('canvas').getContext('2d');
+function fitWatchColumns(){
+  const rows=listSyms().map(i=>wiEls[i.s]).filter(Boolean);
+  const fontOf=el=>{const s=getComputedStyle(el);return (s.fontWeight||'400')+' '+s.fontSize+' '+s.fontFamily};
+  const widest=(els,texts)=>{let w=0;for(const el of els){wlMeasure.font=fontOf(el);for(const t of texts(el))w=Math.max(w,wlMeasure.measureText(t).width)}return Math.ceil(w)+6};
+  const head=$('#wlHead');
+  let pw=widest(rows.map(r=>r.px),el=>[el.textContent]);
+  let cw=widest(rows.map(r=>r.chg),el=>[el.textContent]);
+  if(head){pw=Math.max(pw,widest([head.querySelector('.wlc-last button')],()=>['Last']));cw=Math.max(cw,widest([head.querySelector('.wlc-chg button')],()=>['Chg%']))}
+  const root=document.documentElement.style;
+  root.setProperty('--pxW',Math.max(pw,30)+'px');root.setProperty('--chgW',Math.max(cw,30)+'px');
 }
 
 /* ---------- ticket ---------- */
