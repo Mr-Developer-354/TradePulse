@@ -61,6 +61,8 @@ if(!TFS[ui.tf])ui.tf='5m';
 if(!Array.isArray(ui.lists)||!ui.lists.length)ui.lists=[{id:'default',name:'Default',syms:CFG[MODE].syms.map(a=>a[0]).concat((ui.custom||[]).map(c=>c&&c.s).filter(Boolean))}];
 if(!ui.lists.some(l=>l.id===ui.activeList))ui.activeList=ui.lists[0].id;
 if(!ui.sort||!ui.sort.k)ui.sort={k:'manual',d:1};
+// chart colours saved while the dark theme was on were stored as fixed values: drop those so the chart follows the theme again
+if(ui.chart){const dark={bg:'#131722',gridC:'#1e222d',up:'#26a69a',dn:'#ef5350'};for(const k in dark)if(typeof ui.chart[k]==='string'&&ui.chart[k].toLowerCase()===dark[k])ui.chart[k]=null}
 ui.bookMode='collapsed'; // the account panel always starts collapsed on page load / refresh
 function save(){
   try{
@@ -1522,13 +1524,16 @@ function renderOverlay(){renderDraw();renderTrade();renderPosBar()}
 /* ---------- chart settings (TradingView-style options) ---------- */
 function fillChartSettings(){
   const p=chartPref();
-  $('#cUp').value=p.up||css('--up');$('#cDn').value=p.dn||css('--down');
-  $('#cBg').value=p.bg||css('--panel');$('#cGridC').value=p.gridC||css('--grid');
+  // each colour remembers the theme's value at open: saving it unchanged keeps following the theme (light or dark)
+  const def={cUp:css('--up'),cDn:css('--down'),cBg:css('--panel'),cGridC:css('--grid')};
+  const set=(id,v)=>{$('#'+id).value=v;$('#'+id).dataset.def=def[id]};
+  set('cUp',p.up||def.cUp);set('cDn',p.dn||def.cDn);set('cBg',p.bg||def.cBg);set('cGridC',p.gridC||def.cGridC);
   $('#cGrid').checked=!!p.grid;$('#cMagnet').checked=!!p.magnet;
   $('#cVol').checked=!!p.vol;$('#cLast').checked=!!p.last;
 }
 function saveChartSettings(){
-  ui.chart={up:$('#cUp').value,dn:$('#cDn').value,bg:$('#cBg').value,gridC:$('#cGridC').value,
+  const pick=id=>{const el=$('#'+id);return el.value.toLowerCase()===String(el.dataset.def).toLowerCase()?null:el.value};
+  ui.chart={up:pick('cUp'),dn:pick('cDn'),bg:pick('cBg'),gridC:pick('cGridC'),
     grid:$('#cGrid').checked,magnet:$('#cMagnet').checked,vol:$('#cVol').checked,last:$('#cLast').checked};
   save();rebuild();$('#cdlg').close();toast('Chart settings saved','ok');
 }
