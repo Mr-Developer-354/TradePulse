@@ -902,6 +902,27 @@ function tick(){
   renderAll();
 }
 
+/* ---------- watchlist panel width: drag the edge between chart and watchlist ---------- */
+const SIDE_MIN=240,SIDE_DEF=312;
+const sideMax=()=>Math.max(SIDE_MIN,Math.min(560,innerWidth-420));
+function setSideW(w,persist){
+  w=Math.round(Math.min(sideMax(),Math.max(SIDE_MIN,w)));
+  document.documentElement.style.setProperty('--sideW',w+'px');
+  ui.sideW=w;if(persist)save();
+}
+function initSideResize(){
+  const sw=$('#swz'),side=$('.side');if(!sw||!side)return;
+  setSideW(ui.sideW>0?ui.sideW:SIDE_DEF,false);
+  let sx=0,w0=0;
+  sw.addEventListener('pointerdown',e=>{sx=e.clientX;w0=side.offsetWidth;sw.setPointerCapture(e.pointerId);sw.classList.add('drag');document.body.classList.add('resizing-x');e.preventDefault()});
+  sw.addEventListener('pointermove',e=>{if(sw.hasPointerCapture(e.pointerId))setSideW(w0-(e.clientX-sx),false)});
+  const end=()=>{if(!sw.classList.contains('drag'))return;sw.classList.remove('drag');document.body.classList.remove('resizing-x');save()};
+  sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',end);
+  sw.addEventListener('dblclick',()=>setSideW(SIDE_DEF,true));
+  sw.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){setSideW(side.offsetWidth+(e.key==='ArrowLeft'?16:-16),true);e.preventDefault()}});
+  addEventListener('resize',()=>setSideW(ui.sideW||SIDE_DEF,false));
+}
+
 /* ---------- bottom panel: open / collapse / maximize + drag-resize ---------- */
 const BOOK_DEF=272,BOOK_MIN=90,BOOK_BAR=42;
 function bookMax(){
@@ -1730,6 +1751,7 @@ function bind(){
     const q=e.target.value.trim().toLowerCase();
     listSyms().forEach(i=>{wiEls[i.s].b.hidden=!!q&&!(i.s.toLowerCase().includes(q)||i.n.toLowerCase().includes(q))});
   });
+  initSideResize();
   // watchlist: list menu (switch, create, rename, import, export, clear)
   $('#wlName').onclick=e=>{e.stopPropagation();renderListMenu();const p=$('#wlPop');p.hidden=!p.hidden;$('#wlName').setAttribute('aria-expanded',String(!p.hidden))};
   document.addEventListener('click',e=>{if(!e.target.closest('.wlmenu'))closeListMenu()});

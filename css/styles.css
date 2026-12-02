@@ -55,7 +55,7 @@ button{cursor:pointer}
 .side{grid-area:side}.chartp{grid-area:chart}.book{grid-area:book}
 @media (min-width:1100px){
   .app{height:100%}
-  .grid{grid-template-columns:minmax(0,1fr) 312px;grid-template-rows:minmax(0,1fr) 272px;
+  .grid{grid-template-columns:minmax(0,1fr) var(--sideW,312px);grid-template-rows:minmax(0,1fr) 272px;position:relative;
     grid-template-areas:"chart side" "book side"}
 }
 
@@ -532,3 +532,12 @@ body.placing,body.placing *{cursor:grabbing!important}
 .wi .wdel{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:none;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;background:var(--panel2);color:var(--muted);cursor:pointer}
 .wi:hover .wdel,.wi .wdel:focus-visible{display:inline-flex}
 .wi .wdel:hover{color:var(--down);background:var(--panel)}
+
+/* watchlist width: drag handle on the edge between chart and watchlist (desktop only) */
+body.resizing-x{user-select:none;cursor:col-resize}
+@media (min-width:1100px){
+  .swz{display:block;position:absolute;top:0;bottom:0;right:calc(var(--sideW,312px) - 4px);width:9px;z-index:30;cursor:col-resize;touch-action:none;outline:none;background:transparent}
+  .swz::after{content:"";position:absolute;top:50%;left:3px;width:3px;height:44px;margin-top:-22px;border-radius:2px;background:var(--line);transition:background .12s}
+  .swz:hover::after,.swz:focus-visible::after,.swz.drag::after{background:var(--accent)}
+}
+@media (max-width:1099px){.swz{display:none}}
