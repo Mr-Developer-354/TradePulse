@@ -721,7 +721,8 @@ function fitWatchColumns(){
   const head=$('#wlHead');
   let pw=widest(rows.map(r=>r.px),el=>[el.textContent]);
   let cw=widest(rows.map(r=>r.chg),el=>[el.textContent]);
-  if(head){pw=Math.max(pw,widest([head.querySelector('.wlc-last button')],()=>['Last']));cw=Math.max(cw,widest([head.querySelector('.wlc-chg button')],()=>['Chg%']))}
+  // header: the label and its sort arrow are the minimum width; values can make the column wider
+  if(head){pw=Math.max(pw,widest([head.querySelector('.wlc-last button')],()=>['Last \u25BC']));cw=Math.max(cw,widest([head.querySelector('.wlc-chg button')],()=>['Chg% \u25BC']))}
   const root=document.documentElement.style;
   root.setProperty('--pxW',Math.max(pw,30)+'px');root.setProperty('--chgW',Math.max(cw,30)+'px');
 }
