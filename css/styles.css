@@ -527,6 +527,8 @@ body.placing,body.placing *{cursor:grabbing!important}
 .wlsep{border:0;border-top:1px solid var(--line);margin:4px 0}
 
 /* remove a symbol from the active list: icon on the right edge, shown on hover */
-.wi .wdel{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;color:var(--muted);opacity:.45;cursor:pointer}
-.wi:hover .wdel,.wi .wdel:focus-visible{opacity:1}
+.wi{position:relative}
+/* remove icon: laid over the row's right edge, shown only on hover, takes no space in the row */
+.wi .wdel{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:none;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;background:var(--panel2);color:var(--muted);cursor:pointer}
+.wi:hover .wdel,.wi .wdel:focus-visible{display:inline-flex}
 .wi .wdel:hover{color:var(--down);background:var(--panel)}
