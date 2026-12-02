@@ -555,7 +555,8 @@ function sortBy(k){
 }
 function renderSortHead(){
   const k=ui.sort?ui.sort.k:'manual',d=ui.sort?ui.sort.d:1;
-  document.querySelectorAll('#wlHead button').forEach(b=>{
+  $('#wlReset').disabled=k==='manual';
+  document.querySelectorAll('#wlHead button[data-k]').forEach(b=>{
     const on=b.dataset.k===k;
     b.setAttribute('aria-sort',on?(d>0?'ascending':'descending'):'none');
     b.dataset.arrow=on?(d>0?'▲':'▼'):'';
@@ -1807,7 +1808,8 @@ function bind(){
   $('#closeAll').onclick=()=>{Object.keys(S.pos).forEach(closePosition);renderAll(true)};
   $('#cancelAll').onclick=()=>{S.orders.slice().forEach(o=>cancelOrder(o,'',true));toast('All orders cancelled','');save();renderAll(true)};
   initSideResize();
-  document.querySelectorAll('#wlHead button').forEach(b=>b.addEventListener('click',()=>sortBy(b.dataset.k)));
+  document.querySelectorAll('#wlHead button[data-k]').forEach(b=>b.addEventListener('click',()=>sortBy(b.dataset.k)));
+  $('#wlReset').onclick=()=>{ui.sort={k:'manual',d:1};buildWatch();renderWatch();save()};
   // watchlist: list menu (switch, create, rename, import, export, clear)
   $('#wlName').onclick=e=>{e.stopPropagation();renderListMenu();const p=$('#wlPop');p.hidden=!p.hidden;$('#wlName').setAttribute('aria-expanded',String(!p.hidden))};
   document.addEventListener('click',e=>{if(!e.target.closest('.wlmenu'))closeListMenu()});
