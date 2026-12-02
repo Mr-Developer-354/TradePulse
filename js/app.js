@@ -496,8 +496,9 @@ function buildWatch(){
   listSyms().forEach(i=>{
     const b=document.createElement('button');b.type='button';b.className='wi';b.dataset.sym=i.s;
     b.title=i.n;b.setAttribute('aria-label',i.s+' '+i.n);
-    b.innerHTML='<span class="l"><b>'+i.s+'</b></span><span class="r"><span class="px"></span><span class="chg"></span></span>';
+    b.innerHTML='<span class="l"><b>'+i.s+'</b></span><span class="r"><span class="px"></span><span class="chg"></span></span><span class="wdel" title="Remove from this list" aria-label="Remove '+i.s+' from this list"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     b.addEventListener('click',()=>setSymbol(i.s));
+    b.querySelector('.wdel').addEventListener('click',e=>{e.stopPropagation();e.preventDefault();removeFromList(i.s)});
     box.appendChild(b);wiEls[i.s]={b,px:b.querySelector('.px'),chg:b.querySelector('.chg')};
   });
 }
@@ -561,6 +562,12 @@ function clearList(){
   L.syms=[];
   refreshWatch();
   toast('Cleared "'+L.name+'"','ok');
+}
+function removeFromList(s){
+  const L=activeList();
+  L.syms=L.syms.filter(x=>x!==s);
+  refreshWatch();
+  toast('Removed '+s+' from "'+L.name+'"','');
 }
 function deleteList(){
   const L=activeList();
