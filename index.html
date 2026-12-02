@@ -57,10 +57,15 @@
       <div class="watch" id="pane-watch" role="tabpanel" aria-label="Markets">
         <div class="ph"><h2>Markets</h2><span style="color:var(--muted);font-size:11px">Live</span>
           <div class="wlmenu">
-            <button type="button" class="wlbtn" id="wlMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Watchlist options" title="Watchlist options">⋯</button>
+            <button type="button" class="wlname" id="wlName" aria-haspopup="menu" aria-expanded="false" title="Watchlists"><span id="wlNameTxt">Default</span><span class="caret" aria-hidden="true">▾</span></button>
             <div class="wlpop" id="wlPop" role="menu" hidden>
+              <div class="wllists" id="wlLists"></div>
+              <hr class="wlsep">
+              <button type="button" role="menuitem" id="wlNew">Create new list…</button>
+              <button type="button" role="menuitem" id="wlRename">Rename list…</button>
               <button type="button" role="menuitem" id="wlImport">Import list…</button>
               <button type="button" role="menuitem" id="wlExport">Export list</button>
+              <button type="button" role="menuitem" id="wlClear">Clear list</button>
             </div>
           </div>
           <input type="file" id="wlFile" accept=".txt,.csv,text/plain" hidden></div>

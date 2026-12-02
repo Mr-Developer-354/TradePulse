@@ -514,3 +514,14 @@ body.placing,body.placing *{cursor:grabbing!important}
 .wlpop[hidden]{display:none}
 .wlpop button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font-size:12px;cursor:pointer}
 .wlpop button:hover,.wlpop button:focus-visible{background:var(--panel2)}
+
+/* watchlist name button and list picker */
+.wlname{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;max-width:180px}
+.wlname #wlNameTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wlname .caret{font-size:10px;color:var(--muted)}
+.wllists{display:flex;flex-direction:column}
+.wlitem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font-size:12px;cursor:pointer}
+.wlitem:hover,.wlitem:focus-visible{background:var(--panel2)}
+.wlitem.on{font-weight:600}
+.wlitem .tick{width:12px;color:var(--accent);font-size:11px}
+.wlsep{border:0;border-top:1px solid var(--line);margin:4px 0}

@@ -57,6 +57,9 @@ try{
 if(Array.isArray(ui.custom))for(const c of ui.custom){if(c&&/^[A-Z0-9-]{1,20}$/.test(c.s)&&c.y&&!SYMS.some(x=>x.s===c.s))SYMS.push(mkSym(c.s,c.n||c.s,c.y))}
 if(!SYMS.some(x=>x.s===ui.sym))ui.sym=SYMS[0].s;
 if(!TFS[ui.tf])ui.tf='5m';
+// watchlists: each list is a named selection of symbols; SYMS holds every symbol, so positions and orders work for all of them
+if(!Array.isArray(ui.lists)||!ui.lists.length)ui.lists=[{id:'default',name:'Default',syms:CFG[MODE].syms.map(a=>a[0]).concat((ui.custom||[]).map(c=>c&&c.s).filter(Boolean))}];
+if(!ui.lists.some(l=>l.id===ui.activeList))ui.activeList=ui.lists[0].id;
 ui.bookMode='collapsed'; // the account panel always starts collapsed on page load / refresh
 function save(){
   try{
@@ -486,9 +489,11 @@ function initEq(){
 
 /* ---------- watchlist ---------- */
 const wiEls={};
+const activeList=()=>ui.lists.find(l=>l.id===ui.activeList)||ui.lists[0];
+const listSyms=()=>{const L=activeList();return SYMS.filter(i=>L.syms.includes(i.s))};
 function buildWatch(){
   const box=$('#wl');box.innerHTML='';
-  SYMS.forEach(i=>{
+  listSyms().forEach(i=>{
     const b=document.createElement('button');b.type='button';b.className='wi';b.dataset.sym=i.s;
     b.title=i.n;b.setAttribute('aria-label',i.s+' '+i.n);
     b.innerHTML='<span class="l"><b>'+i.s+'</b></span><span class="r"><span class="px"></span><span class="chg"></span></span>';
@@ -496,7 +501,7 @@ function buildWatch(){
     box.appendChild(b);wiEls[i.s]={b,px:b.querySelector('.px'),chg:b.querySelector('.chg')};
   });
 }
-/* ---------- watchlist import / export ---------- */
+/* ---------- watchlists: lists, import / export ---------- */
 // Text format, one symbol per line, as TradingView writes it: NSE:RELIANCE-EQ (India) or FX:EURUSD (forex).
 // Blank lines and lines starting with # are ignored.
 function parseListLine(line){
@@ -507,34 +512,87 @@ function parseListLine(line){
   if(ex&&ex!=='NSE')return null;
   return {s:base,y:base+'.NS'};
 }
+// redraw the list, its name and the menu after any change to the lists
+function refreshWatch(){
+  buildWatch();$('#search').dispatchEvent(new Event('input'));renderWatch();renderListMenu();save();
+}
+function renderListMenu(){
+  const L=activeList();
+  $('#wlNameTxt').textContent=L.name;
+  const box=$('#wlLists');box.innerHTML='';
+  for(const l of ui.lists){
+    const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitemradio');
+    const on=l.id===L.id;b.setAttribute('aria-checked',String(on));b.className='wlitem'+(on?' on':'');
+    const tk=document.createElement('span');tk.className='tick';tk.textContent=on?'✓':'';
+    const nm=document.createElement('span');nm.textContent=l.name+' ('+l.syms.length+')';
+    b.append(tk,nm);
+    b.onclick=()=>{closeListMenu();switchList(l.id)};
+    box.appendChild(b);
+  }
+}
+function switchList(id){
+  if(!ui.lists.some(l=>l.id===id))return;
+  ui.activeList=id;
+  const fresh=listSyms().some(i=>!M[i.s]);
+  refreshWatch();
+  if(fresh)pollQuotes(false).then(()=>renderWatch()).catch(()=>{});
+}
+function closeListMenu(){$('#wlPop').hidden=true;$('#wlName').setAttribute('aria-expanded','false')}
+function createList(){
+  const name=(prompt('Name for the new list','New list')||'').trim();
+  if(!name)return;
+  const id='l'+Date.now().toString(36);
+  ui.lists.push({id,name,syms:[]});
+  switchList(id);
+  toast('Created list "'+name+'"','ok');
+}
+function renameList(){
+  const L=activeList();
+  const name=(prompt('Rename list',L.name)||'').trim();
+  if(!name||name===L.name)return;
+  L.name=name;
+  refreshWatch();
+  toast('Renamed to "'+name+'"','ok');
+}
+function clearList(){
+  const L=activeList(),n=L.syms.length;
+  if(!n){toast('"'+L.name+'" is already empty','');return}
+  if(!confirm('Remove all '+n+' symbols from "'+L.name+'"? They stay available in other lists and the chart keeps working.'))return;
+  L.syms=[];
+  refreshWatch();
+  toast('Cleared "'+L.name+'"','ok');
+}
 async function importList(text){
-  const have=new Set(SYMS.map(i=>i.s)),cand=[];let bad=0;
+  const L=activeList(),inList=new Set(L.syms),have=new Set(SYMS.map(i=>i.s));
+  const cand=[],known=[];let bad=0;
   for(const raw of text.split(/\r?\n/)){
     const line=raw.trim();if(!line||line.startsWith('#'))continue;
     const p=parseListLine(line);
     if(!p){bad++;continue}
-    if(have.has(p.s))continue;
-    have.add(p.s);cand.push(p);
+    if(inList.has(p.s)||known.some(x=>x.s===p.s)||cand.some(x=>x.s===p.s))continue;
+    if(have.has(p.s))known.push(p);else cand.push(p);
   }
-  if(!cand.length){toast(bad?'No valid symbols in that file':'Nothing new to add','err');return}
+  if(!cand.length&&!known.length){toast(bad?'No valid symbols in that file':'Nothing new to add','err');return}
   const q={};
   for(let i=0;i<cand.length;i+=20)Object.assign(q,await api('/api/quotes?symbols='+cand.slice(i,i+20).map(p=>p.y).join(',')));
-  const ok=cand.filter(p=>q[p.y]&&q[p.y].price>0),nf=cand.filter(p=>!(q[p.y]&&q[p.y].price>0));
-  if(!ok.length){toast('None of the symbols in that file were found','err');return}
-  ui.custom=(ui.custom||[]).concat(ok.map(p=>({s:p.s,y:p.y,n:p.s})));
-  ok.forEach(p=>SYMS.push(mkSym(p.s,p.s,p.y)));
-  await pollQuotes(false); // creates the market data for the new symbols
-  buildWatch();$('#search').dispatchEvent(new Event('input'));renderWatch();save();
-  let msg='Added '+ok.length+' symbol'+(ok.length===1?'':'s');
+  const ok=cand.filter(p=>q[p.y]&&q[p.y].price>0),nf=cand.filter(p=>!ok.includes(p));
+  if(!ok.length&&!known.length){toast('None of the symbols in that file were found','err');return}
+  ok.forEach(p=>{ui.custom=(ui.custom||[]).concat([{s:p.s,y:p.y,n:p.s}]);SYMS.push(mkSym(p.s,p.s,p.y))});
+  known.concat(ok).forEach(p=>L.syms.push(p.s));
+  if(ok.length)await pollQuotes(false); // creates the market data for the new symbols
+  refreshWatch();
+  const added=known.length+ok.length;
+  let msg='Added '+added+' symbol'+(added===1?'':'s')+' to "'+L.name+'"';
   if(nf.length)msg+=' · not found: '+nf.map(p=>p.s).join(', ');
   if(bad)msg+=' · skipped '+bad+' invalid line'+(bad===1?'':'s');
   toast(msg,nf.length||bad?'':'ok');
 }
 function exportList(){
-  const lines=SYMS.map(i=>MODE==='fx'?'FX:'+i.s:'NSE:'+i.s+'-EQ');
+  const lines=listSyms().map(i=>MODE==='fx'?'FX:'+i.s:'NSE:'+i.s+'-EQ');
+  if(!lines.length){toast('This list is empty','err');return}
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain'}));
-  a.download=(MODE==='fx'?'forex':'india')+'_watchlist.txt';
+  a.download=activeList().name.replace(/[^\w-]+/g,'_')+'.txt';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   toast('Exported '+lines.length+' symbol'+(lines.length===1?'':'s'),'ok');
@@ -566,7 +624,7 @@ function instantOrder(side){
 }
 function renderWatch(){
   renderQuick();
-  for(const i of SYMS){
+  for(const i of listSyms()){
     const m=M[i.s],e=wiEls[i.s],ch=(m.price/m.prev-1)*100;
     e.b.classList.toggle('live',!!S.pos[i.s]); // open position: marked in the watchlist
     e.px.textContent=px2(m.price);
@@ -1654,13 +1712,16 @@ function bind(){
   $('#cancelAll').onclick=()=>{S.orders.slice().forEach(o=>cancelOrder(o,'',true));toast('All orders cancelled','');save();renderAll(true)};
   $('#search').addEventListener('input',e=>{
     const q=e.target.value.trim().toLowerCase();
-    SYMS.forEach(i=>{wiEls[i.s].b.hidden=!!q&&!(i.s.toLowerCase().includes(q)||i.n.toLowerCase().includes(q))});
+    listSyms().forEach(i=>{wiEls[i.s].b.hidden=!!q&&!(i.s.toLowerCase().includes(q)||i.n.toLowerCase().includes(q))});
   });
-  // watchlist menu: import / export
-  $('#wlMenuBtn').onclick=e=>{e.stopPropagation();const p=$('#wlPop');p.hidden=!p.hidden;$('#wlMenuBtn').setAttribute('aria-expanded',String(!p.hidden))};
-  document.addEventListener('click',e=>{if(!e.target.closest('.wlmenu')){$('#wlPop').hidden=true;$('#wlMenuBtn').setAttribute('aria-expanded','false')}});
-  $('#wlImport').onclick=()=>{$('#wlPop').hidden=true;$('#wlFile').click()};
-  $('#wlExport').onclick=()=>{$('#wlPop').hidden=true;exportList()};
+  // watchlist: list menu (switch, create, rename, import, export, clear)
+  $('#wlName').onclick=e=>{e.stopPropagation();renderListMenu();const p=$('#wlPop');p.hidden=!p.hidden;$('#wlName').setAttribute('aria-expanded',String(!p.hidden))};
+  document.addEventListener('click',e=>{if(!e.target.closest('.wlmenu'))closeListMenu()});
+  $('#wlNew').onclick=()=>{closeListMenu();createList()};
+  $('#wlRename').onclick=()=>{closeListMenu();renameList()};
+  $('#wlClear').onclick=()=>{closeListMenu();clearList()};
+  $('#wlImport').onclick=()=>{closeListMenu();$('#wlFile').click()};
+  $('#wlExport').onclick=()=>{closeListMenu();exportList()};
   $('#wlFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await importList(await f.text())}catch(err){toast('Import failed: '+err.message,'err')}};
   // alerts, order book, trailing stop
   $('#alertArm').onclick=()=>setArm(!alertArm);
@@ -1723,7 +1784,7 @@ if(ui.theme)document.documentElement.dataset.theme=ui.theme;
   if(!SYMS.some(x=>x.s===ui.sym))ui.sym=SYMS[0].s;
   if(!S.eq.length)S.eq.push({t:Math.floor(Date.now()/1000),v:equity()});
   else{const last=S.eq[S.eq.length-1];if(last.t>=Math.floor(Date.now()/1000))S.eq=[{t:Math.floor(Date.now()/1000),v:equity()}]}
-  buildWatch();
+  buildWatch();renderListMenu();
   $('.obwrap').hidden=true; // no real depth data from the feed, so no order book
   initChart();
   bind();
