@@ -562,6 +562,15 @@ function clearList(){
   refreshWatch();
   toast('Cleared "'+L.name+'"','ok');
 }
+function deleteList(){
+  const L=activeList();
+  if(ui.lists.length<=1){toast('You need at least one list','err');return}
+  if(!confirm('Delete the list "'+L.name+'"? Its symbols stay in the app, only the list is removed.'))return;
+  ui.lists=ui.lists.filter(l=>l.id!==L.id);
+  ui.activeList=ui.lists[0].id;
+  refreshWatch();
+  toast('Deleted "'+L.name+'"','ok');
+}
 async function importList(text){
   const L=activeList(),inList=new Set(L.syms),have=new Set(SYMS.map(i=>i.s));
   const cand=[],known=[];let bad=0;
@@ -1720,6 +1729,7 @@ function bind(){
   $('#wlNew').onclick=()=>{closeListMenu();createList()};
   $('#wlRename').onclick=()=>{closeListMenu();renameList()};
   $('#wlClear').onclick=()=>{closeListMenu();clearList()};
+  $('#wlDelete').onclick=()=>{closeListMenu();deleteList()};
   $('#wlImport').onclick=()=>{closeListMenu();$('#wlFile').click()};
   $('#wlExport').onclick=()=>{closeListMenu();exportList()};
   $('#wlFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await importList(await f.text())}catch(err){toast('Import failed: '+err.message,'err')}};
