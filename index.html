@@ -71,6 +71,11 @@
             </div>
           </div>
           <input type="file" id="wlFile" accept=".txt,.csv,text/plain" hidden></div>
+        <div class="wlhead" id="wlHead" role="group" aria-label="Sort watchlist">
+          <span class="wlc-sym"><button type="button" data-k="sym">Symbol <i data-arrow-for="sym"></i></button></span>
+          <span class="wlc-last"><button type="button" data-k="last">Last <i></i></button></span>
+          <span class="wlc-chg"><button type="button" data-k="chg">Chg% <i></i></button></span>
+        </div>
         <div class="list" id="wl"></div>
       </div>
       <div class="ticket" id="pane-ticket" role="tabpanel" aria-label="Order ticket" hidden>

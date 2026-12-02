@@ -60,6 +60,7 @@ if(!TFS[ui.tf])ui.tf='5m';
 // watchlists: each list is a named selection of symbols; SYMS holds every symbol, so positions and orders work for all of them
 if(!Array.isArray(ui.lists)||!ui.lists.length)ui.lists=[{id:'default',name:'Default',syms:CFG[MODE].syms.map(a=>a[0]).concat((ui.custom||[]).map(c=>c&&c.s).filter(Boolean))}];
 if(!ui.lists.some(l=>l.id===ui.activeList))ui.activeList=ui.lists[0].id;
+if(!ui.sort||!ui.sort.k)ui.sort={k:'manual',d:1};
 ui.bookMode='collapsed'; // the account panel always starts collapsed on page load / refresh
 function save(){
   try{
@@ -490,16 +491,74 @@ function initEq(){
 /* ---------- watchlist ---------- */
 const wiEls={};
 const activeList=()=>ui.lists.find(l=>l.id===ui.activeList)||ui.lists[0];
-const listSyms=()=>{const L=activeList();return SYMS.filter(i=>L.syms.includes(i.s))};
+// rows shown in the watchlist: the list's saved (manual) order, or a display sort chosen from the column headers
+const listSyms=()=>{
+  const L=activeList();
+  const a=L.syms.map(s=>SYMS.find(i=>i.s===s)).filter(Boolean);
+  const k=ui.sort&&ui.sort.k,d=ui.sort?ui.sort.d:1;
+  if(k&&k!=='manual'){
+    const val=i=>{const m=M[i.s];if(!m)return 0;return k==='sym'?i.s:k==='last'?m.price:(m.price/m.prev-1)};
+    a.sort((x,y)=>{const A=val(x),B=val(y);return (typeof A==='string'?A.localeCompare(B):A-B)*d});
+  }
+  return a;
+};
 function buildWatch(){
   const box=$('#wl');box.innerHTML='';
   listSyms().forEach(i=>{
     const b=document.createElement('button');b.type='button';b.className='wi';b.dataset.sym=i.s;
     b.title=i.n;b.setAttribute('aria-label',i.s+' '+i.n);
-    b.innerHTML='<span class="l"><b>'+i.s+'</b></span><span class="r"><span class="px"></span><span class="chg"></span><span class="wdel" role="button" tabindex="0" title="Remove from this list" aria-label="Remove '+i.s+' from this list"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>';
-    b.addEventListener('click',()=>setSymbol(i.s));
+    b.innerHTML='<span class="wgrip" title="Drag to reorder" aria-hidden="true">⋮</span><span class="l"><b>'+i.s+'</b></span><span class="r"><span class="px"></span><span class="chg"></span><span class="wdel" role="button" tabindex="0" title="Remove from this list" aria-label="Remove '+i.s+' from this list"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>';
+    b.addEventListener('click',()=>{if(dragMoved){dragMoved=false;return}setSymbol(i.s)});
     b.querySelector('.wdel').addEventListener('click',e=>{e.stopPropagation();e.preventDefault();removeFromList(i.s)});
+    const g=b.querySelector('.wgrip');
+    g.addEventListener('click',e=>e.stopPropagation());
+    g.addEventListener('pointerdown',e=>{if(ui.sort.k!=='manual')return;e.preventDefault();e.stopPropagation();startDrag(b)});
     box.appendChild(b);wiEls[i.s]={b,px:b.querySelector('.px'),chg:b.querySelector('.chg')};
+  });
+  box.classList.toggle('sorted',ui.sort.k!=='manual');
+  renderSortHead();
+}
+// drag a row by its grip: tracked on the whole page, so it keeps working while the row moves in the list
+let dragRow=null,dragMoved=false;
+function startDrag(b){
+  dragRow=b;dragMoved=false;b.classList.add('drag');
+  addEventListener('pointermove',onDragMove);addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+}
+function onDragMove(e){if(dragRow)moveDragRow(e.clientY)}
+function endDrag(){
+  if(!dragRow)return;
+  dragRow.classList.remove('drag');dragRow=null;
+  removeEventListener('pointermove',onDragMove);removeEventListener('pointerup',endDrag);removeEventListener('pointercancel',endDrag);
+  if(dragMoved)saveManualOrder();
+}
+// move the dragged row to the position under the pointer
+function moveDragRow(y){
+  const box=$('#wl');
+  const rows=[...box.querySelectorAll('.wi')].filter(r=>r!==dragRow);
+  const before=rows.find(r=>{const bx=r.getBoundingClientRect();return y<bx.top+bx.height/2})||null;
+  if(before!==dragRow.nextSibling){box.insertBefore(dragRow,before);dragMoved=true}
+}
+// the saved order follows the rows as they are now on screen (symbols not shown stay where they were, at the end)
+function saveManualOrder(){
+  const L=activeList();
+  const shown=[...$('#wl').querySelectorAll('.wi')].map(r=>r.dataset.sym);
+  L.syms=shown.concat(L.syms.filter(s=>!shown.includes(s)));
+  save();
+}
+// column headers: click to sort (ascending, descending, then back to manual order)
+function sortBy(k){
+  const cur=ui.sort||{k:'manual',d:1},first=k==='sym'?1:-1;
+  if(cur.k!==k)ui.sort={k,d:first};
+  else if(cur.d===first)ui.sort={k,d:-first};
+  else ui.sort={k:'manual',d:1};
+  buildWatch();renderWatch();save();
+}
+function renderSortHead(){
+  const k=ui.sort?ui.sort.k:'manual',d=ui.sort?ui.sort.d:1;
+  document.querySelectorAll('#wlHead button').forEach(b=>{
+    const on=b.dataset.k===k;
+    b.setAttribute('aria-sort',on?(d>0?'ascending':'descending'):'none');
+    b.dataset.arrow=on?(d>0?'▲':'▼'):'';
   });
 }
 /* ---------- watchlists: lists, import / export ---------- */
@@ -1748,6 +1807,7 @@ function bind(){
   $('#closeAll').onclick=()=>{Object.keys(S.pos).forEach(closePosition);renderAll(true)};
   $('#cancelAll').onclick=()=>{S.orders.slice().forEach(o=>cancelOrder(o,'',true));toast('All orders cancelled','');save();renderAll(true)};
   initSideResize();
+  document.querySelectorAll('#wlHead button').forEach(b=>b.addEventListener('click',()=>sortBy(b.dataset.k)));
   // watchlist: list menu (switch, create, rename, import, export, clear)
   $('#wlName').onclick=e=>{e.stopPropagation();renderListMenu();const p=$('#wlPop');p.hidden=!p.hidden;$('#wlName').setAttribute('aria-expanded',String(!p.hidden))};
   document.addEventListener('click',e=>{if(!e.target.closest('.wlmenu'))closeListMenu()});
