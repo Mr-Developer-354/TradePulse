@@ -515,7 +515,7 @@ function parseListLine(line){
 }
 // redraw the list, its name and the menu after any change to the lists
 function refreshWatch(){
-  buildWatch();$('#search').dispatchEvent(new Event('input'));renderWatch();renderListMenu();save();
+  buildWatch();renderWatch();renderListMenu();save();
 }
 function renderListMenu(){
   const L=activeList();
@@ -1747,10 +1747,6 @@ function bind(){
   });
   $('#closeAll').onclick=()=>{Object.keys(S.pos).forEach(closePosition);renderAll(true)};
   $('#cancelAll').onclick=()=>{S.orders.slice().forEach(o=>cancelOrder(o,'',true));toast('All orders cancelled','');save();renderAll(true)};
-  $('#search').addEventListener('input',e=>{
-    const q=e.target.value.trim().toLowerCase();
-    listSyms().forEach(i=>{wiEls[i.s].b.hidden=!!q&&!(i.s.toLowerCase().includes(q)||i.n.toLowerCase().includes(q))});
-  });
   initSideResize();
   // watchlist: list menu (switch, create, rename, import, export, clear)
   $('#wlName').onclick=e=>{e.stopPropagation();renderListMenu();const p=$('#wlPop');p.hidden=!p.hidden;$('#wlName').setAttribute('aria-expanded',String(!p.hidden))};
