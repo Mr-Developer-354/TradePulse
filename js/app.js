@@ -1950,12 +1950,18 @@ function bindDraw(){
 
 /* ---------- events ---------- */
 // fields of each indicator's settings dialog: [key, label, type, min, max]
+// [key, label, type, tab, min, max, options, joinsPreviousRow]
 const IND_FIELDS={
-  ema:[['n','Period','num','in',1,500],['c','Colour','color','st'],['w','Line width','w','st']],
-  bb:[['n','Length','num','in',2,200],['k','Std dev','num','in',0.5,5],['c','Colour','color','st'],['w','Line width','w','st']],
-  rsi:[['n','Length','num','in',2,200],['c','Colour','color','st'],['w','Line width','w','st']],
-  macd:[['f','Fast length','num','in',2,200],['s','Slow length','num','in',2,200],['g','Signal length','num','in',1,200],['c','MACD colour','color','st'],['sc','Signal colour','color','st'],['w','Line width','w','st']],
-  pivot:[['t','Type','sel','in',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['hist','Show historical pivots','chk','in'],['back','Number of pivots back','num','in',1,60],['pc','P colour','color','st'],['wP','P line width','w','st'],['w1','S1 / R1 line width','w','st'],['w2','S2 / R2 line width','w','st'],['w3','S3 / R3 line width','w','st'],['rc','Resistance colour (R1 to R3)','color','st'],['sc','Support colour (S1 to S3)','color','st'],['lb','Labels','chk','st'],['vP','Show P','chk','st'],['v1','Show S1 / R1','chk','st'],['v2','Show S2 / R2','chk','st'],['v3','Show S3 / R3','chk','st']]
+  ema:[['n','Period','num','in',1,500],['c','Colour','color','st'],['w','Line width','w','st',null,null,null,true]],
+  bb:[['n','Length','num','in',2,200],['k','Std dev','num','in',0.5,5],['c','Colour','color','st'],['w','Line width','w','st',null,null,null,true]],
+  rsi:[['n','Length','num','in',2,200],['c','Colour','color','st'],['w','Line width','w','st',null,null,null,true]],
+  macd:[['f','Fast length','num','in',2,200],['s','Slow length','num','in',2,200],['g','Signal length','num','in',1,200],['c','MACD colour','color','st'],['w','Line width','w','st',null,null,null,true],['sc','Signal colour','color','st']],
+  pivot:[['t','Type','sel','in',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['hist','Show historical pivots','chk','in'],['back','Number of pivots back','num','in',1,60],
+    ['pc','P','color','st'],['wP','P width','w','st',null,null,null,true],['vP','Show P','chk','st',null,null,null,true],
+    ['v1','S1 / R1','chk','st'],['w1','S1 / R1 width','w','st',null,null,null,true],
+    ['v2','S2 / R2','chk','st'],['w2','S2 / R2 width','w','st',null,null,null,true],
+    ['v3','S3 / R3','chk','st'],['w3','S3 / R3 width','w','st',null,null,null,true],
+    ['rc','Resistance colour (R1 to R3)','color','st'],['sc','Support colour (S1 to S3)','color','st'],['lb','Labels','chk','st']]
 };
 // the theme colour an unset setting falls back to (EMA colours are always set, so none here)
 function indThemeDef(k,f){
@@ -2001,26 +2007,22 @@ function bind(){
     IDK=k;$('#idlgTitle').textContent=indName(k);
     const panes={in:$('#idPane-in'),st:$('#idPane-st'),vis:$('#idPane-vis')};
     for(const t in panes)panes[t].innerHTML='';
-    const FF=fieldsOf(k);
-    for(let i=0;i<FF.length;i++){
-      const [f,label,type,tab,min,max,opts]=FF[i];
-      const row=document.createElement('div');row.className='crow2';
-      const sp=document.createElement('span');sp.textContent=label;
+    // controls marked to join the row above share it; each row keeps its label on the left
+    const FF=fieldsOf(k);let prev=null;
+    for(const [f,label,type,tab,min,max,opts,join] of FF){
       let inp;
       if(type==='num'){inp=document.createElement('input');inp.type='number';inp.className='num';inp.min=min;inp.max=max;inp.step=f==='k'?'0.5':'1';inp.value=cfg[f]}
-      else if(type==='color'){inp=document.createElement('input');inp.type='color';inp.className='sw';inp.value=cfg[f]||indThemeDef(k,f)||IND_DEF[k][f];inp.title=label;inp.setAttribute('aria-label',label)}
+      else if(type==='color'){inp=document.createElement('input');inp.type='color';inp.className='sw';inp.value=cfg[f]||indThemeDef(k,f)||IND_DEF[k][f]}
       else if(type==='chk'){inp=document.createElement('input');inp.type='checkbox';inp.checked=!!cfg[f]}
       else if(type==='sel'){inp=document.createElement('select');for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;inp.appendChild(o)}inp.value=cfg[f]}
-      else{inp=document.createElement('select');inp.className='sz';for(const w of [1,2,3,4]){const o=document.createElement('option');o.value=w;o.textContent=w;inp.appendChild(o)}inp.value=cfg[f]}
-      inp.id='idf_'+f;row.append(sp,inp);
-      // a colour directly followed by its line width (same tab) shares one line
-      const nx=FF[i+1];
-      if(type==='color'&&nx&&nx[2]==='w'&&nx[3]===tab){
-        const w=document.createElement('select');w.className='wsel';w.id='idf_'+nx[0];
-        for(const v of [1,2,3,4]){const o=document.createElement('option');o.value=v;o.textContent=v;w.appendChild(o)}
-        w.value=cfg[nx[0]];row.appendChild(w);i++;
-      }
-      panes[tab].appendChild(row);
+      else{inp=document.createElement('select');inp.className='wsel';for(const w of [1,2,3,4]){const o=document.createElement('option');o.value=w;o.textContent=w;inp.appendChild(o)}inp.value=cfg[f]}
+      inp.id='idf_'+f;inp.title=label;inp.setAttribute('aria-label',label);
+      if(join&&prev&&prev.tab===tab){prev.ctrls.appendChild(inp);continue}
+      const row=document.createElement('div');row.className='crow2';
+      const sp=document.createElement('span');sp.textContent=label;
+      const ctrls=document.createElement('div');ctrls.className='ctrls';ctrls.appendChild(inp);
+      row.append(sp,ctrls);panes[tab].appendChild(row);
+      prev={tab,ctrls};
     }
     for(const tf of TF_KEYS){
       const row=document.createElement('div');row.className='crow2';

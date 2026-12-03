@@ -655,3 +655,4 @@ body.no-pos .posbar{display:none!important}
 .idlg-body .crow2 select.wsel{width:64px}
 .idlg-body .crow2 .sw{width:34px;height:22px;padding:2px}
 .idtabs button{padding:8px 2px}
+.idlg-body .ctrls{display:flex;align-items:center;gap:8px;margin-left:auto}
