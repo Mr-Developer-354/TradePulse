@@ -52,7 +52,7 @@ let S=defaults();
 let saved={};
 // indicator settings: defaults and the saved copy (a null colour follows the theme)
 const IND_KEYS=['vol','ema20','ema50','ema200','bb','rsi','macd','pivot'];
-const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1},pivot:{t:'trad',pc:'#ff9800',rc:'#f23645',sc:'#089981',w:1,hist:true,back:15,lb:true,vP:true,v1:true,v2:true,v3:true}};
+const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1},pivot:{t:'trad',pc:'#ff9800',rc:'#f23645',sc:'#089981',wP:1,w1:1,w2:1,w3:1,hist:true,back:15,lb:true,vP:true,v1:true,v2:true,v3:true}};
 function indLoad(saved){const o={};for(const k in IND_DEF){o[k]=Object.assign({},IND_DEF[k],(saved&&saved[k])||{});o[k].vis=Object.assign({'1m':true,'5m':true,'15m':true,'1h':true,'1D':true},((saved&&saved[k])||{}).vis||{})}return o}
 let ui={sym:SYMS[0].s,tf:'5m',type:'candle',inds:{vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},ind:indLoad(null),theme:null,tab:'positions',bookMode:'open',side:'watch'};
 try{
@@ -407,6 +407,8 @@ function pivotFrom(H,Lo,C,t){
   return {P,R1:2*P-Lo,S1:2*P-H,R2:P+R,S2:P-R,R3:H+2*(P-Lo),S3:Lo-2*(H-P)};
 }
 function pivotShown(S,key){return key==='P'?S.vP!==false:(key==='R1'||key==='S1')?S.v1!==false:(key==='R2'||key==='S2')?S.v2!==false:S.v3!==false}
+// each level has its own line width
+function pivWidth(S,key){return key==='P'?S.wP:(key==='R1'||key==='S1')?S.w1:(key==='R2'||key==='S2')?S.w2:S.w3}
 // one value per bar for each level: the bars of each day carry that day's pivots (from the day before)
 function pivotSeries(arr,S){
   const day=t=>Math.floor(t/86400),days=[];
@@ -494,7 +496,7 @@ function rebuild(){
     for(const k of PIV_KEYS){
       if(!pivotShown(S,k))continue;
       const col=k==='P'?S.pc:k[0]==='R'?S.rc:S.sc;
-      SR['pv_'+k]=chart.addLineSeries({color:col,lineWidth:S.w,priceLineVisible:false,lastValueVisible:S.lb!==false,crosshairMarkerVisible:false,title:S.lb!==false?k:'',priceScaleId:scaleSide()});
+      SR['pv_'+k]=chart.addLineSeries({color:col,lineWidth:pivWidth(S,k),priceLineVisible:false,lastValueVisible:S.lb!==false,crosshairMarkerVisible:false,title:S.lb!==false?k:'',priceScaleId:scaleSide()});
       SR['pv_'+k].setData(PV[k]);
     }
     pivDay=arr.length?Math.floor(arr[arr.length-1].time/86400):null;
@@ -1953,7 +1955,7 @@ const IND_FIELDS={
   bb:[['n','Length','num','in',2,200],['k','Std dev','num','in',0.5,5],['c','Colour','color','st'],['w','Line width','w','st']],
   rsi:[['n','Length','num','in',2,200],['c','Colour','color','st'],['w','Line width','w','st']],
   macd:[['f','Fast length','num','in',2,200],['s','Slow length','num','in',2,200],['g','Signal length','num','in',1,200],['c','MACD colour','color','st'],['sc','Signal colour','color','st'],['w','Line width','w','st']],
-  pivot:[['t','Type','sel','in',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['hist','Show historical pivots','chk','in'],['back','Number of pivots back','num','in',1,60],['pc','P colour','color','st'],['rc','Resistance colour (R1 to R3)','color','st'],['sc','Support colour (S1 to S3)','color','st'],['w','Line width','w','st'],['lb','Labels','chk','st'],['vP','Show P','chk','st'],['v1','Show S1 / R1','chk','st'],['v2','Show S2 / R2','chk','st'],['v3','Show S3 / R3','chk','st']]
+  pivot:[['t','Type','sel','in',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['hist','Show historical pivots','chk','in'],['back','Number of pivots back','num','in',1,60],['pc','P colour','color','st'],['rc','Resistance colour (R1 to R3)','color','st'],['sc','Support colour (S1 to S3)','color','st'],['wP','P line width','w','st'],['w1','S1 / R1 line width','w','st'],['w2','S2 / R2 line width','w','st'],['w3','S3 / R3 line width','w','st'],['lb','Labels','chk','st'],['vP','Show P','chk','st'],['v1','Show S1 / R1','chk','st'],['v2','Show S2 / R2','chk','st'],['v3','Show S3 / R3','chk','st']]
 };
 // the theme colour an unset setting falls back to (EMA colours are always set, so none here)
 function indThemeDef(k,f){
