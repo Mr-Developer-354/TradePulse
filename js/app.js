@@ -50,11 +50,15 @@ const KEY='tradepulse.v2.'+MODE;
 const defaults=()=>({cash:CFG[MODE].bal,start:CFG[MODE].bal,lev:CFG[MODE].lev[0],fee:CFG[MODE].fee,spr:CFG[MODE].spr,pos:{},orders:[],hist:[],eq:[],nextId:1,realized:0,alerts:[]});
 let S=defaults();
 let saved={};
-let ui={sym:SYMS[0].s,tf:'5m',type:'candle',inds:{vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},theme:null,tab:'positions',bookMode:'open',side:'watch'};
+// indicator settings: defaults and the saved copy (a null colour follows the theme)
+const IND_KEYS=['vol','ema20','ema50','ema200','bb','rsi','macd'];
+const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1}};
+function indLoad(saved){const o={};for(const k in IND_DEF)o[k]=Object.assign({},IND_DEF[k],(saved&&saved[k])||{});return o}
+let ui={sym:SYMS[0].s,tf:'5m',type:'candle',inds:{vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},ind:indLoad(null),theme:null,tab:'positions',bookMode:'open',side:'watch'};
 try{
   const raw=localStorage.getItem(KEY);
   if(raw){const o=JSON.parse(raw);S=Object.assign(defaults(),o.S||{});saved=o.prices||{};
-    ui=Object.assign(ui,o.ui||{});ui.inds=Object.assign({vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},(o.ui||{}).inds||{});delete ui.inds.sma;delete ui.inds.ema}
+    ui=Object.assign(ui,o.ui||{});ui.inds=Object.assign({vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},(o.ui||{}).inds||{});delete ui.inds.sma;delete ui.inds.ema;ui.ind=indLoad(ui.ind)}
 }catch(e){}
 if(Array.isArray(ui.custom))for(const c of ui.custom){if(c&&/^[A-Z0-9-]{1,20}$/.test(c.s)&&c.y&&!SYMS.some(x=>x.s===c.s))SYMS.push(mkSym(c.s,c.n||c.s,c.y))}
 if(!SYMS.some(x=>x.s===ui.sym))ui.sym=SYMS[0].s;
@@ -301,13 +305,14 @@ function rsiSeries(a,n){
   return o;
 }
 function macdSeries(a){
-  const c=a.map(b=>b.close),e12=emaVals(c,12),e26=emaVals(c,26),m=c.map((_,i)=>e12[i]-e26[i]),s=emaVals(m,9);
+  const MC=ui.ind.macd,c=a.map(b=>b.close),e12=emaVals(c,MC.f),e26=emaVals(c,MC.s),m=c.map((_,i)=>e12[i]-e26[i]),s=emaVals(m,MC.g);
+  const L0=MC.s-1,S0=MC.s+MC.g-2;
   const upC=css('--up')+'99',dnC=css('--down')+'99',line=[],sig=[],hist=[];
   for(let i=0;i<a.length;i++){
     const t=a[i].time;
-    line.push(i>=25?{time:t,value:m[i]}:{time:t});
-    sig.push(i>=33?{time:t,value:s[i]}:{time:t});
-    if(i>=33){const h=m[i]-s[i];hist.push({time:t,value:h,color:h>=0?upC:dnC})}else hist.push({time:t});
+    line.push(i>=L0?{time:t,value:m[i]}:{time:t});
+    sig.push(i>=S0?{time:t,value:s[i]}:{time:t});
+    if(i>=S0){const h=m[i]-s[i];hist.push({time:t,value:h,color:h>=0?upC:dnC})}else hist.push({time:t});
   }
   return {line,sig,hist};
 }
@@ -365,8 +370,11 @@ function applyChartChrome(){
   document.body.classList.toggle('no-pos',C.tPos===false);
   const qt=document.querySelector('.qtrade');if(qt)qt.hidden=C.btn===false;
 }
-// moving averages: colour and period of each EMA line
-const EMA_SPECS=[{k:'ema20',n:20,name:'EMA 20',c:'#ff9800'},{k:'ema50',n:50,name:'EMA 50',c:'#f23645'},{k:'ema200',n:200,name:'EMA 200',c:'#9c27b0'}];
+// the three EMAs, from their settings
+function emaSpecs(){return ['ema20','ema50','ema200'].map(k=>({k,n:ui.ind[k].n,name:'EMA '+ui.ind[k].n,c:ui.ind[k].c,w:ui.ind[k].w}))}
+const indC=(k,f,def)=>ui.ind[k][f]||def;
+function indName(k){const c=ui.ind[k];return k==='vol'?'Volume':k==='bb'?'BB '+c.n+' '+c.k:k==='rsi'?'RSI '+c.n:k==='macd'?'MACD '+c.f+' '+c.s+' '+c.g:'EMA '+c.n}
+function labelInds(){$$('#indBox input').forEach(i=>{const s=i.closest('label').querySelector('.iname');if(s)s.textContent=indName(i.dataset.i)})}
 const LIVE={};
 // values for the status line's indicator row at the hovered bar (or the last bar)
 function indHtml(arr,t){
@@ -374,8 +382,8 @@ function indHtml(arr,t){
   const tt=t==null?arr[arr.length-1].time:t,I=ui.inds,out=[];
   const at=s=>{const p=s.find(x=>x.time===tt);return p?p.value:null};
   const add=(name,v)=>{if(v!=null)out.push('<span>'+name+'<b>'+px2(v)+'</b></span>')};
-  for(const e of EMA_SPECS)if(I[e.k])add(e.name,at(ema(arr,e.n)));
-  if(I.bb){const b=bb(arr,20,2);add('BB 20 up',at(b.u));add('BB 20 mid',at(b.m));add('BB 20 low',at(b.l))}
+  for(const e of emaSpecs())if(I[e.k])add(e.name,at(ema(arr,e.n)));
+  if(I.bb){const B=ui.ind.bb,b=bb(arr,B.n,B.k);add('BB '+B.n+' up',at(b.u));add('BB '+B.n+' mid',at(b.m));add('BB '+B.n+' low',at(b.l))}
   return out.join('');
 }
 // time left until the current bar closes, shown in the status line
@@ -429,10 +437,10 @@ function rebuild(){
   }
   const lo={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,lineWidth:1,priceScaleId:scaleSide()};
   if(ui.inds.bb){
-    const b=bb(arr,20,2);
-    SR.bbU=chart.addLineSeries(Object.assign({color:css('--c3')},lo));SR.bbU.setData(b.u);
-    SR.bbM=chart.addLineSeries(Object.assign({color:css('--c3'),lineStyle:2},lo));SR.bbM.setData(b.m);
-    SR.bbL=chart.addLineSeries(Object.assign({color:css('--c3')},lo));SR.bbL.setData(b.l);
+    const B=ui.ind.bb,b=bb(arr,B.n,B.k),bc=indC('bb','c',css('--c3'));
+    SR.bbU=chart.addLineSeries(Object.assign({},lo,{color:bc,lineWidth:B.w}));SR.bbU.setData(b.u);
+    SR.bbM=chart.addLineSeries(Object.assign({},lo,{color:bc,lineWidth:B.w,lineStyle:2}));SR.bbM.setData(b.m);
+    SR.bbL=chart.addLineSeries(Object.assign({},lo,{color:bc,lineWidth:B.w}));SR.bbL.setData(b.l);
   }
   if(ui.type==='candle')SR.main=chart.addCandlestickSeries(Object.assign({upColor:bodyUp,downColor:bodyDn,borderUpColor:borUp,borderDownColor:borDn,wickUpColor:wkUp,wickDownColor:wkDn},pf));
   else if(ui.type==='bar')SR.main=chart.addBarSeries(Object.assign({upColor:bodyUp,downColor:bodyDn},pf));
@@ -442,7 +450,7 @@ function rebuild(){
   const lg=$('#legend');if(lg){lg.style.display=C.legend===false?'none':'';lg.style.background=C.lgBg?(C.lgBgC||css('--panel')):''}
   wmark(C);
   applyChartChrome();
-  for(const e of EMA_SPECS)if(ui.inds[e.k]){SR[e.k]=chart.addLineSeries(Object.assign({color:e.c},lo));SR[e.k].setData(ema(arr,e.n))}
+  for(const e of emaSpecs())if(ui.inds[e.k]){SR[e.k]=chart.addLineSeries(Object.assign({},lo,{color:e.c,lineWidth:e.w}));SR[e.k].setData(ema(arr,e.n))}
   const n=arr.length;
   const rng={from:Math.max(0,n-120),to:n+8};
   chart.timeScale().setVisibleLogicalRange(rng);
@@ -450,8 +458,8 @@ function rebuild(){
   dirty.lines=true;syncLines();showLegend(null);
 }
 /* RSI and MACD sub-charts (separate synced charts, one per indicator) */
-const setRsiLbl=p=>{$('#rsiLbl').textContent='RSI 14'+(p&&p.value!==undefined?'  '+p.value.toFixed(1):'')};
-const setMacdLbl=(m,s)=>{$('#macdLbl').textContent='MACD 12 26 9'+(m&&m.value!==undefined?'  '+m.value.toFixed(PR()+1)+' / '+(s&&s.value!==undefined?s.value.toFixed(PR()+1):'–'):'')};
+const setRsiLbl=p=>{$('#rsiLbl').textContent=indName('rsi')+(p&&p.value!==undefined?'  '+p.value.toFixed(1):'')};
+const setMacdLbl=(m,s)=>{$('#macdLbl').textContent=indName('macd')+(m&&m.value!==undefined?'  '+m.value.toFixed(PR()+1)+' / '+(s&&s.value!==undefined?s.value.toFixed(PR()+1):'–'):'')};
 function destroySubs(){
   ['rsi','macd'].forEach(k=>{const s=SUB[k];if(s){s.ro.disconnect();s.chart.remove();SUB[k]=null}});
 }
@@ -476,14 +484,14 @@ function rebuildSubs(arr,range){
     const pf={priceFormat:{type:'price',precision:PR(),minMove:MM()},priceLineVisible:false};
     const s={chart:c};
     if(k==='rsi'){
-      s.line=c.addLineSeries(Object.assign({color:css('--accent'),lineWidth:1,lastValueVisible:true,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})},pf));
+      s.line=c.addLineSeries(Object.assign({color:indC('rsi','c',css('--accent')),lineWidth:ui.ind.rsi.w,lastValueVisible:true,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})},pf));
       [70,30].forEach(v=>s.line.createPriceLine({price:v,color:css('--muted'),lineWidth:1,lineStyle:2,axisLabelVisible:false,title:''}));
-      s.line.setData(rsiSeries(arr,14));
+      s.line.setData(rsiSeries(arr,ui.ind.rsi.n));
     }else{
       const md=macdSeries(arr);
       s.hist=c.addHistogramSeries({priceFormat:{type:'price',precision:PR(),minMove:MM()},priceLineVisible:false,lastValueVisible:false});
-      s.line=c.addLineSeries(Object.assign({color:css('--accent'),lineWidth:1,lastValueVisible:false},pf));
-      s.sig=c.addLineSeries(Object.assign({color:css('--c1'),lineWidth:1,lastValueVisible:false},pf));
+      s.line=c.addLineSeries(Object.assign({color:indC('macd','c',css('--accent')),lineWidth:ui.ind.macd.w,lastValueVisible:false},pf));
+      s.sig=c.addLineSeries(Object.assign({color:indC('macd','sc',css('--c1')),lineWidth:ui.ind.macd.w,lastValueVisible:false},pf));
       s.hist.setData(md.hist);s.line.setData(md.line);s.sig.setData(md.sig);
     }
     s.ro=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(w&&h)c.applyOptions({width:w,height:h})});
@@ -492,7 +500,7 @@ function rebuildSubs(arr,range){
     c.timeScale().setVisibleLogicalRange(range);
     SUB[k]=s;
   });
-  if(SUB.rsi){const r=rsiSeries(arr,14);setRsiLbl(r[r.length-1])}
+  if(SUB.rsi){const r=rsiSeries(arr,ui.ind.rsi.n);setRsiLbl(r[r.length-1])}
   if(SUB.macd){const md=macdSeries(arr);setMacdLbl(md.line[md.line.length-1],md.sig[md.sig.length-1])}
 }
 function chartTick(){
@@ -502,9 +510,9 @@ function chartTick(){
   SR.main.update(mainPt(l));
   if(SR.volS)SR.volS.update(volPt(l));
   const last=a=>a[a.length-1];
-  for(const e of EMA_SPECS)if(SR[e.k])SR[e.k].update(last(ema(arr,e.n)));
-  if(SR.bbU){const b=bb(arr,20,2);SR.bbU.update(last(b.u));SR.bbM.update(last(b.m));SR.bbL.update(last(b.l))}
-  if(SUB.rsi){const r=last(rsiSeries(arr,14));SUB.rsi.line.update(r);setRsiLbl(r)}
+  for(const e of emaSpecs())if(SR[e.k])SR[e.k].update(last(ema(arr,e.n)));
+  if(SR.bbU){const B=ui.ind.bb,b=bb(arr,B.n,B.k);SR.bbU.update(last(b.u));SR.bbM.update(last(b.m));SR.bbL.update(last(b.l))}
+  if(SUB.rsi){const r=last(rsiSeries(arr,ui.ind.rsi.n));SUB.rsi.line.update(r);setRsiLbl(r)}
   if(SUB.macd){const md=macdSeries(arr),ml=last(md.line),sg=last(md.sig);SUB.macd.line.update(ml);SUB.macd.sig.update(sg);SUB.macd.hist.update(last(md.hist));setMacdLbl(ml,sg)}
 }
 const SYMB=()=>'<b class="lsym">'+ui.sym+'</b>';
@@ -1195,7 +1203,6 @@ const IC={
   sliders:svg16('<path d="M2 4.5h12M2 8h12M2 11.5h12"/><circle cx="10" cy="4.5" r="1.6" fill="var(--panel2)"/><circle cx="5.5" cy="8" r="1.6" fill="var(--panel2)"/><circle cx="9" cy="11.5" r="1.6" fill="var(--panel2)"/>')
 };
 const TYPE_NAMES={candle:'Candles',bar:'Bars',line:'Line'};
-const IND_NAMES={vol:'Volume',ema20:'EMA 20',ema50:'EMA 50',ema200:'EMA 200',bb:'Bollinger Bands',rsi:'RSI 14',macd:'MACD 12 26 9'};
 function fillIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC[e.dataset.ic]||''})}
 
 /* ---------- drawing tools, chart settings and trading on the chart ---------- */
@@ -1881,6 +1888,20 @@ function bindDraw(){
 }
 
 /* ---------- events ---------- */
+// fields of each indicator's settings dialog: [key, label, type, min, max]
+const IND_FIELDS={
+  ema:[['n','Period','num',1,500],['c','Colour','color'],['w','Line width','w']],
+  bb:[['n','Length','num',2,200],['k','Std dev','num',0.5,5],['c','Colour','color'],['w','Line width','w']],
+  rsi:[['n','Length','num',2,200],['c','Colour','color'],['w','Line width','w']],
+  macd:[['f','Fast length','num',2,200],['s','Slow length','num',2,200],['g','Signal length','num',1,200],['c','MACD colour','color'],['sc','Signal colour','color'],['w','Line width','w']]
+};
+// the theme colour an unset setting falls back to (EMA colours are always set, so none here)
+function indThemeDef(k,f){
+  if(k==='bb')return css('--c3');
+  if(k==='rsi')return css('--accent');
+  if(k==='macd')return f==='sc'?css('--c1'):css('--accent');
+  return null;
+}
 function bind(){
   $$('#modeSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m===MODE)return;save();localStorage.setItem('tradepulse.mode',b.dataset.m);location.reload()}});
   // timeframe, chart type, indicators (dropdowns)
@@ -1900,13 +1921,49 @@ function bind(){
   showType();
   $('#typeBox').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;ui.type=o.dataset.t;showType();typeDD.open=false;rebuild();save()});
   const showInds=()=>{
-    const on=Object.keys(IND_NAMES).filter(k=>ui.inds[k]);
-    $('#indIcons').innerHTML=on.length?on.map(k=>'<span class="ic" title="'+IND_NAMES[k]+'">'+IC[k]+'</span>').join(''):'<span class="ic">'+IC.sliders+'</span>';
-    const t=on.length?'Indicators: '+on.map(k=>IND_NAMES[k]).join(', '):'Indicators: none selected';
+    const on=IND_KEYS.filter(k=>ui.inds[k]);
+    $('#indIcons').innerHTML=on.length?on.map(k=>'<span class="ic" title="'+indName(k)+'">'+IC[k]+'</span>').join(''):'<span class="ic">'+IC.sliders+'</span>';
+    const t=on.length?'Indicators: '+on.map(k=>indName(k)).join(', '):'Indicators: none selected';
     $('#indSum').title=t;$('#indSum').setAttribute('aria-label',t);
   };
-  $$('#indBox input').forEach(c=>{c.checked=!!ui.inds[c.dataset.i]});showInds();
+  $$('#indBox input').forEach(c=>{c.checked=!!ui.inds[c.dataset.i]});showInds();labelInds();
   $('#indBox').addEventListener('change',e=>{const c=e.target.closest('input');if(!c)return;ui.inds[c.dataset.i]=c.checked;showInds();rebuild();save()});
+  // double-click an indicator in the menu to edit its settings (the first click of the pair toggles it, the second restores it)
+  let IDK=null;
+  const fieldsOf=k=>IND_FIELDS[k.startsWith('ema')?'ema':k]||[];
+  const fillIndDlg=(k,cfg)=>{
+    IDK=k;$('#idlgTitle').textContent=indName(k);
+    const body=$('#idlgBody');body.innerHTML='';
+    for(const [f,label,type,min,max] of fieldsOf(k)){
+      const row=document.createElement('div');row.className='crow2';
+      const sp=document.createElement('span');sp.textContent=label;
+      let inp;
+      if(type==='num'){inp=document.createElement('input');inp.type='number';inp.className='num';inp.min=min;inp.max=max;inp.step=f==='k'?'0.5':'1';inp.value=cfg[f]}
+      else if(type==='color'){inp=document.createElement('input');inp.type='color';inp.className='sw';inp.value=cfg[f]||indThemeDef(k,f)||IND_DEF[k][f];inp.title=label;inp.setAttribute('aria-label',label)}
+      else{inp=document.createElement('select');inp.className='sz';for(const w of [1,2,3,4]){const o=document.createElement('option');o.value=w;o.textContent=w;inp.appendChild(o)}inp.value=cfg[f]}
+      inp.id='idf_'+f;row.append(sp,inp);body.appendChild(row);
+    }
+  };
+  const openIndDlg=k=>{
+    if(!fieldsOf(k).length){toast(indName(k)+' has no settings','');return}
+    fillIndDlg(k,ui.ind[k]);$('#idlg').showModal();
+  };
+  const saveIndDlg=()=>{
+    const k=IDK,next=Object.assign({},ui.ind[k]);
+    for(const [f,label,type,min,max] of fieldsOf(k)){
+      const el=$('#idf_'+f);
+      if(type==='num'){const v=parseFloat(el.value);if(!(v>=min&&v<=max)){toast(label+' must be between '+min+' and '+max,'err');el.focus();return}next[f]=v}
+      else if(type==='color'){const def=indThemeDef(k,f);next[f]=def&&el.value.toLowerCase()===def.toLowerCase()?null:el.value}
+      else next[f]=+el.value;
+    }
+    if(k==='macd'&&next.f>=next.s){toast('Fast length must be shorter than slow length','err');return}
+    ui.ind[k]=next;save();labelInds();showInds();rebuild();
+    $('#idlg').close();toast(indName(k)+' updated','ok');
+  };
+  $('#indBox').addEventListener('dblclick',e=>{const l=e.target.closest('label');if(!l)return;e.preventDefault();const c=l.querySelector('input');if(c)openIndDlg(c.dataset.i)});
+  $('#idOk').onclick=saveIndDlg;
+  $('#idDef').onclick=()=>fillIndDlg(IDK,indLoad(null)[IDK]);
+  $('#idX').onclick=$('#idCancel').onclick=()=>$('#idlg').close();
   document.addEventListener('click',e=>{[typeDD,indDD].forEach(d=>{if(d.open&&!d.contains(e.target))d.open=false})});
   typeDD.addEventListener('toggle',()=>{if(typeDD.open)indDD.open=false});
   indDD.addEventListener('toggle',()=>{if(indDD.open)typeDD.open=false});
