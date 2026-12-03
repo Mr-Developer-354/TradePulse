@@ -427,6 +427,7 @@ function navbar(C){
     host.appendChild(nb);
   }
   nb.hidden=!C.navOn;
+  nb.dataset.pos=C.navPos||'center';nb.dataset.size=C.navSize||'medium';
   const show={navOut:C.navZoom,navIn:C.navZoom,navBack:C.navScroll,navFwd:C.navScroll,navReset:C.navReset};
   for(const id in show)nb.querySelector('#'+id).hidden=!show[id];
 }
@@ -1236,7 +1237,7 @@ const DRW={tool:'cursor',sel:null,pending:null,drag:null};
 const PILLS={},LINE_BY_OID={};let TDRAG=null,PLACE=null;
 const DRAWS=()=>DR[ui.sym]||(DR[ui.sym]=[]);
 const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money',navOn:false,navZoom:true,navScroll:true,navReset:true},ui.chart||{});
+const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money',navOn:false,navZoom:true,navScroll:true,navReset:true,navPos:'center',navSize:'medium'},ui.chart||{});
 const barsNow=()=>{const m=M[ui.sym];return (m&&m.candles[ui.tf])||[]};
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const psW=()=>{try{const w=chart.priceScale('right').width();return w>0?w:78}catch(e){return 78}};
@@ -1654,7 +1655,7 @@ function showChartTab(t){
 // colours remember the theme's value at open: saving one unchanged keeps following the theme (light or dark)
 const CHART_COLOURS={cBodyUp:'up',cBodyDn:'dn',cBorUp:'borUp',cBorDn:'borDn',cWickUp:'wickUp',cWickDn:'wickDn',cBg:'bg',cGridC:'gridC',cTxtC:'txtC',cScaleC:'scaleC',cXhC:'xhC',cWmC:'wmC',cLgBgC:'lgBgC'};
 const CHART_CHECKS={cPrev:'prev',cBodyOn:'bodyOn',cBorOn:'borOn',cWickOn:'wickOn',cLegend:'legend',cLgOhlc:'lgOhlc',cLgChg:'lgChg',cLgVol:'lgVol',cLgDay:'lgDay',cVolBars:'vol',cMagnet:'magnet',cBtn:'btn',cTPos:'tPos',cTOrd:'tOrd',cTAlert:'tAlert',cLgInd:'lgInd',cLgBg:'lgBg',cCountdown:'countdown',cPrevDay:'prevDay',cDayHL:'dayHL',cAvgC:'avgC',cBidAsk:'bidAsk',cWmOn:'wmOn',cInvert:'invert',cNavOn:'navOn',cNavZoom:'navZoom',cNavScroll:'navScroll',cNavReset:'navReset'};
-const CHART_SELECTS={cPrec:'prec',cTz:'tz',cLgTitle:'lgTitle',cLastMode:'lastMode',cGridMode:'gridMode',cTxtSz:'txtSz',cScaleSide:'scaleSide',cScaleMode:'scaleMode',cNotif:'notif',cPnl:'pnl'};
+const CHART_SELECTS={cPrec:'prec',cTz:'tz',cLgTitle:'lgTitle',cLastMode:'lastMode',cGridMode:'gridMode',cTxtSz:'txtSz',cScaleSide:'scaleSide',cScaleMode:'scaleMode',cNotif:'notif',cPnl:'pnl',cNavPos:'navPos',cNavSize:'navSize'};
 const CHART_NUMBERS={cMTop:'mTop',cMBot:'mBot',cMRight:'mRight'};
 function showChartTab(t){
   document.querySelectorAll('#cdlg .cdlg-nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
