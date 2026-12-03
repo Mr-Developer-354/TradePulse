@@ -567,3 +567,7 @@ body.resizing-x{user-select:none;cursor:col-resize}
 .wlhead:hover .wlreset{display:inline-flex}
 .wlreset:hover{color:var(--ink)}
 .wlreset:disabled{display:none!important}
+
+/* market switch: flag and exchange icons instead of text */
+#modeSeg .mico{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 10px}
+#modeSeg .mico svg{display:block}
