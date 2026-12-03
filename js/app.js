@@ -1964,6 +1964,33 @@ function bind(){
   $('#idOk').onclick=saveIndDlg;
   $('#idDef').onclick=()=>fillIndDlg(IDK,indLoad(null)[IDK]);
   $('#idX').onclick=$('#idCancel').onclick=()=>$('#idlg').close();
+  // double-click an indicator line on the chart, or on the RSI / MACD panes, to edit it
+  const mainItems=()=>{const arr=cur(),it=[];if(SR.main)for(const e of emaSpecs())if(SR[e.k])it.push({k:e.k,series:SR[e.k],data:ema(arr,e.n)});if(SR.bbU){const B=ui.ind.bb,b=bb(arr,B.n,B.k);it.push({k:'bb',series:SR.bbU,data:b.u},{k:'bb',series:SR.bbM,data:b.m},{k:'bb',series:SR.bbL,data:b.l})}return it};
+  const rsiItems=()=>SUB.rsi?[{k:'rsi',series:SUB.rsi.line,data:rsiSeries(cur(),ui.ind.rsi.n)}]:[];
+  const macdItems=()=>{if(!SUB.macd)return[];const md=macdSeries(cur());return [{k:'macd',series:SUB.macd.line,data:md.line},{k:'macd',series:SUB.macd.sig,data:md.sig}]};
+  // the indicator whose line passes within 7px of the pointer at that bar, if any
+  const hitTest=(host,co,items,ev)=>{
+    const r=host.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+    const t=co.timeScale().coordinateToTime(x);
+    if(t==null)return null;
+    let best=null,gap=7;
+    for(const it of items){
+      const p=it.data.find(d=>d.time===t);
+      if(!p||p.value==null)continue;
+      const yy=it.series.priceToCoordinate(p.value);
+      if(yy==null)continue;
+      const d=Math.abs(yy-y);if(d<gap){gap=d;best=it.k}
+    }
+    return best;
+  };
+  const onPlotDbl=(host,co,items)=>host.addEventListener('dblclick',e=>{
+    const c=co();if(!c)return;
+    const k=hitTest(host,c,items(),e);
+    if(k){e.preventDefault();openIndDlg(k)}
+  });
+  onPlotDbl($('#chart'),()=>chart,mainItems);
+  onPlotDbl($('#rsiBox .plot'),()=>SUB.rsi&&SUB.rsi.chart,rsiItems);
+  onPlotDbl($('#macdBox .plot'),()=>SUB.macd&&SUB.macd.chart,macdItems);
   document.addEventListener('click',e=>{[typeDD,indDD].forEach(d=>{if(d.open&&!d.contains(e.target))d.open=false})});
   typeDD.addEventListener('toggle',()=>{if(typeDD.open)indDD.open=false});
   indDD.addEventListener('toggle',()=>{if(indDD.open)typeDD.open=false});
