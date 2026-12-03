@@ -1957,7 +1957,7 @@ const IND_FIELDS={
   rsi:[['n','Length','num','in',2,200],['c','Colour','color','st'],['w','Line width','w','st',null,null,null,true]],
   macd:[['f','Fast length','num','in',2,200],['s','Slow length','num','in',2,200],['g','Signal length','num','in',1,200],['c','MACD colour','color','st'],['w','Line width','w','st',null,null,null,true],['sc','Signal colour','color','st']],
   pivot:[['t','Type','sel','in',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['hist','Show historical pivots','chk','in'],['back','Number of pivots back','num','in',1,60],
-    ['pc','P','color','st'],['wP','P width','w','st',null,null,null,true],['vP','Show P','chk','st',null,null,null,true],
+    ['pc','P','color','st'],['vP','Show P','chk','st',null,null,null,true],['wP','P width','w','st',null,null,null,true],
     ['v1','S1 / R1','chk','st'],['w1','S1 / R1 width','w','st',null,null,null,true],
     ['v2','S2 / R2','chk','st'],['w2','S2 / R2 width','w','st',null,null,null,true],
     ['v3','S3 / R3','chk','st'],['w3','S3 / R3 width','w','st',null,null,null,true],
