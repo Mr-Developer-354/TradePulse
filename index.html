@@ -266,34 +266,48 @@
           <h4>DATA MODIFICATION</h4>
           <div class="crow2"><span>Precision</span><select id="cPrec"><option value="default">Default</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
           <div class="crow2"><span>Timezone</span><select id="cTz"><option value="local">Local (browser)</option><option value="Asia/Kolkata">UTC+5:30 Kolkata</option><option value="UTC">UTC</option><option value="Asia/Dubai">UTC+4 Dubai</option><option value="Europe/London">London</option><option value="America/New_York">UTC-5 New York</option></select></div>
+          <h4>VOLUME</h4>
+          <label class="chk"><input type="checkbox" id="cVolBars"> Volume bars</label>
         </section>
         <section data-pane="status" hidden>
-          <h4>STATUS LINE</h4>
-          <label class="chk"><input type="checkbox" id="cLegend"> OHLC values</label>
-          <label class="chk"><input type="checkbox" id="cVol"> Volume</label>
+          <h4>SYMBOL</h4>
+          <label class="chk"><input type="checkbox" id="cLegend"> Status line</label>
+          <div class="crow2"><span>Title</span><select id="cLgTitle"><option value="ticker">Ticker</option><option value="name">Name</option><option value="hidden">Hidden</option></select></div>
+          <label class="chk"><input type="checkbox" id="cLgOhlc"> Chart values (OHLC)</label>
+          <label class="chk"><input type="checkbox" id="cLgChg"> Bar change values</label>
+          <label class="chk"><input type="checkbox" id="cLgVol"> Volume</label>
+          <label class="chk"><input type="checkbox" id="cLgDay"> Last day change values</label>
         </section>
         <section data-pane="scales" hidden>
-          <h4>GRID</h4>
-          <div class="crow"><label class="chk"><input type="checkbox" id="cGrid"> Grid lines</label><input type="color" class="sw" id="cGridC" title="Grid colour" aria-label="Grid colour"></div>
-          <h4>CROSSHAIR AND LINES</h4>
+          <h4>PRICE LABELS AND LINES</h4>
+          <div class="crow2"><span>Symbol line</span><select id="cLastMode"><option value="valueLine">Value, line</option><option value="value">Value</option><option value="line">Line</option><option value="hidden">Hidden</option></select></div>
           <label class="chk"><input type="checkbox" id="cMagnet"> Magnet crosshair (snaps to bars)</label>
-          <label class="chk"><input type="checkbox" id="cLast"> Last price line and label</label>
+          <h4>TIME SCALE</h4>
+          <div class="crow2"><span>Time hours format</span><select id="cH12"><option value="24">24-hours</option><option value="12">12-hours</option></select></div>
         </section>
         <section data-pane="canvas" hidden>
-          <h4>BACKGROUND</h4>
-          <div class="crow"><span>Background colour</span><input type="color" class="sw" id="cBg" title="Background colour" aria-label="Background colour"></div>
+          <h4>CHART BASIC STYLES</h4>
+          <div class="crow"><span>Background</span><input type="color" class="sw" id="cBg" title="Background colour" aria-label="Background colour"></div>
+          <div class="crow"><span>Grid lines</span><select id="cGridMode"><option value="both">Vert and horz</option><option value="vert">Vert</option><option value="horz">Horz</option><option value="none">None</option></select><input type="color" class="sw" id="cGridC" title="Grid colour" aria-label="Grid colour"></div>
+          <div class="crow"><span>Text</span><input type="color" class="sw" id="cTxtC" title="Text colour" aria-label="Text colour"><select id="cTxtSz" class="sz"><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option></select></div>
+          <h4>MARGINS</h4>
+          <div class="crow2"><span>Top (%)</span><input type="number" class="num" id="cMTop" min="0" max="50" step="1"></div>
+          <div class="crow2"><span>Bottom (%)</span><input type="number" class="num" id="cMBot" min="0" max="50" step="1"></div>
+          <div class="crow2"><span>Right (bars)</span><input type="number" class="num" id="cMRight" min="0" max="50" step="1"></div>
         </section>
         <section data-pane="trading" hidden>
-          <h4>ON THE CHART</h4>
-          <label class="chk"><input type="checkbox" id="cTPos"> Position line</label>
-          <label class="chk"><input type="checkbox" id="cTOrd"> Order lines</label>
+          <h4>GENERAL</h4>
+          <label class="chk"><input type="checkbox" id="cBtn"> Buy/sell buttons</label>
+          <h4>APPEARANCE</h4>
+          <label class="chk"><input type="checkbox" id="cTPos"> Positions</label>
+          <label class="chk"><input type="checkbox" id="cTOrd"> Orders</label>
           <label class="chk"><input type="checkbox" id="cTAlert"> Price alert lines</label>
         </section>
       </div>
     </div>
     <div class="cdlg-foot">
       <button class="btn" id="cReset" type="button">Reset to theme</button>
-      <span><button class="btn" value="cancel" type="button" id="cCancel">Cancel</button> <button class="btn pri" id="cSave" type="button">Ok</button></span>
+      <span><button class="btn" type="button" id="cCancel">Cancel</button> <button class="btn pri" id="cSave" type="button">Ok</button></span>
     </div>
   </form>
 </dialog>

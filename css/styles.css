@@ -598,3 +598,9 @@ body.resizing-x{user-select:none;cursor:col-resize}
 .sw{width:30px;height:26px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}
 .cdlg-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line)}
 @media (max-width:560px){.cdlg-main{grid-template-columns:1fr}.cdlg-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.cdlg-nav button{white-space:nowrap}}
+
+/* settings: positions and orders hidden from the trading settings */
+body.no-pos .posbar{display:none!important}
+.cdlg-pane .num{width:84px;height:30px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;padding:0 8px;text-align:right}
+.cdlg-pane select.sz{min-width:70px}
+.cdlg-pane .crow>span{min-width:110px}
