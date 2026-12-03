@@ -571,3 +571,30 @@ body.resizing-x{user-select:none;cursor:col-resize}
 /* market switch: flag and exchange icons instead of text */
 #modeSeg .mico{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 10px}
 #modeSeg .mico svg{display:block}
+
+/* chart settings dialog (tabbed, TradingView-style) */
+.cdlg{width:min(680px,94vw);padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.cdlg::backdrop{background:rgba(0,0,0,.35)}
+.cdlg-form{display:flex;flex-direction:column;min-height:420px}
+.cdlg-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.cdlg-head h3{margin:0;font-size:16px}
+.cdlg-x{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.cdlg-x:hover{color:var(--ink)}
+.cdlg-main{display:grid;grid-template-columns:170px 1fr;flex:1;min-height:0}
+.cdlg-nav{display:flex;flex-direction:column;padding:8px;border-right:1px solid var(--line)}
+.cdlg-nav button{text-align:left;border:0;background:none;padding:9px 10px;border-radius:6px;color:var(--muted);font-size:13px;cursor:pointer}
+.cdlg-nav button:hover{background:var(--panel2);color:var(--ink)}
+.cdlg-nav button[aria-selected="true"]{background:var(--panel2);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.cdlg-pane{padding:14px 18px;overflow:auto}
+.cdlg-pane section[hidden]{display:none}
+.cdlg-pane h4{margin:14px 0 8px;font-size:11px;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.cdlg-pane h4:first-child{margin-top:0}
+.cdlg-pane .chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.crow{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.crow .chk,.crow>span{margin:0;flex:1 1 auto}
+.crow .sw{flex:none}
+.crow2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-size:13px}
+.crow2 select{min-width:170px;height:30px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;padding:0 8px}
+.sw{width:30px;height:26px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}
+.cdlg-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line)}
+@media (max-width:560px){.cdlg-main{grid-template-columns:1fr}.cdlg-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.cdlg-nav button{white-space:nowrap}}

@@ -245,25 +245,55 @@
     </div>
   </form>
 </dialog>
-<dialog id="cdlg">
-  <form method="dialog" id="cdlgForm">
-    <h3>Chart settings</h3>
-    <p>Colours and grid for the chart. Drawings are kept per symbol in this browser.</p>
-    <div class="two">
-      <label class="f">Up candle colour<input class="in" id="cUp" type="color"></label>
-      <label class="f">Down candle colour<input class="in" id="cDn" type="color"></label>
+<dialog id="cdlg" class="cdlg" aria-labelledby="cdlgTitle">
+  <form method="dialog" id="cdlgForm" class="cdlg-form">
+    <div class="cdlg-head"><h3 id="cdlgTitle">Settings</h3><button type="button" class="cdlg-x" value="cancel" aria-label="Close">×</button></div>
+    <div class="cdlg-main">
+      <nav class="cdlg-nav" aria-label="Settings sections">
+        <button type="button" data-tab="sym" aria-selected="true">Symbol</button>
+        <button type="button" data-tab="status" aria-selected="false">Status line</button>
+        <button type="button" data-tab="scales" aria-selected="false">Scales and lines</button>
+        <button type="button" data-tab="canvas" aria-selected="false">Canvas</button>
+        <button type="button" data-tab="trading" aria-selected="false">Trading</button>
+      </nav>
+      <div class="cdlg-pane">
+        <section data-pane="sym">
+          <h4>CANDLES</h4>
+          <label class="chk"><input type="checkbox" id="cPrev"> Color bars based on previous close</label>
+          <div class="crow"><label class="chk"><input type="checkbox" id="cBodyOn"> Body</label><input type="color" class="sw" id="cBodyUp" title="Body up colour" aria-label="Body up colour"><input type="color" class="sw" id="cBodyDn" title="Body down colour" aria-label="Body down colour"></div>
+          <div class="crow"><label class="chk"><input type="checkbox" id="cBorOn"> Borders</label><input type="color" class="sw" id="cBorUp" title="Border up colour" aria-label="Border up colour"><input type="color" class="sw" id="cBorDn" title="Border down colour" aria-label="Border down colour"></div>
+          <div class="crow"><label class="chk"><input type="checkbox" id="cWickOn"> Wick</label><input type="color" class="sw" id="cWickUp" title="Wick up colour" aria-label="Wick up colour"><input type="color" class="sw" id="cWickDn" title="Wick down colour" aria-label="Wick down colour"></div>
+          <h4>DATA MODIFICATION</h4>
+          <div class="crow2"><span>Precision</span><select id="cPrec"><option value="default">Default</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+          <div class="crow2"><span>Timezone</span><select id="cTz"><option value="local">Local (browser)</option><option value="Asia/Kolkata">UTC+5:30 Kolkata</option><option value="UTC">UTC</option><option value="Asia/Dubai">UTC+4 Dubai</option><option value="Europe/London">London</option><option value="America/New_York">UTC-5 New York</option></select></div>
+        </section>
+        <section data-pane="status" hidden>
+          <h4>STATUS LINE</h4>
+          <label class="chk"><input type="checkbox" id="cLegend"> OHLC values</label>
+          <label class="chk"><input type="checkbox" id="cVol"> Volume</label>
+        </section>
+        <section data-pane="scales" hidden>
+          <h4>GRID</h4>
+          <div class="crow"><label class="chk"><input type="checkbox" id="cGrid"> Grid lines</label><input type="color" class="sw" id="cGridC" title="Grid colour" aria-label="Grid colour"></div>
+          <h4>CROSSHAIR AND LINES</h4>
+          <label class="chk"><input type="checkbox" id="cMagnet"> Magnet crosshair (snaps to bars)</label>
+          <label class="chk"><input type="checkbox" id="cLast"> Last price line and label</label>
+        </section>
+        <section data-pane="canvas" hidden>
+          <h4>BACKGROUND</h4>
+          <div class="crow"><span>Background colour</span><input type="color" class="sw" id="cBg" title="Background colour" aria-label="Background colour"></div>
+        </section>
+        <section data-pane="trading" hidden>
+          <h4>ON THE CHART</h4>
+          <label class="chk"><input type="checkbox" id="cTPos"> Position line</label>
+          <label class="chk"><input type="checkbox" id="cTOrd"> Order lines</label>
+          <label class="chk"><input type="checkbox" id="cTAlert"> Price alert lines</label>
+        </section>
+      </div>
     </div>
-    <label class="chk"><input type="checkbox" id="cGrid"> Show grid lines</label>
-    <label class="chk"><input type="checkbox" id="cMagnet"> Magnet crosshair (snaps to bars)</label>
-    <div class="two">
-      <label class="f">Background<input class="in" id="cBg" type="color"></label>
-      <label class="f">Grid colour<input class="in" id="cGridC" type="color"></label>
-    </div>
-    <label class="chk"><input type="checkbox" id="cVol"> Show volume</label>
-    <label class="chk"><input type="checkbox" id="cLast"> Show last price line and label</label>
-    <div class="row">
+    <div class="cdlg-foot">
       <button class="btn" id="cReset" type="button">Reset to theme</button>
-      <span><button class="btn" value="cancel">Close</button> <button class="btn pri" id="cSave" type="button">Save</button></span>
+      <span><button class="btn" value="cancel" type="button" id="cCancel">Cancel</button> <button class="btn pri" id="cSave" type="button">Ok</button></span>
     </div>
   </form>
 </dialog>

@@ -29,7 +29,7 @@ const money=n=>(n<0?'-':'')+CUR+f2.format(Math.abs(n));
 const smoney=n=>(n>=0?'+':'-')+CUR+f2.format(Math.abs(n));
 const spct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
 const px2=n=>nf(MODE==='fx'?(n>=50?3:5):2).format(n);
-const PR=()=>MODE==='fx'?(M[ui.sym]&&M[ui.sym].price>=50?3:5):2,MM=()=>Math.pow(10,-PR());
+const PR=()=>{const pv=ui&&ui.chart&&ui.chart.prec;if(pv!=null&&pv!=='default'&&pv!=='')return +pv;return MODE==='fx'?(M[ui.sym]&&M[ui.sym].price>=50?3:5):2},MM=()=>Math.pow(10,-PR());
 const decs=step=>step>=1?0:Math.round(-Math.log10(step));
 const fq=(sym,q)=>{const d=decs(M[sym].info.step);return new Intl.NumberFormat('en-US',{minimumFractionDigits:0,maximumFractionDigits:d}).format(q)};
 const cls=n=>n>=0?'up':'down';
@@ -312,12 +312,25 @@ function macdSeries(a){
 }
 const volPt=b=>({time:b.time,value:b.volume,color:(b.close>=b.open?(chartPref().up||css('--up')):(chartPref().dn||css('--down')))+'66'});
 const mainPt=b=>ui.type==='line'?{time:b.time,value:b.close}:b;
+const MON_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// chart times are shifted by OFF so the browser's local wall time shows on the axis; undo that before converting zones
+function tzFormatter(full){
+  return (t,type)=>{
+    if(t&&typeof t==='object')return t.day+' '+MON_S[t.month-1]+(full?' '+t.year:'');
+    const z=chartPref().tz;const zone=!z||z==='local'?Intl.DateTimeFormat().resolvedOptions().timeZone:z;
+    const p={};new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date((t-OFF)*1000)).forEach(x=>p[x.type]=x.value);
+    const hm=p.hour+':'+p.minute;
+    if(full)return p.day+' '+p.month+' '+p.year+' '+hm;
+    return type>=3?hm:p.day+' '+p.month;
+  };
+}
 function chartOpts(){
   return {
     layout:{background:{type:'solid',color:chartPref().bg||css('--panel')},textColor:css('--muted'),fontFamily:'-apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,sans-serif'},
     grid:{vertLines:{color:chartPref().grid?(chartPref().gridC||css('--grid')):'rgba(0,0,0,0)'},horzLines:{color:chartPref().grid?(chartPref().gridC||css('--grid')):'rgba(0,0,0,0)'}},
     rightPriceScale:{borderColor:css('--line'),minimumWidth:78},
-    timeScale:{borderColor:css('--line'),timeVisible:true,secondsVisible:false,rightOffset:6},
+    timeScale:{borderColor:css('--line'),timeVisible:true,secondsVisible:false,rightOffset:6,tickMarkFormatter:tzFormatter(false)},
+    localization:{timeFormatter:tzFormatter(true)},
     crosshair:{mode:chartPref().magnet?1:0}
   };
 }
@@ -342,7 +355,10 @@ function rebuild(){
   if(!chart)return;
   for(const k in SR){if(SR[k]){chart.removeSeries(SR[k]);SR[k]=null}}
   priceLines=[];posLine=null;trailLines=[];
-  const arr=cur(),up=chartPref().up||css('--up'),dn=chartPref().dn||css('--down');
+  const arr=cur(),C=chartPref(),clr='rgba(0,0,0,0)',upB=C.up||css('--up'),dnB=C.dn||css('--down');
+  const bodyUp=C.bodyOn===false?clr:upB,bodyDn=C.bodyOn===false?clr:dnB;
+  const borUp=C.borOn===false?clr:(C.borUp||upB),borDn=C.borOn===false?clr:(C.borDn||dnB);
+  const wkUp=C.wickOn===false?clr:(C.wickUp||upB),wkDn=C.wickOn===false?clr:(C.wickDn||dnB);
   const pf={priceFormat:{type:'price',precision:PR(),minMove:MM()},priceLineVisible:!!chartPref().last,lastValueVisible:!!chartPref().last};
   chart.applyOptions(chartOpts());
   chart.priceScale('right').applyOptions({scaleMargins:{top:.08,bottom:ui.inds.vol?.24:.08}});
@@ -358,10 +374,12 @@ function rebuild(){
     SR.bbM=chart.addLineSeries(Object.assign({color:css('--c3'),lineStyle:2},lo));SR.bbM.setData(b.m);
     SR.bbL=chart.addLineSeries(Object.assign({color:css('--c3')},lo));SR.bbL.setData(b.l);
   }
-  if(ui.type==='candle')SR.main=chart.addCandlestickSeries(Object.assign({upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn},pf));
-  else if(ui.type==='bar')SR.main=chart.addBarSeries(Object.assign({upColor:up,downColor:dn},pf));
+  if(ui.type==='candle')SR.main=chart.addCandlestickSeries(Object.assign({upColor:bodyUp,downColor:bodyDn,borderUpColor:borUp,borderDownColor:borDn,wickUpColor:wkUp,wickDownColor:wkDn},pf));
+  else if(ui.type==='bar')SR.main=chart.addBarSeries(Object.assign({upColor:bodyUp,downColor:bodyDn},pf));
   else SR.main=chart.addAreaSeries(Object.assign({lineColor:css('--accent'),topColor:css('--accent-a'),bottomColor:'rgba(0,0,0,0)',lineWidth:2},pf));
-  SR.main.setData(arr.map(mainPt));
+  const pts=ui.type==='candle'&&C.prev?arr.map((b,i)=>{const pc=i?arr[i-1].close:b.open,u=b.close>=pc;return {time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,color:u?bodyUp:bodyDn,borderColor:u?borUp:borDn,wickColor:u?wkUp:wkDn}}):arr.map(mainPt);
+  SR.main.setData(pts);
+  const lg=$('#legend');if(lg)lg.style.display=C.legend===false?'none':'';
   if(ui.inds.sma){SR.smaS=chart.addLineSeries(Object.assign({color:css('--c1')},lo));SR.smaS.setData(sma(arr,20))}
   if(ui.inds.ema){SR.emaS=chart.addLineSeries(Object.assign({color:css('--c2')},lo));SR.emaS.setData(ema(arr,50))}
   const n=arr.length;
@@ -461,14 +479,14 @@ function syncLines(){
   dirty.lines=false;
   priceLines.forEach(l=>{try{SR.main.removePriceLine(l)}catch(e){}});priceLines=[];posLine=null;trailLines=[];
   const p=S.pos[ui.sym];
-  if(p){posLine=SR.main.createPriceLine({price:p.avg,color:css('--accent'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
+  if(p&&chartPref().tPos){posLine=SR.main.createPriceLine({price:p.avg,color:css('--accent'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
   for(const k in LINE_BY_OID)delete LINE_BY_OID[k];
-  S.orders.filter(o=>o.sym===ui.sym).forEach(o=>{
+  if(chartPref().tOrd)S.orders.filter(o=>o.sym===ui.sym).forEach(o=>{
     const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:o.reduceOnly?(o.tag==='Stop loss'?css('--down'):o.tag==='Take profit'?css('--accent'):css('--c1')):(o.side==='buy'?css('--accent'):css('--down')),lineWidth:1,lineStyle:1,axisLabelVisible:true,title:''});
     priceLines.push(line);LINE_BY_OID[o.id]=line;
     if(o.type==='trail')trailLines.push({o,line});
   });
-  S.alerts.filter(a=>a.sym===ui.sym&&!a.fired).forEach(a=>{
+  if(chartPref().tAlert)S.alerts.filter(a=>a.sym===ui.sym&&!a.fired).forEach(a=>{
     priceLines.push(SR.main.createPriceLine({price:a.price,color:css('--c2'),lineWidth:1,lineStyle:3,axisLabelVisible:true,title:'Alert'}));
   });
 }
@@ -1126,7 +1144,7 @@ const DRW={tool:'cursor',sel:null,pending:null,drag:null};
 const PILLS={},LINE_BY_OID={};let TDRAG=null,PLACE=null;
 const DRAWS=()=>DR[ui.sym]||(DR[ui.sym]=[]);
 const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const chartPref=()=>Object.assign({up:null,dn:null,grid:true,magnet:false,vol:true,last:true},ui.chart||{});
+const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true},ui.chart||{});
 const barsNow=()=>{const m=M[ui.sym];return (m&&m.candles[ui.tf])||[]};
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const psW=()=>{try{const w=chart.priceScale('right').width();return w>0?w:78}catch(e){return 78}};
@@ -1537,20 +1555,31 @@ function protCancel(){if(PROT)cleanupProtect()}
 function renderOverlay(){renderDraw();renderTrade();renderPosBar()}
 
 /* ---------- chart settings (TradingView-style options) ---------- */
+function showChartTab(t){
+  document.querySelectorAll('#cdlg .cdlg-nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  document.querySelectorAll('#cdlg [data-pane]').forEach(s=>s.hidden=s.dataset.pane!==t);
+}
+// colours remember the theme's value at open: saving one unchanged keeps following the theme (light or dark)
+const CHART_COLOURS={cBodyUp:'up',cBodyDn:'dn',cBorUp:'borUp',cBorDn:'borDn',cWickUp:'wickUp',cWickDn:'wickDn',cBg:'bg',cGridC:'gridC'};
+const CHART_CHECKS={cPrev:'prev',cBodyOn:'bodyOn',cBorOn:'borOn',cWickOn:'wickOn',cLegend:'legend',cVol:'vol',cGrid:'grid',cMagnet:'magnet',cLast:'last',cTPos:'tPos',cTOrd:'tOrd',cTAlert:'tAlert'};
 function fillChartSettings(){
   const p=chartPref();
-  // each colour remembers the theme's value at open: saving it unchanged keeps following the theme (light or dark)
-  const def={cUp:css('--up'),cDn:css('--down'),cBg:css('--panel'),cGridC:css('--grid')};
-  const set=(id,v)=>{$('#'+id).value=v;$('#'+id).dataset.def=def[id]};
-  set('cUp',p.up||def.cUp);set('cDn',p.dn||def.cDn);set('cBg',p.bg||def.cBg);set('cGridC',p.gridC||def.cGridC);
-  $('#cGrid').checked=!!p.grid;$('#cMagnet').checked=!!p.magnet;
-  $('#cVol').checked=!!p.vol;$('#cLast').checked=!!p.last;
+  const theme={cBodyUp:css('--up'),cBodyDn:css('--down'),cBorUp:css('--up'),cBorDn:css('--down'),cWickUp:css('--up'),cWickDn:css('--down'),cBg:css('--panel'),cGridC:css('--grid')};
+  const shown={cBodyUp:p.up||theme.cBodyUp,cBodyDn:p.dn||theme.cBodyDn,cBorUp:p.borUp||p.up||theme.cBorUp,cBorDn:p.borDn||p.dn||theme.cBorDn,cWickUp:p.wickUp||p.up||theme.cWickUp,cWickDn:p.wickDn||p.dn||theme.cWickDn,cBg:p.bg||theme.cBg,cGridC:p.gridC||theme.cGridC};
+  for(const id in theme){$('#'+id).value=shown[id];$('#'+id).dataset.def=theme[id]}
+  for(const id in CHART_CHECKS)$('#'+id).checked=!!p[CHART_CHECKS[id]];
+  $('#cPrec').value=p.prec||'default';$('#cTz').value=p.tz||'local';
+  showChartTab('sym');
 }
 function saveChartSettings(){
   const pick=id=>{const el=$('#'+id);return el.value.toLowerCase()===String(el.dataset.def).toLowerCase()?null:el.value};
-  ui.chart={up:pick('cUp'),dn:pick('cDn'),bg:pick('cBg'),gridC:pick('cGridC'),
-    grid:$('#cGrid').checked,magnet:$('#cMagnet').checked,vol:$('#cVol').checked,last:$('#cLast').checked};
-  save();rebuild();$('#cdlg').close();toast('Chart settings saved','ok');
+  const ck=id=>$('#'+id).checked;
+  const c={};
+  for(const id in CHART_COLOURS)c[CHART_COLOURS[id]]=pick(id);
+  for(const id in CHART_CHECKS)c[CHART_CHECKS[id]]=ck(id);
+  c.prec=$('#cPrec').value;c.tz=$('#cTz').value;
+  ui.chart=c;
+  dirty.lines=true;save();rebuild();$('#cdlg').close();toast('Chart settings saved','ok');
 }
 function resetChartSettings(){ui.chart={};save();rebuild();fillChartSettings()}
 
@@ -1751,6 +1780,9 @@ function bindDraw(){
   document.addEventListener('pointerdown',e=>{if(!fl.contains(e.target)&&!e.target.closest('[data-group]'))closeFly()});
   $('#cSet').onclick=()=>{fillChartSettings();$('#cdlg').showModal()};
   $('#cSave').onclick=saveChartSettings;$('#cReset').onclick=resetChartSettings;
+  $('#cCancel').onclick=()=>$('#cdlg').close();
+  document.querySelectorAll('#cdlg .cdlg-nav button').forEach(b=>b.onclick=()=>showChartTab(b.dataset.tab));
+  $('#cdlg .cdlg-x').onclick=()=>$('#cdlg').close();
   document.addEventListener('keydown',e=>{
     if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
     if((e.key==='Delete'||e.key==='Backspace')&&DRW.sel!=null){e.preventDefault();deleteSel()}
