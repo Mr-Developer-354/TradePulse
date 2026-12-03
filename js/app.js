@@ -355,6 +355,8 @@ function initChart(){
   chart.subscribeCrosshairMove(p=>{if(!SR.main)return;showLegend(p.time?p.seriesData.get(SR.main):null)});
   chart.timeScale().subscribeVisibleLogicalRangeChange(r=>propagate(chart,r));
   chart.timeScale().subscribeVisibleLogicalRangeChange(()=>renderOverlay());
+  // the zoom level (bar spacing) the user sets is kept for every symbol
+  chart.timeScale().subscribeVisibleLogicalRangeChange(()=>{if(viewLock)return;const bs=chart.timeScale().options().barSpacing;if(bs>0)ui.zoom=bs});
   chart.subscribeClick(p=>{
     if(!p.point||!SR.main)return;
     const pr=SR.main.coordinateToPrice(p.point.y);if(pr==null)return;
@@ -376,6 +378,7 @@ function emaSpecs(){return ['ema20','ema50','ema200'].map(k=>({k,n:ui.ind[k].n,n
 const indC=(k,f,def)=>ui.ind[k][f]||def;
 function indName(k){const c=ui.ind[k];return k==='vol'?'Volume':k==='bb'?'BB '+c.n+' '+c.k:k==='rsi'?'RSI '+c.n:k==='macd'?'MACD '+c.f+' '+c.s+' '+c.g:'EMA '+c.n}
 function labelInds(){$$('#indBox input').forEach(i=>{const s=i.closest('label').querySelector('.iname');if(s)s.textContent=indName(i.dataset.i)})}
+let viewLock=false; // true while the app itself sets the visible range
 const LIVE={};
 // values for the status line's indicator row at the hovered bar (or the last bar)
 function indHtml(arr,t){
@@ -472,10 +475,10 @@ function rebuild(){
   wmark(C);
   applyChartChrome();
   for(const e of emaSpecs())if(ui.inds[e.k]){SR[e.k]=chart.addLineSeries(Object.assign({},lo,{color:e.c,lineWidth:e.w}));SR[e.k].setData(ema(arr,e.n))}
-  const n=arr.length;
-  const rng={from:Math.max(0,n-120),to:n+8};
-  chart.timeScale().setVisibleLogicalRange(rng);
-  rebuildSubs(arr,rng);
+  const n=arr.length,rng={from:Math.max(0,n-120),to:n+8};
+  viewLock=true;
+  try{chart.timeScale().setVisibleLogicalRange(rng);if(ui.zoom>0)chart.timeScale().applyOptions({barSpacing:ui.zoom})}finally{viewLock=false}
+  rebuildSubs(arr,chart.timeScale().getVisibleLogicalRange()||rng);
   dirty.lines=true;syncLines();showLegend(null);
 }
 /* RSI and MACD sub-charts (separate synced charts, one per indicator) */
