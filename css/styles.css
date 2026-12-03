@@ -625,3 +625,6 @@ body.no-pos .posbar{display:none!important}
 #navbar[hidden],#navbar button[hidden]{display:none}
 #navbar button{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);font-size:16px;line-height:1;cursor:pointer}
 #navbar button:hover{border-color:var(--muted)}
+
+/* watchlist: tighter rows on desktop */
+@media (min-width:1100px){.wi{padding-top:4px;padding-bottom:4px}}
