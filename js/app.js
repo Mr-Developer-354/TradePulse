@@ -2003,6 +2003,24 @@ function bind(){
   const TF_LABEL={'1m':'1 minute','5m':'5 minutes','15m':'15 minutes','1h':'1 hour','1D':'1 day'};
   const fieldsOf=k=>IND_FIELDS[k.startsWith('ema')?'ema':k]||[];
   const selectIdTab=t=>{document.querySelectorAll('#idTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));for(const p of ['in','st','vis'])$('#idPane-'+p).hidden=p!==t};
+  // colour palette for the indicator settings (greys, bright colours, then tints and shades of each)
+  const PAL_GREY=['#FFFFFF','#D9D9D9','#BFBFBF','#A6A6A6','#8C8C8C','#737373','#595959','#404040','#262626','#000000'];
+  const PAL_BASE=['#F23645','#FF9800','#FFEB3B','#8BC34A','#089981','#009688','#00BCD4','#2962FF','#673AB7','#E91E63'];
+  const mixHex=(hex,t,toward)=>{const n=parseInt(hex.slice(1),16),c=[n>>16&255,n>>8&255,n&255],m=toward==='w'?255:0;return '#'+c.map(v=>Math.round(v+(m-v)*t).toString(16).padStart(2,'0')).join('').toUpperCase()};
+  const PAL_ROWS=[PAL_GREY,PAL_BASE,...[0.8,0.6,0.4,0.2].map(t=>PAL_BASE.map(h=>mixHex(h,t,'w'))),...[0.25,0.5,0.75].map(t=>PAL_BASE.map(h=>mixHex(h,t,'b')))];
+  let palFor=null;
+  const closePal=()=>{$('#palette').hidden=true;palFor=null};
+  const openPal=(btn,inp)=>{
+    const pal=$('#palette'),dr=$('#idlg').getBoundingClientRect(),br=btn.getBoundingClientRect();
+    palFor={btn,inp};pal.hidden=false;
+    pal.style.left=(br.left-dr.left)+'px';pal.style.top=(br.bottom-dr.top+4)+'px';
+  };
+  const swatchBtn=(inp,label)=>{
+    const b=document.createElement('button');b.type='button';b.className='swbtn';b.title=label;b.setAttribute('aria-label',label);
+    b.style.background=inp.value;
+    b.addEventListener('click',e=>{e.stopPropagation();palFor&&palFor.btn===b?closePal():openPal(b,inp)});
+    return b;
+  };
   const fillIndDlg=(k,cfg)=>{
     IDK=k;$('#idlgTitle').textContent=indName(k);
     const panes={in:$('#idPane-in'),st:$('#idPane-st'),vis:$('#idPane-vis')};
@@ -2012,15 +2030,17 @@ function bind(){
     for(const [f,label,type,tab,min,max,opts,join] of FF){
       let inp;
       if(type==='num'){inp=document.createElement('input');inp.type='number';inp.className='num';inp.min=min;inp.max=max;inp.step=f==='k'?'0.5':'1';inp.value=cfg[f]}
-      else if(type==='color'){inp=document.createElement('input');inp.type='color';inp.className='sw';inp.value=cfg[f]||indThemeDef(k,f)||IND_DEF[k][f]}
+      else if(type==='color'){inp=document.createElement('input');inp.type='hidden';inp.value=cfg[f]||indThemeDef(k,f)||IND_DEF[k][f]}
       else if(type==='chk'){inp=document.createElement('input');inp.type='checkbox';inp.checked=!!cfg[f]}
       else if(type==='sel'){inp=document.createElement('select');for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;inp.appendChild(o)}inp.value=cfg[f]}
       else{inp=document.createElement('select');inp.className='wsel';for(const w of [1,2,3,4]){const o=document.createElement('option');o.value=w;o.textContent=w;inp.appendChild(o)}inp.value=cfg[f]}
-      inp.id='idf_'+f;inp.title=label;inp.setAttribute('aria-label',label);
-      if(join&&prev&&prev.tab===tab){prev.ctrls.appendChild(inp);continue}
+      inp.id='idf_'+f;
+      let ctrl=inp;
+      if(type==='color'){ctrl=document.createElement('span');ctrl.className='swwrap';ctrl.append(inp,swatchBtn(inp,label))}
+      if(join&&prev&&prev.tab===tab){prev.ctrls.appendChild(ctrl);continue}
       const row=document.createElement('div');row.className='crow2';
       const sp=document.createElement('span');sp.textContent=label;
-      const ctrls=document.createElement('div');ctrls.className='ctrls';ctrls.appendChild(inp);
+      const ctrls=document.createElement('div');ctrls.className='ctrls';ctrls.appendChild(ctrl);
       row.append(sp,ctrls);panes[tab].appendChild(row);
       prev={tab,ctrls};
     }
@@ -2052,6 +2072,11 @@ function bind(){
     $('#idlg').close();toast(indName(k)+' updated','ok');
   };
   $('#idTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)selectIdTab(b.dataset.tab)});
+  const pal=document.createElement('div');pal.id='palette';pal.hidden=true;
+  for(const row of PAL_ROWS)for(const col of row){const b=document.createElement('button');b.type='button';b.className='pal';b.dataset.c=col;b.style.background=col;b.title=col;b.setAttribute('aria-label',col);pal.appendChild(b)}
+  $('#idlg').appendChild(pal);
+  pal.addEventListener('click',e=>{const b=e.target.closest('button.pal');if(!b||!palFor)return;palFor.inp.value=b.dataset.c;palFor.btn.style.background=b.dataset.c;closePal()});
+  $('#idlg').addEventListener('click',e=>{if(!e.target.closest('#palette,.swbtn'))closePal()});
   $('#idOk').onclick=saveIndDlg;
   $('#idDef').onclick=()=>fillIndDlg(IDK,indLoad(null)[IDK]);
   $('#idX').onclick=$('#idCancel').onclick=()=>$('#idlg').close();

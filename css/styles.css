@@ -656,3 +656,12 @@ body.no-pos .posbar{display:none!important}
 .idlg-body .crow2 .sw{width:34px;height:22px;padding:2px}
 .idtabs button{padding:8px 2px}
 .idlg-body .ctrls{display:flex;align-items:center;gap:8px;margin-left:auto}
+
+/* indicator settings colour palette */
+.idlg-body .swwrap{display:inline-flex;align-items:center;gap:4px}
+.swbtn{width:34px;height:22px;padding:0;border:1px solid var(--line);border-radius:4px;cursor:pointer;flex:none}
+.swbtn:hover{border-color:var(--muted)}
+#palette{position:absolute;z-index:6;display:grid;grid-template-columns:repeat(10,18px);gap:4px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#palette[hidden]{display:none}
+#palette .pal{width:18px;height:18px;padding:0;border:1px solid var(--line);border-radius:3px;cursor:pointer}
+#palette .pal:hover{outline:2px solid var(--ink);outline-offset:1px}
