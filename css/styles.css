@@ -646,3 +646,5 @@ body.no-pos .posbar{display:none!important}
 .idlg-body .crow2{align-items:center}
 .idlg-body .crow2 span{flex:1 1 auto;min-width:0;white-space:nowrap}
 .idlg-body .crow2 select{flex:none;width:130px}
+.idlg-body .crow2 select.wsel{width:70px}
+.idlg-body .crow2 .sw{flex:none}
