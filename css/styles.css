@@ -633,3 +633,6 @@ body.no-pos .posbar{display:none!important}
 #navbar[data-pos="right"]{left:auto;right:12px;transform:none}
 #navbar[data-size="small"] button{width:22px;height:22px;font-size:14px}
 #navbar[data-size="large"] button{width:32px;height:32px;font-size:20px}
+/* navigation buttons: shown only while the pointer is over the chart (or the buttons, or a button has keyboard focus) */
+#navbar{opacity:0;pointer-events:none;transition:opacity .15s}
+#chart:hover ~ #navbar,#navbar:hover,#navbar:focus-within{opacity:1;pointer-events:auto}
