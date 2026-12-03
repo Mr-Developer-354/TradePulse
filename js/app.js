@@ -50,11 +50,11 @@ const KEY='tradepulse.v2.'+MODE;
 const defaults=()=>({cash:CFG[MODE].bal,start:CFG[MODE].bal,lev:CFG[MODE].lev[0],fee:CFG[MODE].fee,spr:CFG[MODE].spr,pos:{},orders:[],hist:[],eq:[],nextId:1,realized:0,alerts:[]});
 let S=defaults();
 let saved={};
-let ui={sym:SYMS[0].s,tf:'5m',type:'candle',inds:{vol:true,sma:true,ema:false,bb:false,rsi:false,macd:false},theme:null,tab:'positions',bookMode:'open',side:'watch'};
+let ui={sym:SYMS[0].s,tf:'5m',type:'candle',inds:{vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},theme:null,tab:'positions',bookMode:'open',side:'watch'};
 try{
   const raw=localStorage.getItem(KEY);
   if(raw){const o=JSON.parse(raw);S=Object.assign(defaults(),o.S||{});saved=o.prices||{};
-    ui=Object.assign(ui,o.ui||{});ui.inds=Object.assign({vol:true,sma:true,ema:false,bb:false,rsi:false,macd:false},(o.ui||{}).inds||{})}
+    ui=Object.assign(ui,o.ui||{});ui.inds=Object.assign({vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},(o.ui||{}).inds||{});delete ui.inds.sma;delete ui.inds.ema}
 }catch(e){}
 if(Array.isArray(ui.custom))for(const c of ui.custom){if(c&&/^[A-Z0-9-]{1,20}$/.test(c.s)&&c.y&&!SYMS.some(x=>x.s===c.s))SYMS.push(mkSym(c.s,c.n||c.s,c.y))}
 if(!SYMS.some(x=>x.s===ui.sym))ui.sym=SYMS[0].s;
@@ -283,7 +283,6 @@ function closePosition(sym){
 /* ---------- chart ---------- */
 const SR={},SUB={rsi:null,macd:null};let chart=null,eqChart=null,eqSeries=null,priceLines=[],posLine=null,trailLines=[],syncing=false;
 const cur=()=>ensure(M[ui.sym],ui.tf);
-function sma(a,n){const o=[];let s=0;for(let i=0;i<a.length;i++){s+=a[i].close;if(i>=n)s-=a[i-n].close;if(i>=n-1)o.push({time:a[i].time,value:s/n})}return o}
 function ema(a,n){const k=2/(n+1),o=[];let e=null;for(let i=0;i<a.length;i++){e=e===null?a[i].close:a[i].close*k+e*(1-k);if(i>=n-1)o.push({time:a[i].time,value:e})}return o}
 function bb(a,n,mu){const u=[],m=[],l=[];for(let i=n-1;i<a.length;i++){let s=0;for(let j=i-n+1;j<=i;j++)s+=a[j].close;const mean=s/n;let v=0;for(let j=i-n+1;j<=i;j++)v+=(a[j].close-mean)**2;const sd=Math.sqrt(v/n),t=a[i].time;u.push({time:t,value:mean+mu*sd});m.push({time:t,value:mean});l.push({time:t,value:mean-mu*sd})}return {u,m,l}}
 function emaVals(v,n){const k=2/(n+1),o=new Array(v.length);let e=null;for(let i=0;i<v.length;i++){e=e===null?v[i]:v[i]*k+e*(1-k);o[i]=e}return o}
@@ -366,6 +365,8 @@ function applyChartChrome(){
   document.body.classList.toggle('no-pos',C.tPos===false);
   const qt=document.querySelector('.qtrade');if(qt)qt.hidden=C.btn===false;
 }
+// moving averages: colour and period of each EMA line
+const EMA_SPECS=[{k:'ema20',n:20,name:'EMA 20',c:'#ff9800'},{k:'ema50',n:50,name:'EMA 50',c:'#f23645'},{k:'ema200',n:200,name:'EMA 200',c:'#9c27b0'}];
 const LIVE={};
 // values for the status line's indicator row at the hovered bar (or the last bar)
 function indHtml(arr,t){
@@ -373,8 +374,7 @@ function indHtml(arr,t){
   const tt=t==null?arr[arr.length-1].time:t,I=ui.inds,out=[];
   const at=s=>{const p=s.find(x=>x.time===tt);return p?p.value:null};
   const add=(name,v)=>{if(v!=null)out.push('<span>'+name+'<b>'+px2(v)+'</b></span>')};
-  if(I.sma)add('SMA 20',at(sma(arr,20)));
-  if(I.ema)add('EMA 50',at(ema(arr,50)));
+  for(const e of EMA_SPECS)if(I[e.k])add(e.name,at(ema(arr,e.n)));
   if(I.bb){const b=bb(arr,20,2);add('BB 20 up',at(b.u));add('BB 20 mid',at(b.m));add('BB 20 low',at(b.l))}
   return out.join('');
 }
@@ -442,8 +442,7 @@ function rebuild(){
   const lg=$('#legend');if(lg){lg.style.display=C.legend===false?'none':'';lg.style.background=C.lgBg?(C.lgBgC||css('--panel')):''}
   wmark(C);
   applyChartChrome();
-  if(ui.inds.sma){SR.smaS=chart.addLineSeries(Object.assign({color:css('--c1')},lo));SR.smaS.setData(sma(arr,20))}
-  if(ui.inds.ema){SR.emaS=chart.addLineSeries(Object.assign({color:css('--c2')},lo));SR.emaS.setData(ema(arr,50))}
+  for(const e of EMA_SPECS)if(ui.inds[e.k]){SR[e.k]=chart.addLineSeries(Object.assign({color:e.c},lo));SR[e.k].setData(ema(arr,e.n))}
   const n=arr.length;
   const rng={from:Math.max(0,n-120),to:n+8};
   chart.timeScale().setVisibleLogicalRange(rng);
@@ -503,8 +502,7 @@ function chartTick(){
   SR.main.update(mainPt(l));
   if(SR.volS)SR.volS.update(volPt(l));
   const last=a=>a[a.length-1];
-  if(SR.smaS)SR.smaS.update(last(sma(arr,20)));
-  if(SR.emaS)SR.emaS.update(last(ema(arr,50)));
+  for(const e of EMA_SPECS)if(SR[e.k])SR[e.k].update(last(ema(arr,e.n)));
   if(SR.bbU){const b=bb(arr,20,2);SR.bbU.update(last(b.u));SR.bbM.update(last(b.m));SR.bbL.update(last(b.l))}
   if(SUB.rsi){const r=last(rsiSeries(arr,14));SUB.rsi.line.update(r);setRsiLbl(r)}
   if(SUB.macd){const md=macdSeries(arr),ml=last(md.line),sg=last(md.sig);SUB.macd.line.update(ml);SUB.macd.sig.update(sg);SUB.macd.hist.update(last(md.hist));setMacdLbl(ml,sg)}
@@ -1188,15 +1186,16 @@ const IC={
   bar:svg16('<path d="M5 2.5v11M5 9H3M5 5h2M11 2.5v11M11 11H9M11 7h2"/>'),
   line:svg16('<path d="M2 11.5 5.5 7l3 2.5L14 3.5"/>'),
   vol:svg16('<g fill="currentColor" stroke="none" opacity=".8"><rect x="2.5" y="8" width="3" height="5.5" rx=".6"/><rect x="6.5" y="3.5" width="3" height="10" rx=".6"/><rect x="10.5" y="6.5" width="3" height="7" rx=".6"/></g>'),
-  sma:svg16('<path stroke="var(--c1)" stroke-width="1.8" d="M2 11c1.8-5.5 3.7-6 5.5-2.5S12 12 14 5"/>'),
-  ema:svg16('<path stroke="var(--c2)" stroke-width="1.8" d="M2 12c3-.5 3.5-5 6-5.5S12 6 14 3.5"/>'),
+  ema20:svg16('<path stroke="var(--c2)" stroke-width="1.8" d="M2 12c3-.5 3.5-5 6-5.5S12 6 14 3.5"/>'),
+  ema50:svg16('<path stroke="var(--c2)" stroke-width="1.8" d="M2 12c3-.5 3.5-5 6-5.5S12 6 14 3.5"/>'),
+  ema200:svg16('<path stroke="var(--c2)" stroke-width="1.8" d="M2 12c3-.5 3.5-5 6-5.5S12 6 14 3.5"/>'),
   bb:svg16('<path stroke="var(--c3)" stroke-width="1.6" d="M2 5c3-2.5 5 1 12-1M2 13c3-2.5 5 1 12-1"/><path stroke="var(--c3)" stroke-width="1.2" stroke-dasharray="1.6 1.6" d="M2 9c3-2.5 5 1 12-1"/>'),
   rsi:svg16('<path stroke-width="1" opacity=".5" stroke-dasharray="1.5 1.5" d="M2 4.5h12M2 11.5h12"/><path d="M2 10.5 5 6l3 5 3-6 3 4"/>'),
   macd:svg16('<g fill="currentColor" stroke="none" opacity=".55"><rect x="3" y="9" width="1.8" height="4"/><rect x="6" y="10" width="1.8" height="3"/><rect x="9" y="11" width="1.8" height="2"/></g><path d="M2 8.5c3 0 3-5 6-5s3 5 6 5"/>'),
   sliders:svg16('<path d="M2 4.5h12M2 8h12M2 11.5h12"/><circle cx="10" cy="4.5" r="1.6" fill="var(--panel2)"/><circle cx="5.5" cy="8" r="1.6" fill="var(--panel2)"/><circle cx="9" cy="11.5" r="1.6" fill="var(--panel2)"/>')
 };
 const TYPE_NAMES={candle:'Candles',bar:'Bars',line:'Line'};
-const IND_NAMES={vol:'Volume',sma:'SMA 20',ema:'EMA 50',bb:'Bollinger Bands',rsi:'RSI 14',macd:'MACD 12 26 9'};
+const IND_NAMES={vol:'Volume',ema20:'EMA 20',ema50:'EMA 50',ema200:'EMA 200',bb:'Bollinger Bands',rsi:'RSI 14',macd:'MACD 12 26 9'};
 function fillIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC[e.dataset.ic]||''})}
 
 /* ---------- drawing tools, chart settings and trading on the chart ---------- */
