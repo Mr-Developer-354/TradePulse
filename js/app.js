@@ -372,6 +372,7 @@ function applyChartChrome(){
   document.body.classList.toggle('no-pos',C.tPos===false);
   const qt=document.querySelector('.qtrade');if(qt)qt.hidden=C.btn===false;
   navbar(C);
+  renderSessions();
 }
 // the three EMAs, from their settings
 function emaSpecs(){return ['ema20','ema50','ema200'].map(k=>({k,n:ui.ind[k].n,name:'EMA '+ui.ind[k].n,c:ui.ind[k].c,w:ui.ind[k].w}))}
@@ -1277,7 +1278,7 @@ const DRW={tool:'cursor',sel:null,pending:null,drag:null};
 const PILLS={},LINE_BY_OID={};let TDRAG=null,PLACE=null;
 const DRAWS=()=>DR[ui.sym]||(DR[ui.sym]=[]);
 const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money',navOn:false,navZoom:true,navScroll:true,navReset:true,navPos:'center',navSize:'medium'},ui.chart||{});
+const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money',navOn:false,navZoom:true,navScroll:true,navReset:true,sbOn:false,sbC:null,navPos:'center',navSize:'medium'},ui.chart||{});
 const barsNow=()=>{const m=M[ui.sym];return (m&&m.candles[ui.tf])||[]};
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const psW=()=>{try{const w=chart.priceScale('right').width();return w>0?w:78}catch(e){return 78}};
@@ -1685,7 +1686,26 @@ function protUp(){
   renderAll(true);
 }
 function protCancel(){if(PROT)cleanupProtect()}
-function renderOverlay(){renderDraw();renderTrade();renderPosBar();updateLiveLines()}
+function renderOverlay(){renderDraw();renderTrade();renderPosBar();updateLiveLines();renderSessions()}
+// session breaks: a dashed line at the first bar of each new day (not on the daily timeframe)
+function renderSessions(){
+  const host=$('#chart').parentElement;if(!host||!chart)return;
+  let L=$('#sbLayer');
+  if(!L){L=document.createElement('div');L.id='sbLayer';L.setAttribute('aria-hidden','true');host.appendChild(L)}
+  const C=chartPref(),on=!!C.sbOn&&ui.tf!=='1D'&&!!SR.main;
+  L.hidden=!on;L.innerHTML='';
+  if(!on)return;
+  const arr=cur(),ts2=chart.timeScale(),w=host.clientWidth;let pd=null;
+  for(const b of arr){
+    const d=Math.floor(b.time/86400),start=pd!==null&&d!==pd;pd=d;
+    if(!start)continue;
+    const x=ts2.timeToCoordinate(b.time);
+    if(x==null||x<0||x>w)continue;
+    const line=document.createElement('div');line.className='sbl';line.style.left=x+'px';
+    if(C.sbC)line.style.borderLeftColor=C.sbC;
+    L.appendChild(line);
+  }
+}
 
 /* ---------- chart settings (TradingView-style options) ---------- */
 function showChartTab(t){
@@ -1693,9 +1713,10 @@ function showChartTab(t){
   document.querySelectorAll('#cdlg [data-pane]').forEach(s=>s.hidden=s.dataset.pane!==t);
 }
 // colours remember the theme's value at open: saving one unchanged keeps following the theme (light or dark)
-const CHART_COLOURS={cBodyUp:'up',cBodyDn:'dn',cBorUp:'borUp',cBorDn:'borDn',cWickUp:'wickUp',cWickDn:'wickDn',cBg:'bg',cGridC:'gridC',cTxtC:'txtC',cScaleC:'scaleC',cXhC:'xhC',cWmC:'wmC',cLgBgC:'lgBgC'};
+const CHART_COLOURS={cBodyUp:'up',cBodyDn:'dn',cBorUp:'borUp',cBorDn:'borDn',cWickUp:'wickUp',cWickDn:'wickDn',cBg:'bg',cGridC:'gridC',cTxtC:'txtC',cScaleC:'scaleC',cXhC:'xhC',cWmC:'wmC',cLgBgC:'lgBgC',cSbC:'sbC'};
 const CHART_CHECKS={cPrev:'prev',cBodyOn:'bodyOn',cBorOn:'borOn',cWickOn:'wickOn',cLegend:'legend',cLgOhlc:'lgOhlc',cLgChg:'lgChg',cLgVol:'lgVol',cLgDay:'lgDay',cVolBars:'vol',cMagnet:'magnet',cBtn:'btn',cTPos:'tPos',cTOrd:'tOrd',cTAlert:'tAlert',cLgInd:'lgInd',cLgBg:'lgBg',cCountdown:'countdown',cPrevDay:'prevDay',cDayHL:'dayHL',cAvgC:'avgC',cBidAsk:'bidAsk',cWmOn:'wmOn',cInvert:'invert',cNavOn:'navOn',cNavZoom:'navZoom',cNavScroll:'navScroll',cNavReset:'navReset'};
 const CHART_SELECTS={cPrec:'prec',cTz:'tz',cLgTitle:'lgTitle',cLastMode:'lastMode',cGridMode:'gridMode',cTxtSz:'txtSz',cScaleSide:'scaleSide',cScaleMode:'scaleMode',cNotif:'notif',cPnl:'pnl',cNavPos:'navPos',cNavSize:'navSize'};
+const SB_CHECKS={cSbOn:'sbOn'};
 const CHART_NUMBERS={cMTop:'mTop',cMBot:'mBot',cMRight:'mRight'};
 function showChartTab(t){
   document.querySelectorAll('#cdlg .cdlg-nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
@@ -1704,10 +1725,11 @@ function showChartTab(t){
 // colours remember the theme's value at open: saving one unchanged keeps following the theme (light or dark)
 function fillChartSettings(){
   const p=chartPref();
-  const theme={cBodyUp:css('--up'),cBodyDn:css('--down'),cBorUp:css('--up'),cBorDn:css('--down'),cWickUp:css('--up'),cWickDn:css('--down'),cBg:css('--panel'),cGridC:css('--grid'),cTxtC:css('--muted'),cScaleC:css('--line'),cXhC:'#758696',cWmC:'#b2b5be',cLgBgC:css('--panel')};
-  const shown={cBodyUp:p.up||theme.cBodyUp,cBodyDn:p.dn||theme.cBodyDn,cBorUp:p.borUp||p.up||theme.cBorUp,cBorDn:p.borDn||p.dn||theme.cBorDn,cWickUp:p.wickUp||p.up||theme.cWickUp,cWickDn:p.wickDn||p.dn||theme.cWickDn,cBg:p.bg||theme.cBg,cGridC:p.gridC||theme.cGridC,cTxtC:p.txtC||theme.cTxtC,cScaleC:p.scaleC||theme.cScaleC,cXhC:p.xhC||theme.cXhC,cWmC:p.wmC||theme.cWmC,cLgBgC:p.lgBgC||theme.cLgBgC};
+  const theme={cBodyUp:css('--up'),cBodyDn:css('--down'),cBorUp:css('--up'),cBorDn:css('--down'),cWickUp:css('--up'),cWickDn:css('--down'),cBg:css('--panel'),cGridC:css('--grid'),cTxtC:css('--muted'),cSbC:css('--line'),cScaleC:css('--line'),cXhC:'#758696',cWmC:'#b2b5be',cLgBgC:css('--panel')};
+  const shown={cBodyUp:p.up||theme.cBodyUp,cBodyDn:p.dn||theme.cBodyDn,cBorUp:p.borUp||p.up||theme.cBorUp,cBorDn:p.borDn||p.dn||theme.cBorDn,cWickUp:p.wickUp||p.up||theme.cWickUp,cWickDn:p.wickDn||p.dn||theme.cWickDn,cBg:p.bg||theme.cBg,cGridC:p.gridC||theme.cGridC,cTxtC:p.txtC||theme.cTxtC,cSbC:p.sbC||theme.cSbC,cScaleC:p.scaleC||theme.cScaleC,cXhC:p.xhC||theme.cXhC,cWmC:p.wmC||theme.cWmC,cLgBgC:p.lgBgC||theme.cLgBgC};
   for(const id in theme){$('#'+id).value=shown[id];$('#'+id).dataset.def=theme[id]}
   for(const id in CHART_CHECKS)$('#'+id).checked=!!p[CHART_CHECKS[id]];
+  for(const id in SB_CHECKS)$('#'+id).checked=!!p[SB_CHECKS[id]];
   for(const id in CHART_SELECTS)$('#'+id).value=String(p[CHART_SELECTS[id]]);
   for(const id in CHART_NUMBERS)$('#'+id).value=p[CHART_NUMBERS[id]];
   $('#cH12').value=p.h12?'12':'24';
@@ -1719,6 +1741,7 @@ function saveChartSettings(){
   const c={};
   for(const id in CHART_COLOURS)c[CHART_COLOURS[id]]=pick(id);
   for(const id in CHART_CHECKS)c[CHART_CHECKS[id]]=$('#'+id).checked;
+  for(const id in SB_CHECKS)c[SB_CHECKS[id]]=$('#'+id).checked;
   for(const id in CHART_SELECTS)c[CHART_SELECTS[id]]=$('#'+id).value;
   for(const id in CHART_NUMBERS){const v=parseInt($('#'+id).value,10);c[CHART_NUMBERS[id]]=isNaN(v)?CHART_NUMBER_DEF[id]:Math.max(0,Math.min(50,v))}
   c.txtSz=+c.txtSz;c.h12=$('#cH12').value==='12';c.grid=c.gridMode!=='none';

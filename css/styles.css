@@ -665,3 +665,8 @@ body.no-pos .posbar{display:none!important}
 #palette[hidden]{display:none}
 #palette .pal{width:18px;height:18px;padding:0;border:1px solid var(--line);border-radius:3px;cursor:pointer}
 #palette .pal:hover{outline:2px solid var(--ink);outline-offset:1px}
+
+/* session breaks: a dashed vertical line where each new day starts (intraday charts) */
+#sbLayer{position:absolute;inset:0;pointer-events:none;z-index:1}
+#sbLayer[hidden]{display:none}
+#sbLayer .sbl{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
