@@ -277,11 +277,24 @@
           <label class="chk"><input type="checkbox" id="cLgChg"> Bar change values</label>
           <label class="chk"><input type="checkbox" id="cLgVol"> Volume</label>
           <label class="chk"><input type="checkbox" id="cLgDay"> Last day change values</label>
+          <label class="chk"><input type="checkbox" id="cLgInd"> Indicator values</label>
+          <div class="crow"><label class="chk"><input type="checkbox" id="cLgBg"> Background</label><input type="color" class="sw" id="cLgBgC" title="Status line background" aria-label="Status line background"></div>
+          <label class="chk"><input type="checkbox" id="cCountdown"> Bar countdown</label>
         </section>
         <section data-pane="scales" hidden>
           <h4>PRICE LABELS AND LINES</h4>
           <div class="crow2"><span>Symbol line</span><select id="cLastMode"><option value="valueLine">Value, line</option><option value="value">Value</option><option value="line">Line</option><option value="hidden">Hidden</option></select></div>
           <label class="chk"><input type="checkbox" id="cMagnet"> Magnet crosshair (snaps to bars)</label>
+          <div class="crow2"><span>Price scale</span><select id="cScaleSide"><option value="right">Right</option><option value="left">Left</option></select></div>
+          <div class="crow2"><span>Scale mode</span><select id="cScaleMode"><option value="normal">Normal</option><option value="log">Logarithmic</option><option value="percent">Percentage</option></select></div>
+          <label class="chk"><input type="checkbox" id="cInvert"> Invert price scale</label>
+          <div class="crow"><span>Scale line</span><input type="color" class="sw" id="cScaleC" title="Scale line colour" aria-label="Scale line colour"></div>
+          <div class="crow"><span>Crosshair</span><input type="color" class="sw" id="cXhC" title="Crosshair colour" aria-label="Crosshair colour"></div>
+          <h4>PRICE LINES</h4>
+          <label class="chk"><input type="checkbox" id="cPrevDay"> Previous day close</label>
+          <label class="chk"><input type="checkbox" id="cDayHL"> Day high and low</label>
+          <label class="chk"><input type="checkbox" id="cAvgC"> Average close (loaded bars)</label>
+          <label class="chk"><input type="checkbox" id="cBidAsk"> Bid and ask</label>
           <h4>TIME SCALE</h4>
           <div class="crow2"><span>Time hours format</span><select id="cH12"><option value="24">24-hours</option><option value="12">12-hours</option></select></div>
         </section>
@@ -290,6 +303,8 @@
           <div class="crow"><span>Background</span><input type="color" class="sw" id="cBg" title="Background colour" aria-label="Background colour"></div>
           <div class="crow"><span>Grid lines</span><select id="cGridMode"><option value="both">Vert and horz</option><option value="vert">Vert</option><option value="horz">Horz</option><option value="none">None</option></select><input type="color" class="sw" id="cGridC" title="Grid colour" aria-label="Grid colour"></div>
           <div class="crow"><span>Text</span><input type="color" class="sw" id="cTxtC" title="Text colour" aria-label="Text colour"><select id="cTxtSz" class="sz"><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option></select></div>
+          <h4>WATERMARK</h4>
+          <div class="crow"><label class="chk"><input type="checkbox" id="cWmOn"> Symbol watermark</label><input type="color" class="sw" id="cWmC" title="Watermark colour" aria-label="Watermark colour"></div>
           <h4>MARGINS</h4>
           <div class="crow2"><span>Top (%)</span><input type="number" class="num" id="cMTop" min="0" max="50" step="1"></div>
           <div class="crow2"><span>Bottom (%)</span><input type="number" class="num" id="cMBot" min="0" max="50" step="1"></div>
@@ -298,10 +313,13 @@
         <section data-pane="trading" hidden>
           <h4>GENERAL</h4>
           <label class="chk"><input type="checkbox" id="cBtn"> Buy/sell buttons</label>
+          <label class="chk"><input type="checkbox" id="cInstant"> Instant trading</label>
+          <div class="crow2"><span>Notifications</span><select id="cNotif"><option value="all">All</option><option value="errors">Errors only</option><option value="none">None</option></select></div>
           <h4>APPEARANCE</h4>
           <label class="chk"><input type="checkbox" id="cTPos"> Positions</label>
           <label class="chk"><input type="checkbox" id="cTOrd"> Orders</label>
           <label class="chk"><input type="checkbox" id="cTAlert"> Price alert lines</label>
+          <div class="crow2"><span>Position P&amp;L</span><select id="cPnl"><option value="money">Money</option><option value="percent">Percent</option><option value="both">Money and percent</option></select></div>
         </section>
       </div>
     </div>

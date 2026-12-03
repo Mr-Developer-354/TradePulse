@@ -37,6 +37,8 @@ const tstr=ts=>new Date(ts).toLocaleString([], {month:'short',day:'numeric',hour
 function gauss(){let u=0;while(!u)u=Math.random();const v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function toast(msg,kind){
+  let nl='all';try{nl=chartPref().notif||'all'}catch(e){}
+  if(nl==='none'||(nl==='errors'&&kind!=='err'))return;
   const box=$('#toasts'),d=document.createElement('div');
   d.className='toast '+(kind||'');d.textContent=msg;box.appendChild(d);
   while(box.children.length>4)box.firstChild.remove();
@@ -325,14 +327,20 @@ function tzFormatter(full){
   };
 }
 function gridOn(){const C=chartPref(),m=C.grid===false?'none':C.gridMode||'both';return {v:m==='both'||m==='vert',h:m==='both'||m==='horz'}}
+const scaleSide=()=>chartPref().scaleSide==='left'?'left':'right';
+const lineC=()=>chartPref().scaleC||css('--line');
 function chartOpts(){
+  const C=chartPref(),side=scaleSide(),xh=C.xhC||'#758696',mg={top:(+C.mTop||0)/100,bottom:(+C.mBot||0)/100};
+  const mode={log:1,percent:2}[C.scaleMode]||0;
+  const ps={minimumWidth:78,scaleMargins:mg,mode,invertScale:!!C.invert,borderColor:lineC()};
   return {
     layout:{background:{type:'solid',color:chartPref().bg||css('--panel')},textColor:chartPref().txtC||css('--muted'),fontSize:+chartPref().txtSz||12,fontFamily:'-apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,sans-serif'},
     grid:{vertLines:{color:(gridOn().v)?(chartPref().gridC||css('--grid')):'rgba(0,0,0,0)'},horzLines:{color:(gridOn().h)?(chartPref().gridC||css('--grid')):'rgba(0,0,0,0)'}},
-    rightPriceScale:{borderColor:css('--line'),minimumWidth:78,scaleMargins:{top:(+chartPref().mTop||0)/100,bottom:(+chartPref().mBot||0)/100}},
-    timeScale:{borderColor:css('--line'),timeVisible:true,secondsVisible:false,rightOffset:+chartPref().mRight||0,tickMarkFormatter:tzFormatter(false)},
+    rightPriceScale:Object.assign({visible:side==='right'},ps),
+    leftPriceScale:Object.assign({visible:side==='left'},ps),
+    timeScale:{borderColor:lineC(),timeVisible:true,secondsVisible:false,rightOffset:+C.mRight||0,tickMarkFormatter:tzFormatter(false)},
     localization:{timeFormatter:tzFormatter(true)},
-    crosshair:{mode:chartPref().magnet?1:0}
+    crosshair:{mode:C.magnet?1:0,vertLine:{color:xh,labelBackgroundColor:xh},horzLine:{color:xh,labelBackgroundColor:xh}}
   };
 }
 function initChart(){
@@ -358,23 +366,68 @@ function applyChartChrome(){
   document.body.classList.toggle('no-pos',C.tPos===false);
   const qt=document.querySelector('.qtrade');if(qt)qt.hidden=C.btn===false;
 }
+const LIVE={};
+// values for the status line's indicator row at the hovered bar (or the last bar)
+function indHtml(arr,t){
+  if(!chartPref().lgInd||!arr.length)return '';
+  const tt=t==null?arr[arr.length-1].time:t,I=ui.inds,out=[];
+  const at=s=>{const p=s.find(x=>x.time===tt);return p?p.value:null};
+  const add=(name,v)=>{if(v!=null)out.push('<span>'+name+'<b>'+px2(v)+'</b></span>')};
+  if(I.sma)add('SMA 20',at(sma(arr,20)));
+  if(I.ema)add('EMA 50',at(ema(arr,50)));
+  if(I.bb){const b=bb(arr,20,2);add('BB 20 up',at(b.u));add('BB 20 mid',at(b.m));add('BB 20 low',at(b.l))}
+  return out.join('');
+}
+// time left until the current bar closes, shown in the status line
+function countdownHtml(){
+  if(!chartPref().countdown)return '';
+  const secs=TFS[ui.tf]||60,nowS=Date.now()/1000+OFF,rem=Math.max(0,Math.ceil((Math.floor(nowS/secs)+1)*secs-nowS));
+  const h=Math.floor(rem/3600),m=Math.floor(rem%3600/60),s=rem%60,p2=n=>(n<10?'0':'')+n;
+  return '<span>Bar closes in<b>'+(h?h+':':'')+p2(m)+':'+p2(s)+'</b></span>';
+}
+// price lines the settings can add: previous day close, day high / low, average close, bid / ask
+function liveLevels(){
+  const C=chartPref(),arr=cur(),out=[],L=arr[arr.length-1];
+  if(!L)return out;
+  const day=t=>Math.floor(t/86400),today=day(L.time);
+  const add=(key,price,color,style,title)=>{if(price>0&&isFinite(price))out.push({key,price,color,style,title})};
+  if(C.prevDay){let pc=null;for(let i=arr.length-1;i>=0;i--){if(day(arr[i].time)<today){pc=arr[i].close;break}}if(pc!=null)add('prev',pc,css('--muted'),2,'Prev close')}
+  if(C.dayHL){let hi=-Infinity,lo=Infinity;for(let i=arr.length-1;i>=0&&day(arr[i].time)===today;i--){hi=Math.max(hi,arr[i].high);lo=Math.min(lo,arr[i].low)}add('dhi',hi,css('--up'),2,'Day high');add('dlo',lo,css('--down'),2,'Day low')}
+  if(C.avgC){let s=0;for(const b of arr)s+=b.close;add('avg',s/arr.length,css('--c3'),2,'Avg close')}
+  if(C.bidAsk&&M[ui.sym]){add('bid',M[ui.sym].bid,css('--down'),3,'Bid');add('ask',M[ui.sym].ask,css('--up'),3,'Ask')}
+  return out;
+}
+// keep the live price lines on the latest values (called on every render)
+function updateLiveLines(){
+  if(!SR.main)return;
+  for(const lv of liveLevels()){const l=LIVE[lv.key];if(l)l.applyOptions({price:lv.price})}
+}
+// symbol watermark: a faint text layer above the chart canvas
+function wmark(C){
+  const host=$('#chart').parentElement;if(!host)return;
+  if(getComputedStyle(host).position==='static')host.style.position='relative';
+  let w=$('#wmark');
+  if(!w){w=document.createElement('div');w.id='wmark';w.setAttribute('aria-hidden','true');host.appendChild(w)}
+  w.textContent=ui.sym||'';w.style.color=C.wmC||'#b2b5be';w.hidden=!C.wmOn;
+}
 function rebuild(){
   if(!chart)return;
   for(const k in SR){if(SR[k]){chart.removeSeries(SR[k]);SR[k]=null}}
+  for(const k in LIVE)delete LIVE[k];
   priceLines=[];posLine=null;trailLines=[];
   const arr=cur(),C=chartPref(),clr='rgba(0,0,0,0)',upB=C.up||css('--up'),dnB=C.dn||css('--down');
   const bodyUp=C.bodyOn===false?clr:upB,bodyDn=C.bodyOn===false?clr:dnB;
   const borUp=C.borOn===false?clr:(C.borUp||upB),borDn=C.borOn===false?clr:(C.borDn||dnB);
   const wkUp=C.wickOn===false?clr:(C.wickUp||upB),wkDn=C.wickOn===false?clr:(C.wickDn||dnB);
-  const lm=chartPref().lastMode;const pf={priceFormat:{type:'price',precision:PR(),minMove:MM()},priceLineVisible:lm==='valueLine'||lm==='line',lastValueVisible:lm==='valueLine'||lm==='value'};
+  const lm=chartPref().lastMode;const pf={priceFormat:{type:'price',precision:PR(),minMove:MM()},priceLineVisible:lm==='valueLine'||lm==='line',lastValueVisible:lm==='valueLine'||lm==='value',priceScaleId:scaleSide()};
   chart.applyOptions(chartOpts());
-  chart.priceScale('right').applyOptions({scaleMargins:{top:.08,bottom:ui.inds.vol?.24:.08}});
+  chart.priceScale(scaleSide()).applyOptions({scaleMargins:{top:.08,bottom:ui.inds.vol?.24:.08}});
   if(ui.inds.vol&&chartPref().vol){
     SR.volS=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
     chart.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});
     SR.volS.setData(arr.map(volPt));
   }
-  const lo={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,lineWidth:1};
+  const lo={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,lineWidth:1,priceScaleId:scaleSide()};
   if(ui.inds.bb){
     const b=bb(arr,20,2);
     SR.bbU=chart.addLineSeries(Object.assign({color:css('--c3')},lo));SR.bbU.setData(b.u);
@@ -386,7 +439,8 @@ function rebuild(){
   else SR.main=chart.addAreaSeries(Object.assign({lineColor:css('--accent'),topColor:css('--accent-a'),bottomColor:'rgba(0,0,0,0)',lineWidth:2},pf));
   const pts=ui.type==='candle'&&C.prev?arr.map((b,i)=>{const pc=i?arr[i-1].close:b.open,u=b.close>=pc;return {time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,color:u?bodyUp:bodyDn,borderColor:u?borUp:borDn,wickColor:u?wkUp:wkDn}}):arr.map(mainPt);
   SR.main.setData(pts);
-  const lg=$('#legend');if(lg)lg.style.display=C.legend===false?'none':'';
+  const lg=$('#legend');if(lg){lg.style.display=C.legend===false?'none':'';lg.style.background=C.lgBg?(C.lgBgC||css('--panel')):''}
+  wmark(C);
   applyChartChrome();
   if(ui.inds.sma){SR.smaS=chart.addLineSeries(Object.assign({color:css('--c1')},lo));SR.smaS.setData(sma(arr,20))}
   if(ui.inds.ema){SR.emaS=chart.addLineSeries(Object.assign({color:css('--c2')},lo));SR.emaS.setData(ema(arr,50))}
@@ -479,15 +533,16 @@ function showLegend(d){
   else{o=l.open;h=l.high;lo=l.low;c=l.close}
   const C=chartPref(),day=C.lgDay===false?'':dayHtml(),vol=C.lgVol===false?'':volHtml(arr,t);
   const si=SYMS.find(i=>i.s===ui.sym),title=C.lgTitle==='hidden'?'':C.lgTitle==='name'&&si?'<b class="lsym">'+si.n+'</b>':SYMB();
-  if(ui.type==='line'||o===undefined){box.innerHTML=title+(C.lgOhlc===false?'':'<span>Close<b>'+px2(c)+'</b></span>')+vol+day;return}
+  if(ui.type==='line'||o===undefined){box.innerHTML=title+(C.lgOhlc===false?'':'<span>Close<b>'+px2(c)+'</b></span>')+vol+day+indHtml(arr,t)+countdownHtml();return}
   const cp=o>0?(c/o-1)*100:0; // candle % change (close vs open)
   const ohlc=C.lgOhlc===false?'':'<span>O<b>'+px2(o)+'</b></span><span>H<b>'+px2(h)+'</b></span><span>L<b>'+px2(lo)+'</b></span><span>C<b>'+px2(c)+'</b></span>';
-  box.innerHTML=title+ohlc+vol+(C.lgChg===false?'':'<b class="'+cls(cp)+'" style="margin:0">'+spct(cp)+'</b>')+day;
+  box.innerHTML=title+ohlc+vol+(C.lgChg===false?'':'<b class="'+cls(cp)+'" style="margin:0">'+spct(cp)+'</b>')+day+indHtml(arr,t)+countdownHtml();
 }
 function syncLines(){
   if(!SR.main||!dirty.lines)return;
   dirty.lines=false;
   priceLines.forEach(l=>{try{SR.main.removePriceLine(l)}catch(e){}});priceLines=[];posLine=null;trailLines=[];
+  for(const k in LIVE)delete LIVE[k];
   const p=S.pos[ui.sym];
   if(p&&chartPref().tPos){posLine=SR.main.createPriceLine({price:p.avg,color:css('--accent'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
   for(const k in LINE_BY_OID)delete LINE_BY_OID[k];
@@ -496,6 +551,7 @@ function syncLines(){
     priceLines.push(line);LINE_BY_OID[o.id]=line;
     if(o.type==='trail')trailLines.push({o,line});
   });
+  liveLevels().forEach(lv=>{const l=SR.main.createPriceLine({price:lv.price,color:lv.color,lineWidth:1,lineStyle:lv.style,axisLabelVisible:true,title:lv.title});priceLines.push(l);LIVE[lv.key]=l});
   if(chartPref().tAlert)S.alerts.filter(a=>a.sym===ui.sym&&!a.fired).forEach(a=>{
     priceLines.push(SR.main.createPriceLine({price:a.price,color:css('--c2'),lineWidth:1,lineStyle:3,axisLabelVisible:true,title:'Alert'}));
   });
@@ -1154,7 +1210,7 @@ const DRW={tool:'cursor',sel:null,pending:null,drag:null};
 const PILLS={},LINE_BY_OID={};let TDRAG=null,PLACE=null;
 const DRAWS=()=>DR[ui.sym]||(DR[ui.sym]=[]);
 const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true},ui.chart||{});
+const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money'},ui.chart||{});
 const barsNow=()=>{const m=M[ui.sym];return (m&&m.candles[ui.tf])||[]};
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const psW=()=>{try{const w=chart.priceScale('right').width();return w>0?w:78}catch(e){return 78}};
@@ -1562,7 +1618,7 @@ function protUp(){
   renderAll(true);
 }
 function protCancel(){if(PROT)cleanupProtect()}
-function renderOverlay(){renderDraw();renderTrade();renderPosBar()}
+function renderOverlay(){renderDraw();renderTrade();renderPosBar();updateLiveLines()}
 
 /* ---------- chart settings (TradingView-style options) ---------- */
 function showChartTab(t){
@@ -1570,9 +1626,9 @@ function showChartTab(t){
   document.querySelectorAll('#cdlg [data-pane]').forEach(s=>s.hidden=s.dataset.pane!==t);
 }
 // colours remember the theme's value at open: saving one unchanged keeps following the theme (light or dark)
-const CHART_COLOURS={cBodyUp:'up',cBodyDn:'dn',cBorUp:'borUp',cBorDn:'borDn',cWickUp:'wickUp',cWickDn:'wickDn',cBg:'bg',cGridC:'gridC',cTxtC:'txtC'};
-const CHART_CHECKS={cPrev:'prev',cBodyOn:'bodyOn',cBorOn:'borOn',cWickOn:'wickOn',cLegend:'legend',cLgOhlc:'lgOhlc',cLgChg:'lgChg',cLgVol:'lgVol',cLgDay:'lgDay',cVolBars:'vol',cMagnet:'magnet',cBtn:'btn',cTPos:'tPos',cTOrd:'tOrd',cTAlert:'tAlert'};
-const CHART_SELECTS={cPrec:'prec',cTz:'tz',cLgTitle:'lgTitle',cLastMode:'lastMode',cGridMode:'gridMode',cTxtSz:'txtSz'};
+const CHART_COLOURS={cBodyUp:'up',cBodyDn:'dn',cBorUp:'borUp',cBorDn:'borDn',cWickUp:'wickUp',cWickDn:'wickDn',cBg:'bg',cGridC:'gridC',cTxtC:'txtC',cScaleC:'scaleC',cXhC:'xhC',cWmC:'wmC',cLgBgC:'lgBgC'};
+const CHART_CHECKS={cPrev:'prev',cBodyOn:'bodyOn',cBorOn:'borOn',cWickOn:'wickOn',cLegend:'legend',cLgOhlc:'lgOhlc',cLgChg:'lgChg',cLgVol:'lgVol',cLgDay:'lgDay',cVolBars:'vol',cMagnet:'magnet',cBtn:'btn',cTPos:'tPos',cTOrd:'tOrd',cTAlert:'tAlert',cLgInd:'lgInd',cLgBg:'lgBg',cCountdown:'countdown',cPrevDay:'prevDay',cDayHL:'dayHL',cAvgC:'avgC',cBidAsk:'bidAsk',cWmOn:'wmOn',cInvert:'invert'};
+const CHART_SELECTS={cPrec:'prec',cTz:'tz',cLgTitle:'lgTitle',cLastMode:'lastMode',cGridMode:'gridMode',cTxtSz:'txtSz',cScaleSide:'scaleSide',cScaleMode:'scaleMode',cNotif:'notif',cPnl:'pnl'};
 const CHART_NUMBERS={cMTop:'mTop',cMBot:'mBot',cMRight:'mRight'};
 function showChartTab(t){
   document.querySelectorAll('#cdlg .cdlg-nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
@@ -1581,13 +1637,14 @@ function showChartTab(t){
 // colours remember the theme's value at open: saving one unchanged keeps following the theme (light or dark)
 function fillChartSettings(){
   const p=chartPref();
-  const theme={cBodyUp:css('--up'),cBodyDn:css('--down'),cBorUp:css('--up'),cBorDn:css('--down'),cWickUp:css('--up'),cWickDn:css('--down'),cBg:css('--panel'),cGridC:css('--grid'),cTxtC:css('--muted')};
-  const shown={cBodyUp:p.up||theme.cBodyUp,cBodyDn:p.dn||theme.cBodyDn,cBorUp:p.borUp||p.up||theme.cBorUp,cBorDn:p.borDn||p.dn||theme.cBorDn,cWickUp:p.wickUp||p.up||theme.cWickUp,cWickDn:p.wickDn||p.dn||theme.cWickDn,cBg:p.bg||theme.cBg,cGridC:p.gridC||theme.cGridC,cTxtC:p.txtC||theme.cTxtC};
+  const theme={cBodyUp:css('--up'),cBodyDn:css('--down'),cBorUp:css('--up'),cBorDn:css('--down'),cWickUp:css('--up'),cWickDn:css('--down'),cBg:css('--panel'),cGridC:css('--grid'),cTxtC:css('--muted'),cScaleC:css('--line'),cXhC:'#758696',cWmC:'#b2b5be',cLgBgC:css('--panel')};
+  const shown={cBodyUp:p.up||theme.cBodyUp,cBodyDn:p.dn||theme.cBodyDn,cBorUp:p.borUp||p.up||theme.cBorUp,cBorDn:p.borDn||p.dn||theme.cBorDn,cWickUp:p.wickUp||p.up||theme.cWickUp,cWickDn:p.wickDn||p.dn||theme.cWickDn,cBg:p.bg||theme.cBg,cGridC:p.gridC||theme.cGridC,cTxtC:p.txtC||theme.cTxtC,cScaleC:p.scaleC||theme.cScaleC,cXhC:p.xhC||theme.cXhC,cWmC:p.wmC||theme.cWmC,cLgBgC:p.lgBgC||theme.cLgBgC};
   for(const id in theme){$('#'+id).value=shown[id];$('#'+id).dataset.def=theme[id]}
   for(const id in CHART_CHECKS)$('#'+id).checked=!!p[CHART_CHECKS[id]];
   for(const id in CHART_SELECTS)$('#'+id).value=String(p[CHART_SELECTS[id]]);
   for(const id in CHART_NUMBERS)$('#'+id).value=p[CHART_NUMBERS[id]];
   $('#cH12').value=p.h12?'12':'24';
+  $('#cInstant').checked=!!ui.instant;
   showChartTab('sym');
 }
 function saveChartSettings(){
@@ -1598,6 +1655,7 @@ function saveChartSettings(){
   for(const id in CHART_SELECTS)c[CHART_SELECTS[id]]=$('#'+id).value;
   for(const id in CHART_NUMBERS){const v=parseInt($('#'+id).value,10);c[CHART_NUMBERS[id]]=isNaN(v)?CHART_NUMBER_DEF[id]:Math.max(0,Math.min(50,v))}
   c.txtSz=+c.txtSz;c.h12=$('#cH12').value==='12';c.grid=c.gridMode!=='none';
+  if(!!ui.instant!==$('#cInstant').checked)$('#instBtn').click(); // same switch as the header button
   ui.chart=c;
   dirty.lines=true;save();rebuild();applyChartChrome();$('#cdlg').close();toast('Chart settings saved','ok');
 }
@@ -1633,11 +1691,17 @@ function addProtect(kind,atPx){
   placeOrder(o);
   renderAll(true);
 }
+function plText(p,pl){
+  const pct=p.avg>0?(M[ui.sym].price/p.avg-1)*100*(p.qty>0?1:-1):0,m=chartPref().pnl||'money';
+  if(m==='percent')return spct(pct);
+  if(m==='both')return smoney(pl)+' ('+spct(pct)+')';
+  return smoney(pl);
+}
 function renderPosBar(){
   const bar=$('#posbar');if(!bar)return;
   const p=S.pos[ui.sym];if(!p){bar.hidden=true;return}
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
-  $('#pbText').innerHTML=(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' · <b class="'+cls(pl)+'">'+smoney(pl)+'</b>';
+  $('#pbText').innerHTML=(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' · <b class="'+cls(pl)+'">'+plText(p,pl)+'</b>';
   // hide TP / SL / TS once that protection is already on the chart
   for(const [id,k] of [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']])
     $('#'+id).classList.toggle('done',S.orders.some(o=>o.sym===ui.sym&&o.reduceOnly&&o.tag===TAGS[k]));
@@ -1968,7 +2032,7 @@ if(ui.theme)document.documentElement.dataset.theme=ui.theme;
   dirty.orders=dirty.hist=true;
   renderAll(true);
   setInterval(tick,TICK_MS);
-  setInterval(save,8000);
+  setInterval(save,8000);setInterval(()=>{if(chartPref().countdown)showLegendIfIdle()},1000);
   setInterval(()=>pollQuotes().catch(e=>{banner(e.message);setStatus('Feed error · retrying',true)}),POLL_MS);
 })();
 })();

@@ -604,3 +604,7 @@ body.no-pos .posbar{display:none!important}
 .cdlg-pane .num{width:84px;height:30px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;padding:0 8px;text-align:right}
 .cdlg-pane select.sz{min-width:70px}
 .cdlg-pane .crow>span{min-width:110px}
+
+/* chart watermark (symbol text behind the candles, drawn above the canvas at low opacity) */
+#wmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 48px -apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,sans-serif;opacity:.18;z-index:2;user-select:none}
+#wmark[hidden]{display:none}
