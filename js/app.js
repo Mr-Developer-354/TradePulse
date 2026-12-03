@@ -51,8 +51,8 @@ const defaults=()=>({cash:CFG[MODE].bal,start:CFG[MODE].bal,lev:CFG[MODE].lev[0]
 let S=defaults();
 let saved={};
 // indicator settings: defaults and the saved copy (a null colour follows the theme)
-const IND_KEYS=['vol','ema20','ema50','ema200','bb','rsi','macd'];
-const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1}};
+const IND_KEYS=['vol','ema20','ema50','ema200','bb','rsi','macd','pivot'];
+const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1},pivot:{t:'trad',pc:'#ff9800',rc:'#f23645',sc:'#089981',w:1}};
 function indLoad(saved){const o={};for(const k in IND_DEF)o[k]=Object.assign({},IND_DEF[k],(saved&&saved[k])||{});return o}
 let ui={sym:SYMS[0].s,tf:'5m',type:'candle',inds:{vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},ind:indLoad(null),theme:null,tab:'positions',bookMode:'open',side:'watch'};
 try{
@@ -376,7 +376,7 @@ function applyChartChrome(){
 // the three EMAs, from their settings
 function emaSpecs(){return ['ema20','ema50','ema200'].map(k=>({k,n:ui.ind[k].n,name:'EMA '+ui.ind[k].n,c:ui.ind[k].c,w:ui.ind[k].w}))}
 const indC=(k,f,def)=>ui.ind[k][f]||def;
-function indName(k){const c=ui.ind[k];return k==='vol'?'Volume':k==='bb'?'BB '+c.n+' '+c.k:k==='rsi'?'RSI '+c.n:k==='macd'?'MACD '+c.f+' '+c.s+' '+c.g:'EMA '+c.n}
+function indName(k){const c=ui.ind[k];return k==='vol'?'Volume':k==='pivot'?'Pivot Points Standard':k==='bb'?'BB '+c.n+' '+c.k:k==='rsi'?'RSI '+c.n:k==='macd'?'MACD '+c.f+' '+c.s+' '+c.g:'EMA '+c.n}
 function labelInds(){$$('#indBox input').forEach(i=>{const s=i.closest('label').querySelector('.iname');if(s)s.textContent=indName(i.dataset.i)})}
 let viewLock=false; // true while the app itself sets the visible range
 const LIVE={};
@@ -398,15 +398,28 @@ function countdownHtml(){
   return '<span>Bar closes in<b>'+(h?h+':':'')+p2(m)+':'+p2(s)+'</b></span>';
 }
 // price lines the settings can add: previous day close, day high / low, average close, bid / ask
+// Pivot Points Standard from the previous day's high, low and close
+function pivotLevels(arr,S){
+  const L=arr[arr.length-1];if(!L)return null;
+  const day=t=>Math.floor(t/86400),today=day(L.time);
+  let i=arr.length-1;while(i>=0&&day(arr[i].time)>=today)i--;
+  if(i<0)return null;
+  const pd=day(arr[i].time),C=arr[i].close;let H=-Infinity,Lo=Infinity;
+  for(let j=i;j>=0&&day(arr[j].time)===pd;j--){H=Math.max(H,arr[j].high);Lo=Math.min(Lo,arr[j].low)}
+  const P=(H+Lo+C)/3,R=H-Lo;
+  if(S.t==='fib')return {P,R1:P+.382*R,R2:P+.618*R,R3:P+R,S1:P-.382*R,S2:P-.618*R,S3:P-R};
+  return {P,R1:2*P-Lo,S1:2*P-H,R2:P+R,S2:P-R,R3:H+2*(P-Lo),S3:Lo-2*(H-P)};
+}
 function liveLevels(){
   const C=chartPref(),arr=cur(),out=[],L=arr[arr.length-1];
   if(!L)return out;
   const day=t=>Math.floor(t/86400),today=day(L.time);
-  const add=(key,price,color,style,title)=>{if(price>0&&isFinite(price))out.push({key,price,color,style,title})};
+  const add=(key,price,color,style,title,w)=>{if(price>0&&isFinite(price))out.push({key,price,color,style,title,w})};
   if(C.prevDay){let pc=null;for(let i=arr.length-1;i>=0;i--){if(day(arr[i].time)<today){pc=arr[i].close;break}}if(pc!=null)add('prev',pc,css('--muted'),2,'Prev close')}
   if(C.dayHL){let hi=-Infinity,lo=Infinity;for(let i=arr.length-1;i>=0&&day(arr[i].time)===today;i--){hi=Math.max(hi,arr[i].high);lo=Math.min(lo,arr[i].low)}add('dhi',hi,css('--up'),2,'Day high');add('dlo',lo,css('--down'),2,'Day low')}
   if(C.avgC){let s=0;for(const b of arr)s+=b.close;add('avg',s/arr.length,css('--c3'),2,'Avg close')}
   if(C.bidAsk&&M[ui.sym]){add('bid',M[ui.sym].bid,css('--down'),3,'Bid');add('ask',M[ui.sym].ask,css('--up'),3,'Ask')}
+  if(ui.inds.pivot){const S=ui.ind.pivot,pv=pivotLevels(arr,S);if(pv)for(const k of ['P','R1','R2','R3','S1','S2','S3'])add('pv_'+k,pv[k],k==='P'?S.pc:k[0]==='R'?S.rc:S.sc,0,k,S.w)}
   return out;
 }
 // keep the live price lines on the latest values (called on every render)
@@ -581,7 +594,7 @@ function syncLines(){
     priceLines.push(line);LINE_BY_OID[o.id]=line;
     if(o.type==='trail')trailLines.push({o,line});
   });
-  liveLevels().forEach(lv=>{const l=SR.main.createPriceLine({price:lv.price,color:lv.color,lineWidth:1,lineStyle:lv.style,axisLabelVisible:true,title:lv.title});priceLines.push(l);LIVE[lv.key]=l});
+  liveLevels().forEach(lv=>{const l=SR.main.createPriceLine({price:lv.price,color:lv.color,lineWidth:lv.w||1,lineStyle:lv.style,axisLabelVisible:true,title:lv.title});priceLines.push(l);LIVE[lv.key]=l});
   if(chartPref().tAlert)S.alerts.filter(a=>a.sym===ui.sym&&!a.fired).forEach(a=>{
     priceLines.push(SR.main.createPriceLine({price:a.price,color:css('--c2'),lineWidth:1,lineStyle:3,axisLabelVisible:true,title:'Alert'}));
   });
@@ -1224,6 +1237,7 @@ const IC={
   bb:svg16('<path stroke="var(--c3)" stroke-width="1.6" d="M2 5c3-2.5 5 1 12-1M2 13c3-2.5 5 1 12-1"/><path stroke="var(--c3)" stroke-width="1.2" stroke-dasharray="1.6 1.6" d="M2 9c3-2.5 5 1 12-1"/>'),
   rsi:svg16('<path stroke-width="1" opacity=".5" stroke-dasharray="1.5 1.5" d="M2 4.5h12M2 11.5h12"/><path d="M2 10.5 5 6l3 5 3-6 3 4"/>'),
   macd:svg16('<g fill="currentColor" stroke="none" opacity=".55"><rect x="3" y="9" width="1.8" height="4"/><rect x="6" y="10" width="1.8" height="3"/><rect x="9" y="11" width="1.8" height="2"/></g><path d="M2 8.5c3 0 3-5 6-5s3 5 6 5"/>'),
+  pivot:svg16('<path stroke="var(--c1)" stroke-width="1.4" d="M2 4h12M2 8h12M2 12h12"/>'),
   sliders:svg16('<path d="M2 4.5h12M2 8h12M2 11.5h12"/><circle cx="10" cy="4.5" r="1.6" fill="var(--panel2)"/><circle cx="5.5" cy="8" r="1.6" fill="var(--panel2)"/><circle cx="9" cy="11.5" r="1.6" fill="var(--panel2)"/>')
 };
 const TYPE_NAMES={candle:'Candles',bar:'Bars',line:'Line'};
@@ -1914,6 +1928,7 @@ function bindDraw(){
 /* ---------- events ---------- */
 // fields of each indicator's settings dialog: [key, label, type, min, max]
 const IND_FIELDS={
+  pivot:[['t','Type','sel',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['pc','Pivot colour','color'],['rc','Resistance colour','color'],['sc','Support colour','color'],['w','Line width','w']],
   ema:[['n','Period','num',1,500],['c','Colour','color'],['w','Line width','w']],
   bb:[['n','Length','num',2,200],['k','Std dev','num',0.5,5],['c','Colour','color'],['w','Line width','w']],
   rsi:[['n','Length','num',2,200],['c','Colour','color'],['w','Line width','w']],
@@ -1958,12 +1973,13 @@ function bind(){
   const fillIndDlg=(k,cfg)=>{
     IDK=k;$('#idlgTitle').textContent=indName(k);
     const body=$('#idlgBody');body.innerHTML='';
-    for(const [f,label,type,min,max] of fieldsOf(k)){
+    for(const [f,label,type,min,max,opts] of fieldsOf(k)){
       const row=document.createElement('div');row.className='crow2';
       const sp=document.createElement('span');sp.textContent=label;
       let inp;
       if(type==='num'){inp=document.createElement('input');inp.type='number';inp.className='num';inp.min=min;inp.max=max;inp.step=f==='k'?'0.5':'1';inp.value=cfg[f]}
       else if(type==='color'){inp=document.createElement('input');inp.type='color';inp.className='sw';inp.value=cfg[f]||indThemeDef(k,f)||IND_DEF[k][f];inp.title=label;inp.setAttribute('aria-label',label)}
+      else if(type==='sel'){inp=document.createElement('select');for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;inp.appendChild(o)}inp.value=cfg[f]}
       else{inp=document.createElement('select');inp.className='sz';for(const w of [1,2,3,4]){const o=document.createElement('option');o.value=w;o.textContent=w;inp.appendChild(o)}inp.value=cfg[f]}
       inp.id='idf_'+f;row.append(sp,inp);body.appendChild(row);
     }
@@ -1974,10 +1990,11 @@ function bind(){
   };
   const saveIndDlg=()=>{
     const k=IDK,next=Object.assign({},ui.ind[k]);
-    for(const [f,label,type,min,max] of fieldsOf(k)){
+    for(const [f,label,type,min,max,opts] of fieldsOf(k)){
       const el=$('#idf_'+f);
       if(type==='num'){const v=parseFloat(el.value);if(!(v>=min&&v<=max)){toast(label+' must be between '+min+' and '+max,'err');el.focus();return}next[f]=v}
       else if(type==='color'){const def=indThemeDef(k,f);next[f]=def&&el.value.toLowerCase()===def.toLowerCase()?null:el.value}
+      else if(type==='sel')next[f]=el.value;
       else next[f]=+el.value;
     }
     if(k==='macd'&&next.f>=next.s){toast('Fast length must be shorter than slow length','err');return}
@@ -1988,7 +2005,7 @@ function bind(){
   $('#idDef').onclick=()=>fillIndDlg(IDK,indLoad(null)[IDK]);
   $('#idX').onclick=$('#idCancel').onclick=()=>$('#idlg').close();
   // double-click an indicator line on the chart, or on the RSI / MACD panes, to edit it
-  const mainItems=()=>{const arr=cur(),it=[];if(SR.main)for(const e of emaSpecs())if(SR[e.k])it.push({k:e.k,series:SR[e.k],data:ema(arr,e.n)});if(SR.bbU){const B=ui.ind.bb,b=bb(arr,B.n,B.k);it.push({k:'bb',series:SR.bbU,data:b.u},{k:'bb',series:SR.bbM,data:b.m},{k:'bb',series:SR.bbL,data:b.l})}return it};
+  const mainItems=()=>{const arr=cur(),it=[];if(SR.main&&ui.inds.pivot){const pv=pivotLevels(arr,ui.ind.pivot);if(pv)for(const k in pv)it.push({k:'pivot',series:SR.main,price:pv[k]})}if(SR.main)for(const e of emaSpecs())if(SR[e.k])it.push({k:e.k,series:SR[e.k],data:ema(arr,e.n)});if(SR.bbU){const B=ui.ind.bb,b=bb(arr,B.n,B.k);it.push({k:'bb',series:SR.bbU,data:b.u},{k:'bb',series:SR.bbM,data:b.m},{k:'bb',series:SR.bbL,data:b.l})}return it};
   const rsiItems=()=>SUB.rsi?[{k:'rsi',series:SUB.rsi.line,data:rsiSeries(cur(),ui.ind.rsi.n)}]:[];
   const macdItems=()=>{if(!SUB.macd)return[];const md=macdSeries(cur());return [{k:'macd',series:SUB.macd.line,data:md.line},{k:'macd',series:SUB.macd.sig,data:md.sig}]};
   // the indicator whose line passes within 7px of the pointer at that bar, if any
@@ -1998,9 +2015,9 @@ function bind(){
     if(t==null)return null;
     let best=null,gap=7;
     for(const it of items){
-      const p=it.data.find(d=>d.time===t);
-      if(!p||p.value==null)continue;
-      const yy=it.series.priceToCoordinate(p.value);
+      let v=it.price;
+      if(v==null){const p=it.data.find(d=>d.time===t);if(!p||p.value==null)continue;v=p.value}
+      const yy=it.series.priceToCoordinate(v);
       if(yy==null)continue;
       const d=Math.abs(yy-y);if(d<gap){gap=d;best=it.k}
     }
