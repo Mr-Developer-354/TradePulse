@@ -636,3 +636,9 @@ body.no-pos .posbar{display:none!important}
 /* navigation buttons: hidden until the pointer is over the bar itself (or a button has keyboard focus) */
 #navbar{opacity:0;transition:opacity .15s}
 #navbar:hover,#navbar:focus-within{opacity:1}
+
+/* indicator settings: Inputs / Style / Visibility tabs */
+.idtabs{display:flex;gap:20px;padding:0 18px;border-bottom:1px solid var(--line)}
+.idtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 2px;margin-bottom:-1px;color:var(--muted);font:inherit;cursor:pointer}
+.idtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.idlg-body .crow2 input[type=checkbox]{margin-left:auto}

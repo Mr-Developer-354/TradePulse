@@ -341,7 +341,8 @@
 <dialog id="idlg" class="cdlg idlg" aria-labelledby="idlgTitle">
   <form method="dialog" class="cdlg-form">
     <div class="cdlg-head"><h3 id="idlgTitle">Indicator</h3><button type="button" class="cdlg-x" id="idX" aria-label="Close">×</button></div>
-    <div class="idlg-body" id="idlgBody"></div>
+    <div class="idtabs" id="idTabs"><button type="button" data-tab="in" aria-selected="true">Inputs</button><button type="button" data-tab="st" aria-selected="false">Style</button><button type="button" data-tab="vis" aria-selected="false">Visibility</button></div>
+    <div class="idlg-body"><div id="idPane-in"></div><div id="idPane-st" hidden></div><div id="idPane-vis" hidden></div></div>
     <div class="cdlg-foot">
       <button class="btn" type="button" id="idDef">Defaults</button>
       <span><button class="btn" type="button" id="idCancel">Cancel</button> <button class="btn pri" type="button" id="idOk">Ok</button></span>

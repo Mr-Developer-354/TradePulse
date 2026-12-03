@@ -52,8 +52,8 @@ let S=defaults();
 let saved={};
 // indicator settings: defaults and the saved copy (a null colour follows the theme)
 const IND_KEYS=['vol','ema20','ema50','ema200','bb','rsi','macd','pivot'];
-const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1},pivot:{t:'trad',pc:'#ff9800',rc:'#f23645',sc:'#089981',w:1}};
-function indLoad(saved){const o={};for(const k in IND_DEF)o[k]=Object.assign({},IND_DEF[k],(saved&&saved[k])||{});return o}
+const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1},pivot:{t:'trad',pc:'#ff9800',rc:'#f23645',sc:'#089981',w:1,hist:true,back:15,lb:true,vP:true,v1:true,v2:true,v3:true}};
+function indLoad(saved){const o={};for(const k in IND_DEF){o[k]=Object.assign({},IND_DEF[k],(saved&&saved[k])||{});o[k].vis=Object.assign({'1m':true,'5m':true,'15m':true,'1h':true,'1D':true},((saved&&saved[k])||{}).vis||{})}return o}
 let ui={sym:SYMS[0].s,tf:'5m',type:'candle',inds:{vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},ind:indLoad(null),theme:null,tab:'positions',bookMode:'open',side:'watch'};
 try{
   const raw=localStorage.getItem(KEY);
@@ -379,6 +379,7 @@ const indC=(k,f,def)=>ui.ind[k][f]||def;
 function indName(k){const c=ui.ind[k];return k==='vol'?'Volume':k==='pivot'?'Pivot Points Standard':k==='bb'?'BB '+c.n+' '+c.k:k==='rsi'?'RSI '+c.n:k==='macd'?'MACD '+c.f+' '+c.s+' '+c.g:'EMA '+c.n}
 function labelInds(){$$('#indBox input').forEach(i=>{const s=i.closest('label').querySelector('.iname');if(s)s.textContent=indName(i.dataset.i)})}
 let viewLock=false; // true while the app itself sets the visible range
+let pivDay=null; // the day the pivot lines were last built for
 const LIVE={};
 // values for the status line's indicator row at the hovered bar (or the last bar)
 function indHtml(arr,t){
@@ -386,8 +387,8 @@ function indHtml(arr,t){
   const tt=t==null?arr[arr.length-1].time:t,I=ui.inds,out=[];
   const at=s=>{const p=s.find(x=>x.time===tt);return p?p.value:null};
   const add=(name,v)=>{if(v!=null)out.push('<span>'+name+'<b>'+px2(v)+'</b></span>')};
-  for(const e of emaSpecs())if(I[e.k])add(e.name,at(ema(arr,e.n)));
-  if(I.bb){const B=ui.ind.bb,b=bb(arr,B.n,B.k);add('BB '+B.n+' up',at(b.u));add('BB '+B.n+' mid',at(b.m));add('BB '+B.n+' low',at(b.l))}
+  for(const e of emaSpecs())if(indOn(e.k))add(e.name,at(ema(arr,e.n)));
+  if(indOn('bb')){const B=ui.ind.bb,b=bb(arr,B.n,B.k);add('BB '+B.n+' up',at(b.u));add('BB '+B.n+' mid',at(b.m));add('BB '+B.n+' low',at(b.l))}
   return out.join('');
 }
 // time left until the current bar closes, shown in the status line
@@ -398,18 +399,28 @@ function countdownHtml(){
   return '<span>Bar closes in<b>'+(h?h+':':'')+p2(m)+':'+p2(s)+'</b></span>';
 }
 // price lines the settings can add: previous day close, day high / low, average close, bid / ask
-// Pivot Points Standard from the previous day's high, low and close
-function pivotLevels(arr,S){
-  const L=arr[arr.length-1];if(!L)return null;
-  const day=t=>Math.floor(t/86400),today=day(L.time);
-  let i=arr.length-1;while(i>=0&&day(arr[i].time)>=today)i--;
-  if(i<0)return null;
-  const pd=day(arr[i].time),C=arr[i].close;let H=-Infinity,Lo=Infinity;
-  for(let j=i;j>=0&&day(arr[j].time)===pd;j--){H=Math.max(H,arr[j].high);Lo=Math.min(Lo,arr[j].low)}
+// Pivot Points Standard: the levels of one day, from the day before it
+const PIV_KEYS=['P','R1','S1','R2','S2','R3','S3'];
+function pivotFrom(H,Lo,C,t){
   const P=(H+Lo+C)/3,R=H-Lo;
-  if(S.t==='fib')return {P,R1:P+.382*R,R2:P+.618*R,R3:P+R,S1:P-.382*R,S2:P-.618*R,S3:P-R};
+  if(t==='fib')return {P,R1:P+.382*R,R2:P+.618*R,R3:P+R,S1:P-.382*R,S2:P-.618*R,S3:P-R};
   return {P,R1:2*P-Lo,S1:2*P-H,R2:P+R,S2:P-R,R3:H+2*(P-Lo),S3:Lo-2*(H-P)};
 }
+function pivotShown(S,key){return key==='P'?S.vP!==false:(key==='R1'||key==='S1')?S.v1!==false:(key==='R2'||key==='S2')?S.v2!==false:S.v3!==false}
+// one value per bar for each level: the bars of each day carry that day's pivots (from the day before)
+function pivotSeries(arr,S){
+  const day=t=>Math.floor(t/86400),days=[];
+  for(const b of arr){const d=day(b.time),g=days[days.length-1];if(!g||g.d!==d)days.push({d,bars:[b]});else g.bars.push(b)}
+  const out={};for(const k of PIV_KEYS)out[k]=[];
+  const from=Math.max(1,S.hist===false?days.length-1:days.length-(+S.back||15));
+  for(let i=from;i<days.length;i++){
+    const pr=days[i-1].bars,H=Math.max(...pr.map(b=>b.high)),Lo=Math.min(...pr.map(b=>b.low)),lv=pivotFrom(H,Lo,pr[pr.length-1].close,S.t);
+    for(const b of days[i].bars)for(const k of PIV_KEYS)out[k].push({time:b.time,value:lv[k]});
+  }
+  return out;
+}
+// an indicator is drawn when it is switched on and the current timeframe is ticked in its Visibility tab
+function indOn(k){return !!ui.inds[k]&&((ui.ind[k]||{}).vis||{})[ui.tf]!==false}
 function liveLevels(){
   const C=chartPref(),arr=cur(),out=[],L=arr[arr.length-1];
   if(!L)return out;
@@ -419,7 +430,6 @@ function liveLevels(){
   if(C.dayHL){let hi=-Infinity,lo=Infinity;for(let i=arr.length-1;i>=0&&day(arr[i].time)===today;i--){hi=Math.max(hi,arr[i].high);lo=Math.min(lo,arr[i].low)}add('dhi',hi,css('--up'),2,'Day high');add('dlo',lo,css('--down'),2,'Day low')}
   if(C.avgC){let s=0;for(const b of arr)s+=b.close;add('avg',s/arr.length,css('--c3'),2,'Avg close')}
   if(C.bidAsk&&M[ui.sym]){add('bid',M[ui.sym].bid,css('--down'),3,'Bid');add('ask',M[ui.sym].ask,css('--up'),3,'Ask')}
-  if(ui.inds.pivot){const S=ui.ind.pivot,pv=pivotLevels(arr,S);if(pv)for(const k of ['P','R1','R2','R3','S1','S2','S3'])add('pv_'+k,pv[k],k==='P'?S.pc:k[0]==='R'?S.rc:S.sc,0,k,S.w)}
   return out;
 }
 // keep the live price lines on the latest values (called on every render)
@@ -473,11 +483,21 @@ function rebuild(){
     SR.volS.setData(arr.map(volPt));
   }
   const lo={priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,lineWidth:1,priceScaleId:scaleSide()};
-  if(ui.inds.bb){
+  if(indOn('bb')){
     const B=ui.ind.bb,b=bb(arr,B.n,B.k),bc=indC('bb','c',css('--c3'));
     SR.bbU=chart.addLineSeries(Object.assign({},lo,{color:bc,lineWidth:B.w}));SR.bbU.setData(b.u);
     SR.bbM=chart.addLineSeries(Object.assign({},lo,{color:bc,lineWidth:B.w,lineStyle:2}));SR.bbM.setData(b.m);
     SR.bbL=chart.addLineSeries(Object.assign({},lo,{color:bc,lineWidth:B.w}));SR.bbL.setData(b.l);
+  }
+  if(indOn('pivot')){
+    const S=ui.ind.pivot,PV=pivotSeries(arr,S);
+    for(const k of PIV_KEYS){
+      if(!pivotShown(S,k))continue;
+      const col=k==='P'?S.pc:k[0]==='R'?S.rc:S.sc;
+      SR['pv_'+k]=chart.addLineSeries({color:col,lineWidth:S.w,priceLineVisible:false,lastValueVisible:S.lb!==false,crosshairMarkerVisible:false,title:S.lb!==false?k:'',priceScaleId:scaleSide()});
+      SR['pv_'+k].setData(PV[k]);
+    }
+    pivDay=arr.length?Math.floor(arr[arr.length-1].time/86400):null;
   }
   if(ui.type==='candle')SR.main=chart.addCandlestickSeries(Object.assign({upColor:bodyUp,downColor:bodyDn,borderUpColor:borUp,borderDownColor:borDn,wickUpColor:wkUp,wickDownColor:wkDn},pf));
   else if(ui.type==='bar')SR.main=chart.addBarSeries(Object.assign({upColor:bodyUp,downColor:bodyDn},pf));
@@ -487,7 +507,7 @@ function rebuild(){
   const lg=$('#legend');if(lg){lg.style.display=C.legend===false?'none':'';lg.style.background=C.lgBg?(C.lgBgC||css('--panel')):''}
   wmark(C);
   applyChartChrome();
-  for(const e of emaSpecs())if(ui.inds[e.k]){SR[e.k]=chart.addLineSeries(Object.assign({},lo,{color:e.c,lineWidth:e.w}));SR[e.k].setData(ema(arr,e.n))}
+  for(const e of emaSpecs())if(indOn(e.k)){SR[e.k]=chart.addLineSeries(Object.assign({},lo,{color:e.c,lineWidth:e.w}));SR[e.k].setData(ema(arr,e.n))}
   const n=arr.length,rng={from:Math.max(0,n-120),to:n+8};
   viewLock=true;
   try{chart.timeScale().setVisibleLogicalRange(rng);if(ui.zoom>0)chart.timeScale().applyOptions({barSpacing:ui.zoom})}finally{viewLock=false}
@@ -510,9 +530,9 @@ function propagate(src,r){
 }
 function rebuildSubs(arr,range){
   destroySubs();
-  const want=['rsi','macd'].filter(k=>ui.inds[k]);
+  const want=['rsi','macd'].filter(k=>indOn(k));
   $('#subs').hidden=!want.length;
-  $('#rsiBox').hidden=!ui.inds.rsi;$('#macdBox').hidden=!ui.inds.macd;
+  $('#rsiBox').hidden=!indOn('rsi');$('#macdBox').hidden=!indOn('macd');
   chart.applyOptions({timeScale:{visible:!want.length}});
   want.forEach((k,idx)=>{
     const el=$('#'+k+'Box .plot'),o=chartOpts();
@@ -545,6 +565,7 @@ function chartTick(){
   const arr=cur(),l=arr[arr.length-1];
   if(!l)return;
   SR.main.update(mainPt(l));
+  if(indOn('pivot')){const d=Math.floor(l.time/86400);if(d!==pivDay)rebuild()} // new day: the pivots move
   if(SR.volS)SR.volS.update(volPt(l));
   const last=a=>a[a.length-1];
   for(const e of emaSpecs())if(SR[e.k])SR[e.k].update(last(ema(arr,e.n)));
@@ -1928,11 +1949,11 @@ function bindDraw(){
 /* ---------- events ---------- */
 // fields of each indicator's settings dialog: [key, label, type, min, max]
 const IND_FIELDS={
-  pivot:[['t','Type','sel',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['pc','Pivot colour','color'],['rc','Resistance colour','color'],['sc','Support colour','color'],['w','Line width','w']],
-  ema:[['n','Period','num',1,500],['c','Colour','color'],['w','Line width','w']],
-  bb:[['n','Length','num',2,200],['k','Std dev','num',0.5,5],['c','Colour','color'],['w','Line width','w']],
-  rsi:[['n','Length','num',2,200],['c','Colour','color'],['w','Line width','w']],
-  macd:[['f','Fast length','num',2,200],['s','Slow length','num',2,200],['g','Signal length','num',1,200],['c','MACD colour','color'],['sc','Signal colour','color'],['w','Line width','w']]
+  ema:[['n','Period','num','in',1,500],['c','Colour','color','st'],['w','Line width','w','st']],
+  bb:[['n','Length','num','in',2,200],['k','Std dev','num','in',0.5,5],['c','Colour','color','st'],['w','Line width','w','st']],
+  rsi:[['n','Length','num','in',2,200],['c','Colour','color','st'],['w','Line width','w','st']],
+  macd:[['f','Fast length','num','in',2,200],['s','Slow length','num','in',2,200],['g','Signal length','num','in',1,200],['c','MACD colour','color','st'],['sc','Signal colour','color','st'],['w','Line width','w','st']],
+  pivot:[['t','Type','sel','in',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['hist','Show historical pivots','chk','in'],['back','Number of pivots back','num','in',1,60],['pc','P colour','color','st'],['rc','Resistance colour (R1 to R3)','color','st'],['sc','Support colour (S1 to S3)','color','st'],['w','Line width','w','st'],['lb','Labels','chk','st'],['vP','Show P','chk','st'],['v1','Show S1 / R1','chk','st'],['v2','Show S2 / R2','chk','st'],['v3','Show S3 / R3','chk','st']]
 };
 // the theme colour an unset setting falls back to (EMA colours are always set, so none here)
 function indThemeDef(k,f){
@@ -1968,21 +1989,34 @@ function bind(){
   $$('#indBox input').forEach(c=>{c.checked=!!ui.inds[c.dataset.i]});showInds();labelInds();
   $('#indBox').addEventListener('change',e=>{const c=e.target.closest('input');if(!c)return;ui.inds[c.dataset.i]=c.checked;showInds();rebuild();save()});
   // double-click an indicator in the menu to edit its settings (the first click of the pair toggles it, the second restores it)
+  // indicator settings: Inputs, Style and Visibility tabs, edited as a draft until Ok
   let IDK=null;
+  const TF_KEYS=['1m','5m','15m','1h','1D'];
+  const TF_LABEL={'1m':'1 minute','5m':'5 minutes','15m':'15 minutes','1h':'1 hour','1D':'1 day'};
   const fieldsOf=k=>IND_FIELDS[k.startsWith('ema')?'ema':k]||[];
+  const selectIdTab=t=>{document.querySelectorAll('#idTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));for(const p of ['in','st','vis'])$('#idPane-'+p).hidden=p!==t};
   const fillIndDlg=(k,cfg)=>{
     IDK=k;$('#idlgTitle').textContent=indName(k);
-    const body=$('#idlgBody');body.innerHTML='';
-    for(const [f,label,type,min,max,opts] of fieldsOf(k)){
+    const panes={in:$('#idPane-in'),st:$('#idPane-st'),vis:$('#idPane-vis')};
+    for(const t in panes)panes[t].innerHTML='';
+    for(const [f,label,type,tab,min,max,opts] of fieldsOf(k)){
       const row=document.createElement('div');row.className='crow2';
       const sp=document.createElement('span');sp.textContent=label;
       let inp;
       if(type==='num'){inp=document.createElement('input');inp.type='number';inp.className='num';inp.min=min;inp.max=max;inp.step=f==='k'?'0.5':'1';inp.value=cfg[f]}
       else if(type==='color'){inp=document.createElement('input');inp.type='color';inp.className='sw';inp.value=cfg[f]||indThemeDef(k,f)||IND_DEF[k][f];inp.title=label;inp.setAttribute('aria-label',label)}
+      else if(type==='chk'){inp=document.createElement('input');inp.type='checkbox';inp.checked=!!cfg[f]}
       else if(type==='sel'){inp=document.createElement('select');for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;inp.appendChild(o)}inp.value=cfg[f]}
       else{inp=document.createElement('select');inp.className='sz';for(const w of [1,2,3,4]){const o=document.createElement('option');o.value=w;o.textContent=w;inp.appendChild(o)}inp.value=cfg[f]}
-      inp.id='idf_'+f;row.append(sp,inp);body.appendChild(row);
+      inp.id='idf_'+f;row.append(sp,inp);panes[tab].appendChild(row);
     }
+    for(const tf of TF_KEYS){
+      const row=document.createElement('div');row.className='crow2';
+      const sp=document.createElement('span');sp.textContent='Show on '+TF_LABEL[tf];
+      const inp=document.createElement('input');inp.type='checkbox';inp.checked=(cfg.vis||{})[tf]!==false;inp.id='idv_'+tf;
+      row.append(sp,inp);panes.vis.appendChild(row);
+    }
+    selectIdTab('in');
   };
   const openIndDlg=k=>{
     if(!fieldsOf(k).length){toast(indName(k)+' has no settings','');return}
@@ -1990,22 +2024,26 @@ function bind(){
   };
   const saveIndDlg=()=>{
     const k=IDK,next=Object.assign({},ui.ind[k]);
-    for(const [f,label,type,min,max,opts] of fieldsOf(k)){
+    for(const [f,label,type,tab,min,max] of fieldsOf(k)){
       const el=$('#idf_'+f);
-      if(type==='num'){const v=parseFloat(el.value);if(!(v>=min&&v<=max)){toast(label+' must be between '+min+' and '+max,'err');el.focus();return}next[f]=v}
+      if(type==='num'){const v=parseFloat(el.value);if(!(v>=min&&v<=max)){toast(label+' must be between '+min+' and '+max,'err');selectIdTab(tab);el.focus();return}next[f]=v}
       else if(type==='color'){const def=indThemeDef(k,f);next[f]=def&&el.value.toLowerCase()===def.toLowerCase()?null:el.value}
+      else if(type==='chk')next[f]=el.checked;
       else if(type==='sel')next[f]=el.value;
       else next[f]=+el.value;
     }
-    if(k==='macd'&&next.f>=next.s){toast('Fast length must be shorter than slow length','err');return}
+    if(k==='macd'&&next.f>=next.s){toast('Fast length must be shorter than slow length','err');selectIdTab('in');return}
+    next.vis={};for(const tf of TF_KEYS)next.vis[tf]=$('#idv_'+tf).checked;
     ui.ind[k]=next;save();labelInds();showInds();rebuild();
     $('#idlg').close();toast(indName(k)+' updated','ok');
   };
+  $('#idTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)selectIdTab(b.dataset.tab)});
   $('#idOk').onclick=saveIndDlg;
   $('#idDef').onclick=()=>fillIndDlg(IDK,indLoad(null)[IDK]);
   $('#idX').onclick=$('#idCancel').onclick=()=>$('#idlg').close();
+  $('#idX').onclick=$('#idCancel').onclick=()=>$('#idlg').close();
   // double-click an indicator line on the chart, or on the RSI / MACD panes, to edit it
-  const mainItems=()=>{const arr=cur(),it=[];if(SR.main&&ui.inds.pivot){const pv=pivotLevels(arr,ui.ind.pivot);if(pv)for(const k in pv)it.push({k:'pivot',series:SR.main,price:pv[k]})}if(SR.main)for(const e of emaSpecs())if(SR[e.k])it.push({k:e.k,series:SR[e.k],data:ema(arr,e.n)});if(SR.bbU){const B=ui.ind.bb,b=bb(arr,B.n,B.k);it.push({k:'bb',series:SR.bbU,data:b.u},{k:'bb',series:SR.bbM,data:b.m},{k:'bb',series:SR.bbL,data:b.l})}return it};
+  const mainItems=()=>{const arr=cur(),it=[];if(indOn('pivot')){const PV=pivotSeries(arr,ui.ind.pivot);for(const k of PIV_KEYS)if(SR['pv_'+k])it.push({k:'pivot',series:SR['pv_'+k],data:PV[k]})}if(SR.main)for(const e of emaSpecs())if(SR[e.k])it.push({k:e.k,series:SR[e.k],data:ema(arr,e.n)});if(SR.bbU){const B=ui.ind.bb,b=bb(arr,B.n,B.k);it.push({k:'bb',series:SR.bbU,data:b.u},{k:'bb',series:SR.bbM,data:b.m},{k:'bb',series:SR.bbL,data:b.l})}return it};
   const rsiItems=()=>SUB.rsi?[{k:'rsi',series:SUB.rsi.line,data:rsiSeries(cur(),ui.ind.rsi.n)}]:[];
   const macdItems=()=>{if(!SUB.macd)return[];const md=macdSeries(cur());return [{k:'macd',series:SUB.macd.line,data:md.line},{k:'macd',series:SUB.macd.sig,data:md.sig}]};
   // the indicator whose line passes within 7px of the pointer at that bar, if any
