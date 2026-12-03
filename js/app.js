@@ -1960,7 +1960,6 @@ function bind(){
     ui.ind[k]=next;save();labelInds();showInds();rebuild();
     $('#idlg').close();toast(indName(k)+' updated','ok');
   };
-  $('#indBox').addEventListener('dblclick',e=>{const l=e.target.closest('label');if(!l)return;e.preventDefault();const c=l.querySelector('input');if(c)openIndDlg(c.dataset.i)});
   $('#idOk').onclick=saveIndDlg;
   $('#idDef').onclick=()=>fillIndDlg(IDK,indLoad(null)[IDK]);
   $('#idX').onclick=$('#idCancel').onclick=()=>$('#idlg').close();
