@@ -619,3 +619,9 @@ body.no-pos .posbar{display:none!important}
 .dd.icononly summary{min-width:0;gap:4px;padding:0 6px}
 .dd summary::after{margin-left:0}
 #indSum .ics{gap:1px}
+
+/* chart navigation buttons: zoom, scroll and reset, bottom left above the time scale */
+#navbar{position:absolute;left:12px;bottom:34px;z-index:4;display:flex;gap:4px;padding:3px;border-radius:6px;background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line)}
+#navbar[hidden],#navbar button[hidden]{display:none}
+#navbar button{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);font-size:16px;line-height:1;cursor:pointer}
+#navbar button:hover{border-color:var(--muted)}

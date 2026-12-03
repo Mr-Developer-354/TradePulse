@@ -369,6 +369,7 @@ function applyChartChrome(){
   const C=chartPref();
   document.body.classList.toggle('no-pos',C.tPos===false);
   const qt=document.querySelector('.qtrade');if(qt)qt.hidden=C.btn===false;
+  navbar(C);
 }
 // the three EMAs, from their settings
 function emaSpecs(){return ['ema20','ema50','ema200'].map(k=>({k,n:ui.ind[k].n,name:'EMA '+ui.ind[k].n,c:ui.ind[k].c,w:ui.ind[k].w}))}
@@ -409,6 +410,25 @@ function liveLevels(){
 function updateLiveLines(){
   if(!SR.main)return;
   for(const lv of liveLevels()){const l=LIVE[lv.key];if(l)l.applyOptions({price:lv.price})}
+}
+// chart navigation buttons (zoom, scroll, reset), shown from the Scales and lines settings
+function navbar(C){
+  const host=$('#chart').parentElement;if(!host)return;
+  if(getComputedStyle(host).position==='static')host.style.position='relative';
+  let nb=$('#navbar');
+  if(!nb){
+    nb=document.createElement('div');nb.id='navbar';nb.setAttribute('role','toolbar');nb.setAttribute('aria-label','Chart navigation');
+    const mk=(id,label,glyph,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.title=label;b.setAttribute('aria-label',label);b.textContent=glyph;b.addEventListener('click',()=>{if(chart)fn(chart.timeScale())});nb.appendChild(b)};
+    mk('navOut','Zoom out','−',t=>t.applyOptions({barSpacing:Math.max(0.5,t.options().barSpacing/1.25)}));
+    mk('navIn','Zoom in','+',t=>t.applyOptions({barSpacing:Math.min(60,t.options().barSpacing*1.25)}));
+    mk('navBack','Scroll back','‹',t=>t.scrollToPosition(t.scrollPosition()-5,false));
+    mk('navFwd','Scroll forward','›',t=>t.scrollToPosition(t.scrollPosition()+5,false));
+    mk('navReset','Reset view','↺',t=>t.resetTimeScale());
+    host.appendChild(nb);
+  }
+  nb.hidden=!C.navOn;
+  const show={navOut:C.navZoom,navIn:C.navZoom,navBack:C.navScroll,navFwd:C.navScroll,navReset:C.navReset};
+  for(const id in show)nb.querySelector('#'+id).hidden=!show[id];
 }
 // symbol watermark: a faint text layer above the chart canvas
 function wmark(C){
@@ -1216,7 +1236,7 @@ const DRW={tool:'cursor',sel:null,pending:null,drag:null};
 const PILLS={},LINE_BY_OID={};let TDRAG=null,PLACE=null;
 const DRAWS=()=>DR[ui.sym]||(DR[ui.sym]=[]);
 const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money'},ui.chart||{});
+const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money',navOn:false,navZoom:true,navScroll:true,navReset:true},ui.chart||{});
 const barsNow=()=>{const m=M[ui.sym];return (m&&m.candles[ui.tf])||[]};
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const psW=()=>{try{const w=chart.priceScale('right').width();return w>0?w:78}catch(e){return 78}};
@@ -1633,7 +1653,7 @@ function showChartTab(t){
 }
 // colours remember the theme's value at open: saving one unchanged keeps following the theme (light or dark)
 const CHART_COLOURS={cBodyUp:'up',cBodyDn:'dn',cBorUp:'borUp',cBorDn:'borDn',cWickUp:'wickUp',cWickDn:'wickDn',cBg:'bg',cGridC:'gridC',cTxtC:'txtC',cScaleC:'scaleC',cXhC:'xhC',cWmC:'wmC',cLgBgC:'lgBgC'};
-const CHART_CHECKS={cPrev:'prev',cBodyOn:'bodyOn',cBorOn:'borOn',cWickOn:'wickOn',cLegend:'legend',cLgOhlc:'lgOhlc',cLgChg:'lgChg',cLgVol:'lgVol',cLgDay:'lgDay',cVolBars:'vol',cMagnet:'magnet',cBtn:'btn',cTPos:'tPos',cTOrd:'tOrd',cTAlert:'tAlert',cLgInd:'lgInd',cLgBg:'lgBg',cCountdown:'countdown',cPrevDay:'prevDay',cDayHL:'dayHL',cAvgC:'avgC',cBidAsk:'bidAsk',cWmOn:'wmOn',cInvert:'invert'};
+const CHART_CHECKS={cPrev:'prev',cBodyOn:'bodyOn',cBorOn:'borOn',cWickOn:'wickOn',cLegend:'legend',cLgOhlc:'lgOhlc',cLgChg:'lgChg',cLgVol:'lgVol',cLgDay:'lgDay',cVolBars:'vol',cMagnet:'magnet',cBtn:'btn',cTPos:'tPos',cTOrd:'tOrd',cTAlert:'tAlert',cLgInd:'lgInd',cLgBg:'lgBg',cCountdown:'countdown',cPrevDay:'prevDay',cDayHL:'dayHL',cAvgC:'avgC',cBidAsk:'bidAsk',cWmOn:'wmOn',cInvert:'invert',cNavOn:'navOn',cNavZoom:'navZoom',cNavScroll:'navScroll',cNavReset:'navReset'};
 const CHART_SELECTS={cPrec:'prec',cTz:'tz',cLgTitle:'lgTitle',cLastMode:'lastMode',cGridMode:'gridMode',cTxtSz:'txtSz',cScaleSide:'scaleSide',cScaleMode:'scaleMode',cNotif:'notif',cPnl:'pnl'};
 const CHART_NUMBERS={cMTop:'mTop',cMBot:'mBot',cMRight:'mRight'};
 function showChartTab(t){
