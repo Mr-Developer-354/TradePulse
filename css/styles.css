@@ -648,3 +648,10 @@ body.no-pos .posbar{display:none!important}
 .idlg-body .crow2 select{flex:none;width:130px}
 .idlg-body .crow2 select.wsel{width:70px}
 .idlg-body .crow2 .sw{flex:none}
+/* indicator settings: compact rows */
+.idlg-body{padding:8px 16px;gap:0}
+.idlg-body .crow2{margin:3px 0;gap:8px;min-height:28px}
+.idlg-body .crow2 select{height:26px;padding:0 6px}
+.idlg-body .crow2 select.wsel{width:64px}
+.idlg-body .crow2 .sw{width:34px;height:22px;padding:2px}
+.idtabs button{padding:8px 2px}
