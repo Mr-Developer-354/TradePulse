@@ -642,3 +642,7 @@ body.no-pos .posbar{display:none!important}
 .idtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 2px;margin-bottom:-1px;color:var(--muted);font:inherit;cursor:pointer}
 .idtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .idlg-body .crow2 input[type=checkbox]{margin-left:auto}
+/* indicator settings rows: one-line labels and equal-width selects, so the rows line up */
+.idlg-body .crow2{align-items:center}
+.idlg-body .crow2 span{flex:1 1 auto;min-width:0;white-space:nowrap}
+.idlg-body .crow2 select{flex:none;width:130px}
