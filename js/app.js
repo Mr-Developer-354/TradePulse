@@ -52,7 +52,7 @@ let S=defaults();
 let saved={};
 // indicator settings: defaults and the saved copy (a null colour follows the theme)
 const IND_KEYS=['vol','ema20','ema50','ema200','bb','rsi','macd','pivot'];
-const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1},pivot:{t:'trad',pc:'#ff9800',rc:'#f23645',sc:'#089981',wP:1,w1:1,w2:1,w3:1,hist:true,back:15,lb:true,vP:true,v1:true,v2:true,v3:true}};
+const IND_DEF={ema20:{n:20,c:'#ff9800',w:1},ema50:{n:50,c:'#f23645',w:1},ema200:{n:200,c:'#9c27b0',w:1},bb:{n:20,k:2,c:null,w:1},rsi:{n:14,c:null,w:1},macd:{f:12,s:26,g:9,c:null,sc:null,w:1},pivot:{t:'trad',pc:'#ff9800',rc:'#f23645',sc:'#089981',wP:1,w1:1,w2:1,w3:1,w4:1,w5:1,hist:true,back:15,lb:true,vP:true,v1:true,v2:true,v3:true,v4:true,v5:true}};
 function indLoad(saved){const o={};for(const k in IND_DEF){o[k]=Object.assign({},IND_DEF[k],(saved&&saved[k])||{});o[k].vis=Object.assign({'1m':true,'5m':true,'15m':true,'1h':true,'1D':true},((saved&&saved[k])||{}).vis||{})}return o}
 let ui={sym:SYMS[0].s,tf:'5m',type:'candle',inds:{vol:true,ema20:true,ema50:true,ema200:true,bb:false,rsi:false,macd:false},ind:indLoad(null),theme:null,tab:'positions',bookMode:'open',side:'watch'};
 try{
@@ -401,15 +401,22 @@ function countdownHtml(){
 }
 // price lines the settings can add: previous day close, day high / low, average close, bid / ask
 // Pivot Points Standard: the levels of one day, from the day before it
-const PIV_KEYS=['P','R1','S1','R2','S2','R3','S3'];
-function pivotFrom(H,Lo,C,t){
+const PIV_KEYS=['P','R1','S1','R2','S2','R3','S3','R4','S4','R5','S5'];
+// TradingView's Pivot Points Standard formulas. H, L, C, O: the previous bar's high, low, close and open;
+// Oc: the open of the current bar. Each type returns only the levels it draws.
+function pivotFrom(H,Lo,C,O,Oc,t){
   const P=(H+Lo+C)/3,R=H-Lo;
   if(t==='fib')return {P,R1:P+.382*R,R2:P+.618*R,R3:P+R,S1:P-.382*R,S2:P-.618*R,S3:P-R};
-  return {P,R1:2*P-Lo,S1:2*P-H,R2:P+R,S2:P-R,R3:H+2*(P-Lo),S3:Lo-2*(H-P)};
+  if(t==='woodie'){const W=(H+Lo+2*Oc)/4;return {P:W,R1:2*W-Lo,S1:2*W-H,R2:W+R,S2:W-R,R3:H+2*(W-Lo),S3:Lo-2*(H-W),R4:H+2*(W-Lo)+R,S4:Lo-2*(H-W)-R}}
+  if(t==='classic')return {P,R1:2*P-Lo,S1:2*P-H,R2:P+R,S2:P-R,R3:P+2*R,S3:P-2*R,R4:P+3*R,S4:P-3*R};
+  if(t==='dm'){const X=C===O?H+Lo+2*C:C>O?2*H+Lo+C:2*Lo+H+C;return {P:X/4,R1:X/2-Lo,S1:X/2-H}}
+  if(t==='cam'){const k=1.1*R,R5=(H/Lo)*C;return {P,R1:C+k/12,S1:C-k/12,R2:C+k/6,S2:C-k/6,R3:C+k/4,S3:C-k/4,R4:C+k/2,S4:C-k/2,R5,S5:C-(R5-C)}}
+  return {P,R1:2*P-Lo,S1:2*P-H,R2:P+R,S2:P-R,R3:2*P+(H-2*Lo),S3:2*P-(2*H-Lo),R4:3*P+(H-3*Lo),S4:3*P-(3*H-Lo),R5:4*P+(H-4*Lo),S5:4*P-(4*H-Lo)};
 }
-function pivotShown(S,key){return key==='P'?S.vP!==false:(key==='R1'||key==='S1')?S.v1!==false:(key==='R2'||key==='S2')?S.v2!==false:S.v3!==false}
+const pivNum=key=>key==='P'?0:+key.slice(1);
+function pivotShown(S,key){const n=pivNum(key);return n===0?S.vP!==false:S['v'+n]!==false}
 // each level has its own line width
-function pivWidth(S,key){return key==='P'?S.wP:(key==='R1'||key==='S1')?S.w1:(key==='R2'||key==='S2')?S.w2:S.w3}
+function pivWidth(S,key){const n=pivNum(key);return n===0?S.wP:S['w'+n]}
 // one value per bar for each level: the bars of each day carry that day's pivots (from the day before)
 function pivotSeries(arr,S){
   const day=t=>Math.floor(t/86400),days=[];
@@ -417,8 +424,9 @@ function pivotSeries(arr,S){
   const out={};for(const k of PIV_KEYS)out[k]=[];
   const from=Math.max(1,S.hist===false?days.length-1:days.length-(+S.back||15));
   for(let i=from;i<days.length;i++){
-    const pr=days[i-1].bars,H=Math.max(...pr.map(b=>b.high)),Lo=Math.min(...pr.map(b=>b.low)),lv=pivotFrom(H,Lo,pr[pr.length-1].close,S.t);
-    for(const b of days[i].bars)for(const k of PIV_KEYS)out[k].push({time:b.time,value:lv[k]});
+    const pr=days[i-1].bars,H=Math.max(...pr.map(b=>b.high)),Lo=Math.min(...pr.map(b=>b.low));
+    const lv=pivotFrom(H,Lo,pr[pr.length-1].close,pr[0].open,days[i].bars[0].open,S.t);
+    for(const b of days[i].bars)for(const k of Object.keys(lv))out[k].push({time:b.time,value:lv[k]});
   }
   return out;
 }
@@ -495,7 +503,7 @@ function rebuild(){
   if(indOn('pivot')){
     const S=ui.ind.pivot,PV=pivotSeries(arr,S);
     for(const k of PIV_KEYS){
-      if(!pivotShown(S,k))continue;
+      if(!pivotShown(S,k)||!PV[k].length)continue;
       const col=k==='P'?S.pc:k[0]==='R'?S.rc:S.sc;
       SR['pv_'+k]=chart.addLineSeries({color:col,lineWidth:pivWidth(S,k),priceLineVisible:false,lastValueVisible:S.lb!==false,crosshairMarkerVisible:false,title:S.lb!==false?k:'',priceScaleId:scaleSide()});
       SR['pv_'+k].setData(PV[k]);
@@ -1979,11 +1987,11 @@ const IND_FIELDS={
   bb:[['n','Length','num','in',2,200],['k','Std dev','num','in',0.5,5],['c','Colour','color','st'],['w','Line width','w','st',null,null,null,true]],
   rsi:[['n','Length','num','in',2,200],['c','Colour','color','st'],['w','Line width','w','st',null,null,null,true]],
   macd:[['f','Fast length','num','in',2,200],['s','Slow length','num','in',2,200],['g','Signal length','num','in',1,200],['c','MACD colour','color','st'],['w','Line width','w','st',null,null,null,true],['sc','Signal colour','color','st']],
-  pivot:[['t','Type','sel','in',null,null,[['trad','Traditional'],['fib','Fibonacci']]],['hist','Show historical pivots','chk','in'],['back','Number of pivots back','num','in',1,60],
+  pivot:[['t','Type','sel','in',null,null,[['trad','Traditional'],['fib','Fibonacci'],['woodie','Woodie'],['classic','Classic'],['dm','DM'],['cam','Camarilla']]],['hist','Show historical pivots','chk','in'],['back','Number of pivots back','num','in',1,60],
     ['pc','P','color','st'],['vP','Show P','chk','st',null,null,null,true],['wP','P width','w','st',null,null,null,true],
     ['v1','S1 / R1','chk','st'],['w1','S1 / R1 width','w','st',null,null,null,true],
     ['v2','S2 / R2','chk','st'],['w2','S2 / R2 width','w','st',null,null,null,true],
-    ['v3','S3 / R3','chk','st'],['w3','S3 / R3 width','w','st',null,null,null,true],
+    ['v3','S3 / R3','chk','st'],['w3','S3 / R3 width','w','st',null,null,null,true],['v4','S4 / R4','chk','st'],['w4','S4 / R4 width','w','st',null,null,null,true],['v5','S5 / R5','chk','st'],['w5','S5 / R5 width','w','st',null,null,null,true],
     ['rc','Resistance colour (R1 to R3)','color','st'],['sc','Support colour (S1 to S3)','color','st'],['lb','Labels','chk','st']]
 };
 // the theme colour an unset setting falls back to (EMA colours are always set, so none here)
