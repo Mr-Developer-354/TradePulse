@@ -670,6 +670,6 @@ body.no-pos .posbar{display:none!important}
 #sbLayer{position:absolute;inset:0;pointer-events:none;z-index:1}
 #sbLayer[hidden]{display:none}
 #sbLayer .sbl{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
-/* watchlist: the Symbol sort arrow sits to the left of its label (the other columns keep it on the right) */
-.wlhead .wlc-sym button::after{content:none}
-.wlhead .wlc-sym button::before{content:attr(data-arrow);display:inline-block;width:9px;font-size:9px;margin-right:3px;text-align:center}
+/* watchlist: the sort arrow sits to the left of the label for Last and Chg% (Symbol keeps it on the right) */
+.wlhead .wlc-last button::after,.wlhead .wlc-chg button::after{content:none}
+.wlhead .wlc-last button::before,.wlhead .wlc-chg button::before{content:attr(data-arrow);display:inline-block;width:9px;font-size:9px;margin-right:3px;text-align:center}
