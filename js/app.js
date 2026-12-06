@@ -2006,7 +2006,7 @@ function bindPages(){
   };
   $('#pgChart').onclick=()=>{fillChartSettings();showChartTab('sym');$('#cdlg').showModal()};
   $('#pgTrade').onclick=()=>{fillChartSettings();showChartTab('trading');$('#cdlg').showModal()};
-  $('#pgTheme').onclick=()=>$('#themeBtn').click();
+  $('#pgTheme').onclick=()=>window.toggleTheme();
 }
 
 /* ---------- logo menu: pages ---------- */
@@ -2018,7 +2018,7 @@ const BRAND_ITEMS=[
   ['g','Quick'],
   ['theme','Switch colour theme']
 ];
-const BRAND_CLICK={theme:'#themeBtn'};
+const BRAND_CLICK={theme:()=>window.toggleTheme()};
 function brandClose(){const m=$('#brandMenu');m.hidden=true;$('#brandBtn').setAttribute('aria-expanded','false')}
 function brandOpen(){
   const m=$('#brandMenu'),btn=$('#brandBtn');
@@ -2034,7 +2034,7 @@ function bindBrand(){
     const b=e.target.closest('button[data-act]');if(!b)return;
     const a=b.dataset.act;brandClose();
     if(a==='chart'||a==='watch'||a==='settings'){showPage(a);return}
-    const sel=BRAND_CLICK[a];if(sel)$(sel).click();
+    const fn=BRAND_CLICK[a];if(fn)fn();
   });
   document.addEventListener('pointerdown',e=>{if(!$('#brandMenu').contains(e.target)&&!e.target.closest('#brandBtn'))brandClose()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')brandClose()});
@@ -2402,8 +2402,8 @@ function bind(){
     $('#limitPx').value=parseFloat(r.dataset.px).toFixed(PR());updateTicket();
   });
   // theme
-  const isDark=()=>{const a=document.documentElement.dataset.theme;return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-  $('#themeBtn').onclick=()=>{ui.theme=isDark()?'light':'dark';document.documentElement.dataset.theme=ui.theme;retheme();save()};
+  // the colour theme is switched from the Settings page and the logo menu
+  window.toggleTheme=()=>{ui.theme=themeIsDark()?'light':'dark';document.documentElement.dataset.theme=ui.theme;retheme();save()};
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!ui.theme)retheme()});
   // settings
   const dlg=$('#dlg');let armed=false,armT=null;
