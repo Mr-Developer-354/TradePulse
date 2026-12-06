@@ -205,7 +205,7 @@ function execute(ord,px){
   // a closed trade's P&L carries the commission of both its entry and its exit
   const net=closing?real-fee-entryShare:0;
   S.cash-=d*px*uf(sym)+fee;S.realized+=(closing?real:0)-fee;
-  S.hist.unshift({id:ord.id,ts:Date.now(),sym,side:ord.side,qty:q,px,type:ord.tag||ord.type,real:closing?net:null,fee});
+  S.hist.unshift({id:ord.id,ts:Date.now(),sym,side:ord.side,qty:q,px,type:ord.tag||ord.type,real:closing?net:null,gross:closing?real:null,comm:closing?fee+entryShare:fee,fee});
   if(S.hist.length>1000)S.hist.length=1000;
   removeOrder(ord);
   if(ord.oco)S.orders.filter(x=>x.oco===ord.oco).forEach(x=>cancelOrder(x,'',true));
@@ -1039,10 +1039,17 @@ function renderOrders(){
   $('#ordEmpty').hidden=S.orders.length>0;$('#nOrd').textContent=S.orders.length;
   $('#cancelAll').hidden=!(S.orders.length&&ui.tab==='orders');
 }
+// a row's figures: commission, and the closed trade's P&L before and after commission (older rows have no gross, so it is worked back from the net)
+const tradeFig=h=>{
+  const comm=h.comm!=null?h.comm:h.fee||0;
+  if(h.real==null)return {comm,gross:null,net:null};
+  return {comm,gross:h.gross!=null?h.gross:h.real+(h.fee||0),net:h.real};
+};
+const figCell=v=>v==null?'–':'<span class="'+cls(v)+'">'+smoney(v)+'</span>';
 function renderHist(){
   if(!dirty.hist)return;dirty.hist=false;
   $('#hisBody').innerHTML=S.hist.slice(0,200).map(h=>
-    '<tr><td>'+tstr(h.ts)+'</td><td><b>'+h.sym+'</b></td><td><span class="tag '+h.side+'">'+h.side+'</span></td><td>'+h.type+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r">'+money(h.fee)+'</td><td class="r '+(h.real==null?'':cls(h.real))+'">'+(h.real==null?'–':smoney(h.real))+'</td></tr>').join('');
+    '<tr><td>'+tstr(h.ts)+'</td><td><b>'+h.sym+'</b></td><td><span class="tag '+h.side+'">'+h.side+'</span></td><td>'+h.type+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r">'+money(tradeFig(h).comm)+'</td><td class="r">'+figCell(tradeFig(h).gross)+'</td><td class="r">'+figCell(tradeFig(h).net)+'</td></tr>').join('');
   $('#hisEmpty').hidden=S.hist.length>0;
 }
 function renderPerf(){
@@ -1970,7 +1977,7 @@ function renderAcct(){
   const open=S.orders.filter(o=>o.status==='open');
   $('#accOrd').innerHTML=open.length?'<ul class="wm-syms">'+open.map(o=>'<li><span class="wm-sym">'+escH(o.sym)+'</span><span class="mut">'+escH(o.side)+' '+escH(o.type)+' '+fq(o.sym,o.qty)+'</span><span class="wm-px">@ '+px2(o.limit??o.stop??M[o.sym].price)+'</span><button type="button" class="btn sm" data-cancel="'+o.id+'">Cancel</button></li>').join('')+'</ul>':'<p class="mut">No open orders.</p>';
   const recent=S.hist.slice(0,10);
-  $('#accHist').innerHTML=recent.length?'<table class="acc-t"><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Realized</th></tr></thead><tbody>'+recent.map(h=>'<tr><td>'+tstr(h.ts)+'</td><td><b>'+escH(h.sym)+'</b></td><td>'+escH(h.side)+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r '+(h.real==null?'':cls(h.real))+'">'+(h.real==null?'–':smoney(h.real))+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">No trades yet.</p>';
+  $('#accHist').innerHTML=recent.length?'<table class="acc-t"><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Commission</th><th class="r">Before commission</th><th class="r">After commission</th></tr></thead><tbody>'+recent.map(h=>'<tr><td>'+tstr(h.ts)+'</td><td><b>'+escH(h.sym)+'</b></td><td>'+escH(h.side)+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r">'+money(tradeFig(h).comm)+'</td><td class="r">'+figCell(tradeFig(h).gross)+'</td><td class="r">'+figCell(tradeFig(h).net)+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">No trades yet.</p>';
 }
 function renderWM(){
   if(PAGE!=='watch')return;
