@@ -29,6 +29,9 @@ const money=n=>(n<0?'-':'')+CUR+f2.format(Math.abs(n));
 const smoney=n=>(n>=0?'+':'-')+CUR+f2.format(Math.abs(n));
 const spct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
 const px2=n=>nf(MODE==='fx'?(n>=50?3:5):2).format(n);
+const CHART_COLOUR_KEYS=['up','dn','borUp','borDn','wickUp','wickDn','bg','gridC','txtC','sbC','scaleC','xhC','wmC','lgBgC'];
+const themeIsDark=()=>{const a=document.documentElement.dataset.theme;return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const chartThemeKey=()=>themeIsDark()?'dark':'light';
 const PR=()=>{const pv=ui&&ui.chart&&ui.chart.prec;if(pv!=null&&pv!=='default'&&pv!=='')return +pv;return MODE==='fx'?(M[ui.sym]&&M[ui.sym].price>=50?3:5):2},MM=()=>Math.pow(10,-PR());
 const decs=step=>step>=1?0:Math.round(-Math.log10(step));
 const fq=(sym,q)=>{const d=decs(M[sym].info.step);return new Intl.NumberFormat('en-US',{minimumFractionDigits:0,maximumFractionDigits:d}).format(q)};
@@ -69,6 +72,10 @@ if(!ui.lists.some(l=>l.id===ui.activeList))ui.activeList=ui.lists[0].id;
 if(!ui.sort||!ui.sort.k)ui.sort={k:'manual',d:1};
 // chart colours saved while the dark theme was on were stored as fixed values: drop those so the chart follows the theme again
 if(ui.chart){const dark={bg:'#131722',gridC:'#1e222d',up:'#26a69a',dn:'#ef5350'};for(const k in dark)if(typeof ui.chart[k]==='string'&&ui.chart[k].toLowerCase()===dark[k])ui.chart[k]=null}
+// chart colours are kept per theme now: colours saved before that were shared, so they move to the light theme
+ui.chartTheme=ui.chartTheme&&typeof ui.chartTheme==='object'?ui.chartTheme:{light:{},dark:{}};
+ui.chartTheme.light=ui.chartTheme.light||{};ui.chartTheme.dark=ui.chartTheme.dark||{};
+if(ui.chart&&!ui.chartColoursMoved){for(const k of CHART_COLOUR_KEYS){if(ui.chart[k]!=null&&!(k in ui.chartTheme.light))ui.chartTheme.light[k]=ui.chart[k];delete ui.chart[k]}ui.chartColoursMoved=true}
 ui.bookMode='collapsed'; // the account panel always starts collapsed on page load / refresh
 function save(){
   try{
@@ -1287,7 +1294,7 @@ const DRW={tool:'cursor',sel:null,pending:null,drag:null};
 const PILLS={},LINE_BY_OID={};let TDRAG=null,PLACE=null;
 const DRAWS=()=>DR[ui.sym]||(DR[ui.sym]=[]);
 const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money',navOn:false,navZoom:true,navScroll:true,navReset:true,sbOn:false,sbC:null,navPos:'center',navSize:'medium'},ui.chart||{});
+const chartPref=()=>Object.assign({up:null,dn:null,borUp:null,borDn:null,wickUp:null,wickDn:null,bg:null,gridC:null,prev:false,bodyOn:true,borOn:true,wickOn:true,legend:true,grid:true,magnet:false,vol:true,last:true,prec:'default',tz:'local',tPos:true,tOrd:true,tAlert:true,lgTitle:'ticker',lgOhlc:true,lgChg:true,lgVol:true,lgDay:true,lastMode:'valueLine',h12:false,gridMode:'both',txtC:null,txtSz:12,mTop:10,mBot:8,mRight:10,btn:true,lgInd:false,lgBg:false,countdown:false,scaleSide:'right',scaleMode:'normal',invert:false,prevDay:false,dayHL:false,avgC:false,bidAsk:false,wmOn:false,notif:'all',pnl:'money',navOn:false,navZoom:true,navScroll:true,navReset:true,sbOn:false,sbC:null,navPos:'center',navSize:'medium'},ui.chart||{},(ui.chartTheme&&ui.chartTheme[chartThemeKey()])||{});
 const barsNow=()=>{const m=M[ui.sym];return (m&&m.candles[ui.tf])||[]};
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const psW=()=>{try{const w=chart.priceScale('right').width();return w>0?w:78}catch(e){return 78}};
@@ -1755,11 +1762,15 @@ function saveChartSettings(){
   for(const id in CHART_NUMBERS){const v=parseInt($('#'+id).value,10);c[CHART_NUMBERS[id]]=isNaN(v)?CHART_NUMBER_DEF[id]:Math.max(0,Math.min(50,v))}
   c.txtSz=+c.txtSz;c.h12=$('#cH12').value==='12';c.grid=c.gridMode!=='none';
   if(!!ui.instant!==$('#cInstant').checked)$('#instBtn').click(); // same switch as the header button
+  const colours={};
+  for(const k of CHART_COLOUR_KEYS){colours[k]=c[k];delete c[k]}
   ui.chart=c;
-  dirty.lines=true;save();rebuild();applyChartChrome();$('#cdlg').close();toast('Chart settings saved','ok');
+  ui.chartTheme=ui.chartTheme||{light:{},dark:{}};
+  ui.chartTheme[chartThemeKey()]=colours;
+  dirty.lines=true;save();rebuild();applyChartChrome();$('#cdlg').close();toast('Chart settings saved for the '+chartThemeKey()+' theme','ok');
 }
 const CHART_NUMBER_DEF={cMTop:10,cMBot:8,cMRight:10};
-function resetChartSettings(){ui.chart={};save();rebuild();fillChartSettings()}
+function resetChartSettings(){ui.chart={};ui.chartTheme={light:{},dark:{}};save();rebuild();fillChartSettings()}
 
 /* ---------- protection on an open position: target, stop loss, trailing stop ---------- */
 const TAGS={tp:'Take profit',sl:'Stop loss',trail:'Trailing stop'};
