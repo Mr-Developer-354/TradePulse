@@ -1617,12 +1617,12 @@ function placeKind(side,px){
   if(side==='buy')return px<m.ask?'limit':px>m.ask?'stop':null;
   return px>m.bid?'limit':px<m.bid?'stop':null;
 }
-function dropOrder(side,px){
+function dropOrder(side,px,qOverride){
   const sym=ui.sym,m=M[sym];
   if(m.open===false){toast(MODE==='in'?'NSE is closed (9:15 to 15:30 IST, Mon to Fri). Orders reopen with the market.':'The forex market is closed (weekend).','err');return}
   const kind=placeKind(side,px);
   if(!kind){toast('Drop the order above or below the current price','err');return}
-  const q=parseFloat($('#qty').value),st=m.info.step;
+  const q=qOverride!=null?qOverride:parseFloat($('#qty').value),st=m.info.step;
   if(!(q>0)){toast('Set a quantity in the Trade panel first','err');return}
   if(Math.abs(q/st-Math.round(q/st))>1e-6){toast('Quantity must be a multiple of '+st+'.','err');return}
   if(!marginCheck(sym,(side==='buy'?1:-1)*q,px).ok){toast('Not enough buying power for this order','err');return}
@@ -1873,6 +1873,85 @@ function bindTrade(){
   });
   document.addEventListener('pointerdown',e=>{if(!cm.contains(e.target))cm.hidden=true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cm.hidden=true});
+  bindAxPlus();
+}
+
+/* ---------- "+" on the price axis: follows the pointer, opens actions at that price ---------- */
+let AX_PX=null;
+function axHide(){$('#axPlus').hidden=true;AX_PX=null}
+function axMove(e){
+  const plus=$('#axPlus'),menu=$('#axMenu');
+  if(e.target.closest('#axPlus,#axMenu,.dtools,.qtrade,.posbar'))return;
+  if(!menu.hidden)return;
+  const cp=$('.cplot'),dr=$('#dsvg').getBoundingClientRect(),cr=cp.getBoundingClientRect();
+  const y=e.clientY-dr.top,W=dr.width,H=dr.height;
+  if(!SR.main||y<0||y>H||e.clientX<dr.left||e.clientX>dr.right){axHide();return}
+  const raw=yToP(y);if(raw==null||!isFinite(raw)){axHide();return}
+  AX_PX=rpx(raw);
+  let aw=60;try{aw=chart.priceScale(scaleSide()).width()||60}catch(_){}
+  const x=scaleSide()==='left'?aw/2:W-aw/2;
+  plus.style.left=(dr.left-cr.left+x)+'px';
+  plus.style.top=(dr.top-cr.top+y)+'px';
+  plus.hidden=false;
+}
+function axOpen(){
+  const plus=$('#axPlus'),box=$('#axMenu');
+  if(AX_PX==null)return;
+  const p=AX_PX,m=M[ui.sym],sym=ui.sym,pos=S.pos[sym];
+  const orderItem=side=>{const k=m?placeKind(side,p):null;const lbl=(side==='buy'?'Buy':'Sell')+' 1 '+sym+' @ '+px2(p)+(k?' '+k:'');return k?['o_'+side,lbl]:['',lbl+' (at market)',true]};
+  const b=orderItem('buy'),s=orderItem('sell');
+  const items=[
+    ['alert','Create alert for '+px2(p),'',false],
+    [b[0],b[1],'',!!b[2]],
+    [s[0],s[1],'',!!s[2]],
+    null,
+    ['ticket','Create new order…','Shift+T',false],
+    ['settings','Trading settings…','',false],
+    ['hline','Draw horizontal line at '+px2(p),'Alt+H',false]
+  ];
+  if(pos){items.splice(4,0,['tp','Take profit at '+px2(p),'',false],['sl','Stop loss at '+px2(p),'',false])}
+  box.innerHTML=items.map(it=>{
+    if(!it)return '<div class="sep" role="separator"></div>';
+    const [a,l,hk,dis]=it;
+    return '<button type="button" role="menuitem" data-act="'+a+'"'+(dis||!a?' disabled':'')+'><span>'+escH(l)+'</span>'+(hk?'<span class="hk">'+hk+'</span>':'')+'</button>';
+  }).join('');
+  box.dataset.px=p;
+  box.hidden=false;plus.setAttribute('aria-expanded','true');
+  // the menu's right edge sits on the "+" and its top starts just above it
+  const pr=plus.getBoundingClientRect(),cr=$('.cplot').getBoundingClientRect();
+  box.style.left=Math.max(4,pr.right-cr.left-box.offsetWidth)+'px';
+  box.style.top=Math.max(4,Math.min(pr.top-cr.top-8,cr.height-box.offsetHeight-4))+'px';
+}
+function axClose(){$('#axMenu').hidden=true;$('#axPlus').setAttribute('aria-expanded','false')}
+function addHLine(px){
+  const arr=cur(),t=arr.length?arr[arr.length-1].time:Math.floor(Date.now()/1000);
+  const d={id:newId(),type:'hline',a:{t,p:px},b:{t,p:px}};
+  DRAWS().push(d);DRW.sel=d.id;saveDraw();renderDraw();
+}
+function bindAxPlus(){
+  const cw=$('.cplot');
+  cw.addEventListener('pointermove',axMove);
+  cw.addEventListener('pointerleave',()=>{if($('#axMenu').hidden)axHide()});
+  $('#axPlus').addEventListener('click',()=>{if(!$('#axMenu').hidden)axClose();else axOpen()});
+  $('#axMenu').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
+    const px=+$('#axMenu').dataset.px,a=b.dataset.act;axClose();axHide();
+    if(a==='alert')addAlert(ui.sym,px);
+    else if(a==='o_buy')dropOrder('buy',px,1);
+    else if(a==='o_sell')dropOrder('sell',px,1);
+    else if(a==='tp'||a==='sl')addProtect(a,px);
+    else if(a==='ticket')openTicket();
+    else if(a==='settings'){fillChartSettings();showChartTab('trading');$('#cdlg').showModal();return}
+    else if(a==='hline')addHLine(px);
+    renderAll(true);
+  });
+  document.addEventListener('pointerdown',e=>{if(!$('#axMenu').contains(e.target)&&!e.target.closest('#axPlus'))axClose()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')axClose();
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+    if(e.shiftKey&&!e.altKey&&!e.ctrlKey&&(e.key==='T'||e.key==='t')){e.preventDefault();openTicket()}
+    else if(e.altKey&&!e.ctrlKey&&!e.shiftKey&&(e.key==='h'||e.key==='H')&&M[ui.sym]){e.preventDefault();addHLine(rpx(M[ui.sym].price))}
+  });
 }
 
 /* ---------- drawing toolbar (TradingView-style groups with flyouts) ---------- */

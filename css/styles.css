@@ -684,3 +684,12 @@ body.no-pos .posbar{display:none!important}
 /* chart toolbar: no dropdown triangles, the text and icons stay */
 .ctools .dd summary::after{display:none}
 .ctools .dsel{-webkit-appearance:none;appearance:none;background-image:none}
+
+/* "+" on the price axis: actions at the hovered price */
+.axplus{position:absolute;z-index:31;width:20px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--muted);cursor:pointer;transform:translate(-50%,-50%)}
+.axplus:hover,.axplus[aria-expanded="true"]{color:var(--ink);border-color:var(--muted)}
+.axmenu{min-width:260px}
+.axmenu button{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.axmenu button:disabled{opacity:.45;cursor:default;background:transparent}
+.axmenu .hk{color:var(--muted);font-size:11px}
+.axmenu .sep{height:1px;margin:4px 6px;background:var(--line)}
