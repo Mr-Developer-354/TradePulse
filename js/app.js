@@ -190,20 +190,22 @@ function execute(ord,px){
   }
   const d=sgn*q,fee=S.fee;
   const closing=old!==0&&Math.sign(old)!==sgn;
-  let real=0;
-  if(closing){const cq=Math.min(q,Math.abs(old));real=(px-pos.avg)*cq*Math.sign(old)*uf(sym)}
+  let real=0,entryShare=0;
+  if(closing){const cq=Math.min(q,Math.abs(old));real=(px-pos.avg)*cq*Math.sign(old)*uf(sym);entryShare=(pos.fee||0)*cq/Math.abs(old)}
   const nq=Math.round((old+d)*1e6)/1e6;
   if(nq===0)delete S.pos[sym];
   else{
-    let avg;
-    if(old===0)avg=px;
-    else if(Math.sign(old)===sgn)avg=(pos.avg*Math.abs(old)+px*q)/(Math.abs(old)+q);
-    else if(Math.sign(nq)===Math.sign(old))avg=pos.avg;
-    else avg=px;
-    S.pos[sym]={qty:nq,avg};
+    let avg,pfee;
+    if(old===0){avg=px;pfee=fee}
+    else if(Math.sign(old)===sgn){avg=(pos.avg*Math.abs(old)+px*q)/(Math.abs(old)+q);pfee=(pos.fee||0)+fee}
+    else if(Math.sign(nq)===Math.sign(old)){avg=pos.avg;pfee=(pos.fee||0)-entryShare}
+    else{avg=px;pfee=fee*Math.abs(nq)/q}
+    S.pos[sym]={qty:nq,avg,fee:pfee};
   }
+  // a closed trade's P&L carries the commission of both its entry and its exit
+  const net=closing?real-fee-entryShare:0;
   S.cash-=d*px*uf(sym)+fee;S.realized+=(closing?real:0)-fee;
-  S.hist.unshift({id:ord.id,ts:Date.now(),sym,side:ord.side,qty:q,px,type:ord.tag||ord.type,real:closing?real-fee:null,fee});
+  S.hist.unshift({id:ord.id,ts:Date.now(),sym,side:ord.side,qty:q,px,type:ord.tag||ord.type,real:closing?net:null,fee});
   if(S.hist.length>1000)S.hist.length=1000;
   removeOrder(ord);
   if(ord.oco)S.orders.filter(x=>x.oco===ord.oco).forEach(x=>cancelOrder(x,'',true));
@@ -214,8 +216,8 @@ function execute(ord,px){
     if(ord.tp)S.orders.push({id:S.nextId++,ts:Date.now(),status:'open',sym,side:ex,type:'limit',qty:q,limit:ord.tp,reduceOnly:true,oco,tag:'Take profit'});
   }
   dirty.orders=dirty.hist=dirty.lines=true;
-  const msg=(ord.side==='buy'?'Bought ':'Sold ')+fq(sym,q)+' '+sym+' at '+px2(px)+(closing?' · '+smoney(real-fee):'');
-  toast(msg,closing?(real-fee>=0?'ok':'err'):'ok');
+  const msg=(ord.side==='buy'?'Bought ':'Sold ')+fq(sym,q)+' '+sym+' at '+px2(px)+(closing?' · '+smoney(net):'');
+  toast(msg,closing?(net>=0?'ok':'err'):'ok');
   save();return true;
 }
 function processOrders(sym){
@@ -1960,7 +1962,7 @@ function showPage(p){
 function renderAcct(){
   if(PAGE!=='account')return;
   const eq=equity(),u=unreal(),ret=(eq/S.start-1)*100,bp=Math.max(0,eq-marginUsed())*S.lev;
-  const realized=S.hist.reduce((a,h)=>a+(h.real||0),0);
+  const realized=S.realized;
   const card=(l,v,c)=>'<div class="acc-card"><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>';
   $('#accCards').innerHTML=[card('Equity',money(eq)),card('Cash',money(S.cash)),card('Buying power',money(bp)),card('Open P&amp;L',smoney(u),cls(u)),card('Realized P&amp;L',smoney(realized),cls(realized)),card('Total return',spct(ret),cls(ret)),card('Starting balance',money(S.start)),card('Leverage',S.lev+'×'),card('Commission',money(S.fee)),card('Spread',S.spr+' bp')].join('');
   const syms=Object.keys(S.pos);
