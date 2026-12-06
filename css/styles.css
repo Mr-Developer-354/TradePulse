@@ -680,3 +680,7 @@ body.no-pos .posbar{display:none!important}
   .wi .l{width:100%}
   .wi .r{width:100%;justify-content:space-between;gap:6px}
 }
+
+/* chart toolbar: no dropdown triangles, the text and icons stay */
+.ctools .dd summary::after{display:none}
+.ctools .dsel{-webkit-appearance:none;appearance:none;background-image:none}
