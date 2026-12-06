@@ -1874,6 +1874,7 @@ function bindTrade(){
   document.addEventListener('pointerdown',e=>{if(!cm.contains(e.target))cm.hidden=true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cm.hidden=true});
   bindAxPlus();
+  bindBrand();
 }
 
 /* ---------- "+" on the price axis: follows the pointer, opens actions at that price ---------- */
@@ -1928,6 +1929,45 @@ function addHLine(px){
   const arr=cur(),t=arr.length?arr[arr.length-1].time:Math.floor(Date.now()/1000);
   const d={id:newId(),type:'hline',a:{t,p:px},b:{t,p:px}};
   DRAWS().push(d);DRW.sel=d.id;saveDraw();renderDraw();
+}
+/* ---------- logo menu: charts, watchlists and settings ---------- */
+const BRAND_ITEMS=[
+  ['g','Charts'],
+  ['chart','Chart settings…'],
+  ['trading','Trading settings…'],
+  ['g','Watchlists'],
+  ['wnew','New watchlist…'],
+  ['wren','Rename watchlist…'],
+  ['wimp','Import list…'],
+  ['wexp','Export list'],
+  ['wclr','Clear list'],
+  ['wdel','Delete list'],
+  ['g','Settings'],
+  ['acct','Account settings…'],
+  ['theme','Switch colour theme']
+];
+const BRAND_CLICK={wnew:'#wlNew',wren:'#wlRename',wimp:'#wlImport',wexp:'#wlExport',wclr:'#wlClear',wdel:'#wlDelete',acct:'#setBtn',theme:'#themeBtn'};
+function brandClose(){const m=$('#brandMenu');m.hidden=true;$('#brandBtn').setAttribute('aria-expanded','false')}
+function brandOpen(){
+  const m=$('#brandMenu'),btn=$('#brandBtn');
+  m.innerHTML=BRAND_ITEMS.map(([a,l])=>a==='g'?'<div class="grp" role="presentation">'+escH(l)+'</div>':'<button type="button" role="menuitem" data-act="'+a+'"><span>'+escH(l)+'</span></button>').join('');
+  m.hidden=false;btn.setAttribute('aria-expanded','true');
+  const r=btn.getBoundingClientRect();
+  m.style.left=Math.max(4,r.left)+'px';
+  m.style.top=(r.bottom+6)+'px';
+}
+function bindBrand(){
+  $('#brandBtn').addEventListener('click',()=>{if(!$('#brandMenu').hidden)brandClose();else brandOpen()});
+  $('#brandMenu').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-act]');if(!b)return;
+    const a=b.dataset.act;brandClose();
+    if(a==='chart'){fillChartSettings();showChartTab('sym');$('#cdlg').showModal();return}
+    if(a==='trading'){fillChartSettings();showChartTab('trading');$('#cdlg').showModal();return}
+    const sel=BRAND_CLICK[a];if(sel)$(sel).click();
+  });
+  document.addEventListener('pointerdown',e=>{if(!$('#brandMenu').contains(e.target)&&!e.target.closest('#brandBtn'))brandClose()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')brandClose()});
+  window.addEventListener('resize',brandClose);
 }
 function bindAxPlus(){
   const cw=$('.cplot');
