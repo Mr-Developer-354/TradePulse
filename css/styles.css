@@ -342,7 +342,7 @@ button.bs:hover{background:var(--panel2)}
 .ics{display:inline-flex;align-items:center;gap:5px}
 .ddmenu label .ic,.ddmenu .opt .ic{width:18px}
 .ddmenu.small{min-width:150px}
-.ddmenu .opt{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:5px;background:transparent;color:var(--ink);text-align:left}
+.ddmenu .opt{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:5px;background:transparent;color:var(--ink);text-align:left}
 .ddmenu .opt:hover{background:var(--panel2)}
 .ddmenu .opt[aria-checked="true"]{background:var(--panel2);color:var(--accent)}
 
