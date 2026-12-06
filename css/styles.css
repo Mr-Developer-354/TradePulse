@@ -724,3 +724,21 @@ body.no-pos .posbar{display:none!important}
 .setcard p{margin:0 0 10px;font-size:12px}
 .setrows{display:grid;gap:10px;margin:12px 0}
 .setbtns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* account manager page */
+.acc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.acc-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.acc-card span{display:block;color:var(--muted);font-size:12px}
+.acc-card b{display:block;margin-top:4px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.acc-card b.up{color:var(--up)}
+.acc-card b.down{color:var(--down)}
+.acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.acc-wide{grid-column:1/-1}
+@media (max-width:759px){.acc-grid{grid-template-columns:1fr}}
+.acc-t{width:100%;border-collapse:collapse;font-size:12px}
+.acc-t th,.acc-t td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+.acc-t th{color:var(--muted);font-weight:500}
+.acc-t .r{text-align:right}
+.acc-t td.up{color:var(--up)}
+.acc-t td.down{color:var(--down)}
+.acc-note{margin-top:12px;font-size:12px}

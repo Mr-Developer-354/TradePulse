@@ -1126,6 +1126,7 @@ function renderMini(){
 let renderCount=0;
 function renderAll(force){
   renderCount++;
+  renderAcct();
   renderHeader();renderWatch();renderPositions();renderOrders();renderAlerts();renderHist();renderMini();renderBook();renderBookSum();updateTicket();
   syncLines();updatePosLine();showLegendIfIdle();renderOverlay();
   if(force||renderCount%3===0)renderPerf();
@@ -1949,10 +1950,25 @@ function showPage(p){
   $('.grid').hidden=p!=='chart';
   $('#page-watch').hidden=p!=='watch';
   $('#page-settings').hidden=p!=='settings';
+  $('#page-account').hidden=p!=='account';
+  if(p==='account')renderAcct();
   if(p==='watch')renderWM();
   if(p==='settings')fillPg();
   if(p==='chart')renderAll(true);
   window.scrollTo(0,0);
+}
+function renderAcct(){
+  if(PAGE!=='account')return;
+  const eq=equity(),u=unreal(),ret=(eq/S.start-1)*100,bp=Math.max(0,eq-marginUsed())*S.lev;
+  const realized=S.hist.reduce((a,h)=>a+(h.real||0),0);
+  const card=(l,v,c)=>'<div class="acc-card"><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>';
+  $('#accCards').innerHTML=[card('Equity',money(eq)),card('Cash',money(S.cash)),card('Buying power',money(bp)),card('Open P&amp;L',smoney(u),cls(u)),card('Realized P&amp;L',smoney(realized),cls(realized)),card('Total return',spct(ret),cls(ret)),card('Starting balance',money(S.start)),card('Leverage',S.lev+'×'),card('Commission',money(S.fee)),card('Spread',S.spr+' bp')].join('');
+  const syms=Object.keys(S.pos);
+  $('#accPos').innerHTML=syms.length?'<table class="acc-t"><thead><tr><th>Symbol</th><th class="r">Qty</th><th class="r">Avg</th><th class="r">Last</th><th class="r">P&amp;L</th><th></th></tr></thead><tbody>'+syms.map(k=>{const p=S.pos[k],pl=(M[k].price-p.avg)*p.qty*uf(k);return '<tr><td><b>'+k+'</b></td><td class="r">'+fq(k,p.qty)+'</td><td class="r">'+px2(p.avg)+'</td><td class="r">'+px2(M[k].price)+'</td><td class="r '+cls(pl)+'">'+smoney(pl)+'</td><td class="r"><button type="button" class="btn sm" data-close="'+k+'">Close</button></td></tr>'}).join('')+'</tbody></table>':'<p class="mut">No open positions.</p>';
+  const open=S.orders.filter(o=>o.status==='open');
+  $('#accOrd').innerHTML=open.length?'<ul class="wm-syms">'+open.map(o=>'<li><span class="wm-sym">'+escH(o.sym)+'</span><span class="mut">'+escH(o.side)+' '+escH(o.type)+' '+fq(o.sym,o.qty)+'</span><span class="wm-px">@ '+px2(o.limit??o.stop??M[o.sym].price)+'</span><button type="button" class="btn sm" data-cancel="'+o.id+'">Cancel</button></li>').join('')+'</ul>':'<p class="mut">No open orders.</p>';
+  const recent=S.hist.slice(0,10);
+  $('#accHist').innerHTML=recent.length?'<table class="acc-t"><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Realized</th></tr></thead><tbody>'+recent.map(h=>'<tr><td>'+tstr(h.ts)+'</td><td><b>'+escH(h.sym)+'</b></td><td>'+escH(h.side)+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r '+(h.real==null?'':cls(h.real))+'">'+(h.real==null?'–':smoney(h.real))+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">No trades yet.</p>';
 }
 function renderWM(){
   if(PAGE!=='watch')return;
@@ -1988,6 +2004,11 @@ function bindPages(){
     refreshWatch();toast('Added '+s+' to "'+L.name+'"','ok');
   });
   $('#wmRows').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(b)removeFromList(b.dataset.rm)});
+  $('#page-account').addEventListener('click',e=>{
+    const c=e.target.closest('button[data-close]'),x=e.target.closest('button[data-cancel]');
+    if(c){closePosition(c.dataset.close);renderAll(true)}
+    else if(x){const o=S.orders.find(z=>z.id===+x.dataset.cancel);if(o){cancelOrder(o,'Order cancelled');renderAll(true)}}
+  });
   $('#pgSave').onclick=()=>{
     const bal=Math.max(1000,parseFloat($('#pgBal').value)||CFG[MODE].bal);
     S.lev=parseInt($('#pgLev').value)||1;S.fee=Math.max(0,parseFloat($('#pgFee').value)||0);S.spr=Math.min(50,Math.max(0,parseFloat($('#pgSpr').value)||0));
@@ -2014,6 +2035,7 @@ const BRAND_ITEMS=[
   ['g','Pages'],
   ['chart','Chart view'],
   ['watch','Watchlist manager'],
+  ['account','Account manager'],
   ['settings','Settings'],
   ['g','Quick'],
   ['theme','Switch colour theme']
@@ -2033,7 +2055,7 @@ function bindBrand(){
   $('#brandMenu').addEventListener('click',e=>{
     const b=e.target.closest('button[data-act]');if(!b)return;
     const a=b.dataset.act;brandClose();
-    if(a==='chart'||a==='watch'||a==='settings'){showPage(a);return}
+    if(a==='chart'||a==='watch'||a==='account'||a==='settings'){showPage(a);return}
     const fn=BRAND_CLICK[a];if(fn)fn();
   });
   document.addEventListener('pointerdown',e=>{if(!$('#brandMenu').contains(e.target)&&!e.target.closest('#brandBtn'))brandClose()});
