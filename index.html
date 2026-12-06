@@ -260,6 +260,13 @@
     </div>
   </section>
 
+  <nav class="mnav" id="mnav" aria-label="Main navigation">
+    <button type="button" data-page="chart" aria-current="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V9M8 16V4M13 16v-6M18 16V7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Chart</span></button>
+    <button type="button" data-page="watch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Markets</span></button>
+    <button type="button" class="mtrade" id="mTrade" aria-label="Open order ticket"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Trade</span></button>
+    <button type="button" data-page="account"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 16.5c.7-3 3.1-4.6 6-4.6s5.3 1.6 6 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Account</span></button>
+    <button type="button" data-page="settings"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.6 4.6l1.6 1.6M13.8 13.8l1.6 1.6M15.4 4.6l-1.6 1.6M6.2 13.8l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Settings</span></button>
+  </nav>
   <section class="page" id="page-account" aria-label="Account manager" hidden>
     <div class="pghead"><button type="button" class="btn sm" data-page="chart">← Chart view</button><h2>Account manager</h2></div>
     <div class="acc-cards" id="accCards"></div>

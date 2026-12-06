@@ -1897,6 +1897,7 @@ function bindTrade(){
   bindAxPlus();
   bindBrand();
   bindPages();
+  $('#mTrade').onclick=()=>openTicket();
 }
 
 /* ---------- "+" on the price axis: follows the pointer, opens actions at that price ---------- */
@@ -1964,6 +1965,7 @@ function showPage(p){
   if(p==='watch')renderWM();
   if(p==='settings')fillPg();
   if(p==='chart')renderAll(true);
+  document.querySelectorAll('.mnav [data-page]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.page===p)));
   window.scrollTo(0,0);
 }
 function renderAcct(){

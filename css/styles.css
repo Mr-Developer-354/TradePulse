@@ -742,3 +742,47 @@ body.no-pos .posbar{display:none!important}
 .acc-t td.up{color:var(--up)}
 .acc-t td.down{color:var(--down)}
 .acc-note{margin-top:12px;font-size:12px}
+
+/* ---- tablet (760-1099px): chart, markets column and book, like desktop but narrower ---- */
+@media (min-width:760px) and (max-width:1099px){
+  .app{height:100%}
+  .grid{grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:minmax(0,1fr) 260px;grid-template-areas:"chart side" "book side";position:relative}
+  .watch .ph{display:flex}
+  .list{display:block;overflow-y:auto;overflow-x:hidden}
+  .wlhead{display:flex}
+  .wi{min-width:0;border:0;border-bottom:1px solid var(--grid);border-left:3px solid transparent;border-top:0;border-right:0}
+  .wi[aria-current="true"]{border-left-color:var(--accent);border-top-color:transparent}
+  .book{height:auto}
+}
+
+/* ---- phone (up to 759px): compact header, full-width chart, bottom navigation ---- */
+.mnav{display:none}
+@media (max-width:759px){
+  .top{flex-wrap:wrap;gap:6px 8px;padding:6px 10px}
+  .brand{margin-right:0;gap:8px}
+  .brand h1{font-size:15px}
+  .brand small{display:none}
+  .stats{flex-wrap:nowrap;gap:12px;flex:1 1 auto;min-width:0}
+  .stat{min-width:0}
+  .stat:nth-child(2),.stat:nth-child(4){display:none}
+  .stat b{font-size:13px}
+  .top .ctools{order:5;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding-bottom:2px}
+  .top .ctools::-webkit-scrollbar{display:none}
+  .top .ctools>*{flex:none}
+  .dtools{display:none}
+  .grid{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"chart" "side" "book"}
+  .cwrap{min-height:56vh}
+  .chartp{min-height:0}
+  .book{height:auto}
+  .app{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel);border-top:1px solid var(--line)}
+  .mnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--muted);font-size:11px;padding:0}
+  .mnav button svg{width:22px;height:22px}
+  .mnav button[aria-current="true"]{color:var(--accent)}
+  .mnav .mtrade{color:var(--on-up,#fff)}
+  .mnav .mtrade span{display:none}
+  .mnav .mtrade svg{width:44px;height:44px;padding:9px;border-radius:50%;background:var(--accent);color:#fff;margin-top:-18px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  .mnav .mtrade{position:relative}
+  .pghead h2{font-size:16px}
+  .page{padding:12px}
+}
