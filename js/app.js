@@ -2405,24 +2405,6 @@ function bind(){
   // the colour theme is switched from the Settings page and the logo menu
   window.toggleTheme=()=>{ui.theme=themeIsDark()?'light':'dark';document.documentElement.dataset.theme=ui.theme;retheme();save()};
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!ui.theme)retheme()});
-  // settings
-  const dlg=$('#dlg');let armed=false,armT=null;
-  $('#setBtn').onclick=()=>{
-    $('#sBal').value=S.start;$('#sLev').innerHTML=CFG[MODE].lev.map(l=>'<option value="'+l+'">'+(l===1?'1× (no leverage)':l+'×')+'</option>').join('');$('#sLev').value=String(S.lev);$('#sFeeIn').value=S.fee;$('#sSpr').value=S.spr;
-    armed=false;$('#rstBtn').textContent='Reset account';$('#rstBtn').classList.remove('arm');dlg.showModal();
-  };
-  const readSet=()=>({bal:Math.max(1000,parseFloat($('#sBal').value)||CFG[MODE].bal),lev:parseInt($('#sLev').value)||1,fee:Math.max(0,parseFloat($('#sFeeIn').value)||0),spr:Math.min(50,Math.max(0,parseFloat($('#sSpr').value)||0))});
-  $('#saveSet').onclick=()=>{const s=readSet();S.lev=s.lev;S.fee=s.fee;S.spr=s.spr;for(const k in M)setBA(M[k]);save();dlg.close();toast('Settings saved','ok');renderAll(true)};
-  $('#rstBtn').onclick=()=>{
-    const b=$('#rstBtn');
-    if(!armed){armed=true;b.textContent='Click again to erase everything';b.classList.add('arm');clearTimeout(armT);armT=setTimeout(()=>{armed=false;b.textContent='Reset account';b.classList.remove('arm')},4000);return}
-    const s=readSet(),keepAl=S.alerts;S=defaults();S.alerts=keepAl;S.cash=S.start=s.bal;S.lev=s.lev;S.fee=s.fee;S.spr=s.spr;
-    S.eq=[{t:Math.floor(Date.now()/1000),v:s.bal}];
-    for(const k in M)setBA(M[k]);
-    if(eqChart){eqChart.remove();eqChart=null;eqSeries=null}
-    dirty.orders=dirty.hist=dirty.lines=true;
-    save();dlg.close();toast('Account reset to '+money(s.bal),'ok');rebuild();renderAll(true);
-  };
   addEventListener('pagehide',save);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 }
