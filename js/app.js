@@ -1888,8 +1888,10 @@ function axMove(e){
   if(!SR.main||y<0||y>H||e.clientX<dr.left||e.clientX>dr.right){axHide();return}
   const raw=yToP(y);if(raw==null||!isFinite(raw)){axHide();return}
   AX_PX=rpx(raw);
+  // on the chart, beside the pointer, kept clear of the price scale
   let aw=60;try{aw=chart.priceScale(scaleSide()).width()||60}catch(_){}
-  const x=scaleSide()==='left'?aw/2:W-aw/2;
+  const minX=scaleSide()==='left'?aw+12:12,maxX=scaleSide()==='left'?W-12:W-aw-12;
+  const x=Math.max(minX,Math.min(e.clientX-dr.left+16,maxX));
   plus.style.left=(dr.left-cr.left+x)+'px';
   plus.style.top=(dr.top-cr.top+y)+'px';
   plus.hidden=false;
