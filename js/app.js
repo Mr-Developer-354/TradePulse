@@ -736,7 +736,7 @@ function parseListLine(line){
 }
 // redraw the list, its name and the menu after any change to the lists
 function refreshWatch(){
-  buildWatch();renderWatch();renderListMenu();save();
+  buildWatch();renderWatch();renderListMenu();save();renderWM();
 }
 function renderListMenu(){
   const L=activeList();
@@ -1875,6 +1875,7 @@ function bindTrade(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cm.hidden=true});
   bindAxPlus();
   bindBrand();
+  bindPages();
 }
 
 /* ---------- "+" on the price axis: follows the pointer, opens actions at that price ---------- */
@@ -1930,23 +1931,83 @@ function addHLine(px){
   const d={id:newId(),type:'hline',a:{t,p:px},b:{t,p:px}};
   DRAWS().push(d);DRW.sel=d.id;saveDraw();renderDraw();
 }
-/* ---------- logo menu: charts, watchlists and settings ---------- */
+/* ---------- pages: chart view, watchlist manager, settings ---------- */
+let PAGE='chart',pgArmed=false,pgArmT=null;
+function showPage(p){
+  PAGE=p;
+  $('.grid').hidden=p!=='chart';
+  $('#page-watch').hidden=p!=='watch';
+  $('#page-settings').hidden=p!=='settings';
+  if(p==='watch')renderWM();
+  if(p==='settings')fillPg();
+  if(p==='chart')renderAll(true);
+  window.scrollTo(0,0);
+}
+function renderWM(){
+  if(PAGE!=='watch')return;
+  const L=activeList();
+  $('#wmCards').innerHTML=ui.lists.map(l=>'<button type="button" class="wm-card" data-id="'+escH(l.id)+'" aria-current="'+(l.id===L.id)+'"><b>'+escH(l.name)+'</b><small>'+l.syms.length+'</small></button>').join('');
+  $('#wmName').textContent=L.name;
+  $('#wmCount').textContent=L.syms.length+' symbol'+(L.syms.length===1?'':'s')+' in this list. A symbol can be in more than one list.';
+  $('#wmRows').innerHTML=L.syms.length?L.syms.map(s=>'<li><span class="wm-sym">'+escH(s)+'</span><span class="wm-px">'+(M[s]?px2(M[s].price):'–')+'</span><button type="button" class="btn sm" data-rm="'+escH(s)+'">Remove</button></li>').join(''):'<li class="empty">No symbols yet. Add one above or import a list.</li>';
+  $('#wmSymOpts').innerHTML=Object.keys(M).sort().map(s=>'<option value="'+escH(s)+'">').join('');
+}
+function fillPg(){
+  $('#pgBal').value=S.start;
+  $('#pgLev').innerHTML=CFG[MODE].lev.map(l=>'<option value="'+l+'">'+(l===1?'1× (no leverage)':l+'×')+'</option>').join('');
+  $('#pgLev').value=String(S.lev);$('#pgFee').value=S.fee;$('#pgSpr').value=S.spr;
+  pgArmed=false;$('#pgRst').textContent='Reset account';$('#pgRst').classList.remove('arm');
+}
+function bindPages(){
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)showPage(b.dataset.page)});
+  $('#wmCards').addEventListener('click',e=>{const b=e.target.closest('.wm-card');if(b)switchList(b.dataset.id)});
+  $('#wmNew').onclick=()=>createList();
+  $('#wmRen').onclick=()=>renameList();
+  $('#wmImp').onclick=()=>$('#wlImport').click();
+  $('#wmExp').onclick=()=>exportList();
+  $('#wmClr').onclick=()=>clearList();
+  $('#wmDel').onclick=()=>deleteList();
+  $('#wmAdd').addEventListener('submit',e=>{
+    e.preventDefault();
+    const s=$('#wmAddIn').value.trim().toUpperCase();if(!s)return;
+    if(!M[s]){toast('Unknown symbol: '+s,'err');return}
+    const L=activeList();
+    if(L.syms.includes(s)){toast(s+' is already in "'+L.name+'"','');return}
+    L.syms.push(s);$('#wmAddIn').value='';
+    refreshWatch();toast('Added '+s+' to "'+L.name+'"','ok');
+  });
+  $('#wmRows').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(b)removeFromList(b.dataset.rm)});
+  $('#pgSave').onclick=()=>{
+    const bal=Math.max(1000,parseFloat($('#pgBal').value)||CFG[MODE].bal);
+    S.lev=parseInt($('#pgLev').value)||1;S.fee=Math.max(0,parseFloat($('#pgFee').value)||0);S.spr=Math.min(50,Math.max(0,parseFloat($('#pgSpr').value)||0));
+    for(const k in M)setBA(M[k]);save();renderAll(true);toast('Settings saved','ok');
+  };
+  $('#pgRst').onclick=()=>{
+    const b=$('#pgRst');
+    if(!pgArmed){pgArmed=true;b.textContent='Click again to erase everything';b.classList.add('arm');clearTimeout(pgArmT);pgArmT=setTimeout(()=>{pgArmed=false;b.textContent='Reset account';b.classList.remove('arm')},4000);return}
+    const bal=Math.max(1000,parseFloat($('#pgBal').value)||CFG[MODE].bal),keepAl=S.alerts;
+    S=defaults();S.alerts=keepAl;S.cash=S.start=bal;S.lev=parseInt($('#pgLev').value)||1;S.fee=Math.max(0,parseFloat($('#pgFee').value)||0);S.spr=Math.min(50,Math.max(0,parseFloat($('#pgSpr').value)||0));
+    S.eq=[{t:Math.floor(Date.now()/1000),v:bal}];
+    for(const k in M)setBA(M[k]);
+    if(eqChart){eqChart.remove();eqChart=null;eqSeries=null}
+    dirty.orders=dirty.hist=dirty.lines=true;
+    save();toast('Account reset to '+money(bal),'ok');rebuild();fillPg();renderAll(true);
+  };
+  $('#pgChart').onclick=()=>{fillChartSettings();showChartTab('sym');$('#cdlg').showModal()};
+  $('#pgTrade').onclick=()=>{fillChartSettings();showChartTab('trading');$('#cdlg').showModal()};
+  $('#pgTheme').onclick=()=>$('#themeBtn').click();
+}
+
+/* ---------- logo menu: pages ---------- */
 const BRAND_ITEMS=[
-  ['g','Charts'],
-  ['chart','Chart settings…'],
-  ['trading','Trading settings…'],
-  ['g','Watchlists'],
-  ['wnew','New watchlist…'],
-  ['wren','Rename watchlist…'],
-  ['wimp','Import list…'],
-  ['wexp','Export list'],
-  ['wclr','Clear list'],
-  ['wdel','Delete list'],
-  ['g','Settings'],
-  ['acct','Account settings…'],
+  ['g','Pages'],
+  ['chart','Chart view'],
+  ['watch','Watchlist manager'],
+  ['settings','Settings'],
+  ['g','Quick'],
   ['theme','Switch colour theme']
 ];
-const BRAND_CLICK={wnew:'#wlNew',wren:'#wlRename',wimp:'#wlImport',wexp:'#wlExport',wclr:'#wlClear',wdel:'#wlDelete',acct:'#setBtn',theme:'#themeBtn'};
+const BRAND_CLICK={theme:'#themeBtn'};
 function brandClose(){const m=$('#brandMenu');m.hidden=true;$('#brandBtn').setAttribute('aria-expanded','false')}
 function brandOpen(){
   const m=$('#brandMenu'),btn=$('#brandBtn');
@@ -1961,8 +2022,7 @@ function bindBrand(){
   $('#brandMenu').addEventListener('click',e=>{
     const b=e.target.closest('button[data-act]');if(!b)return;
     const a=b.dataset.act;brandClose();
-    if(a==='chart'){fillChartSettings();showChartTab('sym');$('#cdlg').showModal();return}
-    if(a==='trading'){fillChartSettings();showChartTab('trading');$('#cdlg').showModal();return}
+    if(a==='chart'||a==='watch'||a==='settings'){showPage(a);return}
     const sel=BRAND_CLICK[a];if(sel)$(sel).click();
   });
   document.addEventListener('pointerdown',e=>{if(!$('#brandMenu').contains(e.target)&&!e.target.closest('#brandBtn'))brandClose()});

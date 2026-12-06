@@ -701,3 +701,33 @@ body.no-pos .posbar{display:none!important}
 .brandmenu{position:fixed;z-index:60;min-width:230px}
 .brandmenu .grp{padding:8px 10px 3px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;user-select:none}
 .brandmenu .grp:not(:first-child){border-top:1px solid var(--line);margin-top:4px}
+
+/* pages: chart view (main grid), watchlist manager and settings */
+.grid[hidden],.page[hidden]{display:none!important}
+.page{flex:1;min-height:0;overflow:auto;padding:16px;max-width:1180px;width:100%;margin:0 auto}
+.pghead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.pghead h2{margin:0;font-size:18px;font-weight:600}
+.wmgr{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+@media (max-width:759px){.wmgr{grid-template-columns:1fr}}
+.wm-lists,.wm-detail,.setcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.wm-lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:600}
+.wm-cards{display:flex;flex-direction:column;gap:6px}
+.wm-card{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);text-align:left;cursor:pointer}
+.wm-card small{color:var(--muted)}
+.wm-card[aria-current="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.wm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wm-top h3{margin:0;font-size:16px}
+.wm-acts{display:flex;flex-wrap:wrap;gap:6px}
+.wm-add{display:flex;gap:8px;margin:12px 0 6px}
+.wm-add .in{flex:1;min-width:0}
+.wm-syms{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;max-height:60vh;overflow:auto}
+.wm-syms li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--grid)}
+.wm-syms li:last-child{border-bottom:0}
+.wm-syms li.empty{color:var(--muted);justify-content:center}
+.wm-sym{font-weight:600;flex:1}
+.wm-px{font-variant-numeric:tabular-nums;color:var(--muted)}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.setcard h3{margin:0 0 4px;font-size:15px}
+.setcard p{margin:0 0 10px;font-size:12px}
+.setrows{display:grid;gap:10px;margin:12px 0}
+.setbtns{display:flex;gap:8px;flex-wrap:wrap}
