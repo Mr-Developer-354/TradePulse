@@ -775,6 +775,13 @@ body.no-pos .posbar{display:none!important}
   .chartp{min-height:0}
   .book{height:auto}
   .app{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .pghead h2{font-size:16px}
+  .page{padding:12px}
+}
+
+/* bottom navigation: phone and tablet (up to 1099px) */
+@media (max-width:1099px){
+  .app{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel);border-top:1px solid var(--line)}
   .mnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--muted);font-size:11px;padding:0}
   .mnav button svg{width:22px;height:22px}
@@ -783,6 +790,4 @@ body.no-pos .posbar{display:none!important}
   .mnav .mtrade span{display:none}
   .mnav .mtrade svg{width:44px;height:44px;padding:9px;border-radius:50%;background:var(--accent);color:#fff;margin-top:-18px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
   .mnav .mtrade{position:relative}
-  .pghead h2{font-size:16px}
-  .page{padding:12px}
 }
