@@ -1270,6 +1270,7 @@ const IC={
   rsi:svg16('<path stroke-width="1" opacity=".5" stroke-dasharray="1.5 1.5" d="M2 4.5h12M2 11.5h12"/><path d="M2 10.5 5 6l3 5 3-6 3 4"/>'),
   macd:svg16('<g fill="currentColor" stroke="none" opacity=".55"><rect x="3" y="9" width="1.8" height="4"/><rect x="6" y="10" width="1.8" height="3"/><rect x="9" y="11" width="1.8" height="2"/></g><path d="M2 8.5c3 0 3-5 6-5s3 5 6 5"/>'),
   pivot:svg16('<path stroke="var(--c1)" stroke-width="1.4" d="M2 4h12M2 8h12M2 12h12"/>'),
+  fx:svg16('<text x="8" y="12" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="12" fill="currentColor" stroke="none">fx</text>'),
   sliders:svg16('<path d="M2 4.5h12M2 8h12M2 11.5h12"/><circle cx="10" cy="4.5" r="1.6" fill="var(--panel2)"/><circle cx="5.5" cy="8" r="1.6" fill="var(--panel2)"/><circle cx="9" cy="11.5" r="1.6" fill="var(--panel2)"/>')
 };
 const TYPE_NAMES={candle:'Candles',bar:'Bars',line:'Line'};
@@ -2021,7 +2022,7 @@ function bind(){
   $('#typeBox').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;ui.type=o.dataset.t;showType();typeDD.open=false;rebuild();save()});
   const showInds=()=>{
     const on=IND_KEYS.filter(k=>ui.inds[k]);
-    $('#indIcons').innerHTML=on.length?on.map(k=>'<span class="ic" title="'+indName(k)+'">'+IC[k]+'</span>').join(''):'<span class="ic">'+IC.sliders+'</span>';
+    $('#indIcons').innerHTML='<span class="ic">'+IC.fx+'</span>';
     const t=on.length?'Indicators: '+on.map(k=>indName(k)).join(', '):'Indicators: none selected';
     $('#indSum').title=t;$('#indSum').setAttribute('aria-label',t);
   };
