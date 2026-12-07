@@ -279,7 +279,7 @@ function checkAlerts(){
   }
 }
 function setArm(on){
-  alertArm=on;$('#alertArm').setAttribute('aria-pressed',on);updateHint();
+  alertArm=on;updateHint();
 }
 function updateHint(){
   const h=$('#chartHint');let t='';
@@ -2495,7 +2495,6 @@ function bind(){
   $('#wlExport').onclick=()=>{closeListMenu();exportList()};
   $('#wlFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await importList(await f.text())}catch(err){toast('Import failed: '+err.message,'err')}};
   // alerts, order book, trailing stop
-  $('#alertArm').onclick=()=>setArm(!alertArm);
   bindDraw();
   bindTrade();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(alertArm)setArm(false);$('#indDD').open=false;$('#typeDD').open=false}});
