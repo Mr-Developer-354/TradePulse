@@ -75,7 +75,7 @@ button{cursor:pointer}
 .wi .l{display:flex;align-items:baseline;min-width:0;white-space:nowrap}
 .wi .px{transition:color .5s}
 .wi .px.u{color:var(--up);transition:none}.wi .px.d{color:var(--down);transition:none}
-.wi .chg{font-size:11px}
+.wi .chg{font-size:inherit}
 @media (max-width:1099px){
   .watch .ph{display:none}
   .list{display:flex;overflow-x:auto;overflow-y:hidden}
