@@ -362,6 +362,7 @@ function initChart(){
   chart=LightweightCharts.createChart(el,Object.assign({width:el.clientWidth,height:el.clientHeight},chartOpts()));
   new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(w&&h){chart.applyOptions({width:w,height:h});renderOverlay()}}).observe(el);
   bindFuture(el.closest('.cplot')||el);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(growFuture);
   chart.subscribeCrosshairMove(p=>{if(!SR.main)return;showLegend(p.time?p.seriesData.get(SR.main):null)});
   chart.timeScale().subscribeVisibleLogicalRangeChange(r=>propagate(chart,r));
   chart.timeScale().subscribeVisibleLogicalRangeChange(()=>renderOverlay());
@@ -488,7 +489,7 @@ function wmark(C){
 }
 // empty time points after the last bar, so the time scale labels and grids the space to the right of the latest candle.
 // They are hidden while the user drags the chart and come back when the drag ends.
-const FUTURE_BARS=40;
+let FUT_N=40,FUT_GROW=false;
 let FUT_SHOWN=true;
 function mainPts(arr){
   const C=chartPref(),clr='rgba(0,0,0,0)',upB=C.up||css('--up'),dnB=C.dn||css('--down');
@@ -503,6 +504,18 @@ function setFuture(on){
   SR.main.setData(on?mainPts(arr).concat(futurePts(arr)):mainPts(arr));
   FUT_SHOWN=on;
   if(r)chart.timeScale().setVisibleLogicalRange(r);
+}
+// the time scale keeps extending to the right: when the view reaches the end of the empty points, more are added
+function growFuture(r){
+  if(!r||!SR.main||FUT_GROW)return;
+  const arr=cur();if(arr.length<2)return;
+  const need=Math.ceil(r.to-(arr.length-1))+60;
+  if(need<=FUT_N-40)return;
+  FUT_GROW=true;
+  try{
+    FUT_N=Math.min(Math.max(FUT_N*2,need+100),200000);
+    if(FUT_SHOWN)setFuture(true);
+  }finally{FUT_GROW=false}
 }
 function bindFuture(el){
   let down=null,moved=false;
@@ -520,7 +533,7 @@ function futurePts(arr){
   const d=[];for(let i=Math.max(1,arr.length-50);i<arr.length;i++)d.push(arr[i].time-arr[i-1].time);
   d.sort((a,b)=>a-b);
   const step=d[d.length>>1]||60,last=arr[arr.length-1].time;
-  return Array.from({length:FUTURE_BARS},(_,k)=>({time:last+step*(k+1)}));
+  return Array.from({length:FUT_N},(_,k)=>({time:last+step*(k+1)}));
 }
 function rebuild(){
   if(!chart)return;
