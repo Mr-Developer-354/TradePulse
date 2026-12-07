@@ -361,6 +361,7 @@ function initChart(){
   const el=$('#chart');
   chart=LightweightCharts.createChart(el,Object.assign({width:el.clientWidth,height:el.clientHeight},chartOpts()));
   new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(w&&h){chart.applyOptions({width:w,height:h});renderOverlay()}}).observe(el);
+  bindFuture(el.closest('.cplot')||el);
   chart.subscribeCrosshairMove(p=>{if(!SR.main)return;showLegend(p.time?p.seriesData.get(SR.main):null)});
   chart.timeScale().subscribeVisibleLogicalRangeChange(r=>propagate(chart,r));
   chart.timeScale().subscribeVisibleLogicalRangeChange(()=>renderOverlay());
@@ -485,8 +486,35 @@ function wmark(C){
   if(!w){w=document.createElement('div');w.id='wmark';w.setAttribute('aria-hidden','true');host.appendChild(w)}
   w.textContent=ui.sym||'';w.style.color=C.wmC||'#b2b5be';w.hidden=!C.wmOn;
 }
-// empty time points after the last bar, so the time scale labels and grids the space to the right of the latest candle
+// empty time points after the last bar, so the time scale labels and grids the space to the right of the latest candle.
+// They are hidden while the user drags the chart and come back when the drag ends.
 const FUTURE_BARS=40;
+let FUT_SHOWN=true;
+function mainPts(arr){
+  const C=chartPref(),clr='rgba(0,0,0,0)',upB=C.up||css('--up'),dnB=C.dn||css('--down');
+  const bodyUp=C.bodyOn===false?clr:upB,bodyDn=C.bodyOn===false?clr:dnB;
+  const borUp=C.borOn===false?clr:(C.borUp||upB),borDn=C.borOn===false?clr:(C.borDn||dnB);
+  const wkUp=C.wickOn===false?clr:(C.wickUp||upB),wkDn=C.wickOn===false?clr:(C.wickDn||dnB);
+  return ui.type==='candle'&&C.prev?arr.map((b,i)=>{const pc=i?arr[i-1].close:b.open,u=b.close>=pc;return {time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,color:u?bodyUp:bodyDn,borderColor:u?borUp:borDn,wickColor:u?wkUp:wkDn}}):arr.map(mainPt);
+}
+function setFuture(on){
+  if(!chart||!SR.main)return;
+  const arr=cur(),r=chart.timeScale().getVisibleLogicalRange();
+  SR.main.setData(on?mainPts(arr).concat(futurePts(arr)):mainPts(arr));
+  FUT_SHOWN=on;
+  if(r)chart.timeScale().setVisibleLogicalRange(r);
+}
+function bindFuture(el){
+  let down=null,moved=false;
+  el.addEventListener('pointerdown',e=>{if(e.button===0||e.pointerType==='touch'){down={x:e.clientX,y:e.clientY};moved=false}});
+  el.addEventListener('pointermove',e=>{
+    if(!down||moved)return;
+    if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>4){moved=true;if(FUT_SHOWN)setFuture(false)}
+  });
+  const end=()=>{down=null;if(!FUT_SHOWN)setFuture(true)};
+  window.addEventListener('pointerup',end);
+  window.addEventListener('pointercancel',end);
+}
 function futurePts(arr){
   if(arr.length<2)return [];
   const d=[];for(let i=Math.max(1,arr.length-50);i<arr.length;i++)d.push(arr[i].time-arr[i-1].time);
@@ -531,8 +559,8 @@ function rebuild(){
   if(ui.type==='candle')SR.main=chart.addCandlestickSeries(Object.assign({upColor:bodyUp,downColor:bodyDn,borderUpColor:borUp,borderDownColor:borDn,wickUpColor:wkUp,wickDownColor:wkDn},pf));
   else if(ui.type==='bar')SR.main=chart.addBarSeries(Object.assign({upColor:bodyUp,downColor:bodyDn},pf));
   else SR.main=chart.addAreaSeries(Object.assign({lineColor:css('--accent'),topColor:css('--accent-a'),bottomColor:'rgba(0,0,0,0)',lineWidth:2},pf));
-  const pts=ui.type==='candle'&&C.prev?arr.map((b,i)=>{const pc=i?arr[i-1].close:b.open,u=b.close>=pc;return {time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,color:u?bodyUp:bodyDn,borderColor:u?borUp:borDn,wickColor:u?wkUp:wkDn}}):arr.map(mainPt);
-  SR.main.setData(pts.concat(futurePts(arr)));
+  SR.main.setData(mainPts(arr).concat(futurePts(arr)));
+  FUT_SHOWN=true;
   const lg=$('#legend');if(lg){lg.style.display=C.legend===false?'none':'';lg.style.background=C.lgBg?(C.lgBgC||css('--panel')):''}
   wmark(C);
   applyChartChrome();
