@@ -537,6 +537,20 @@ function inSession(unix,step){
   const ist=new Date((unix+19800)*1000),m=ist.getUTCHours()*60+ist.getUTCMinutes();
   return m+step/60>555&&m<930;
 }
+// the rest of the last bar's trading day, so pivot lines run across the whole session
+function dayPts(arr){
+  if(arr.length<2)return [];
+  const d=[];for(let i=Math.max(1,arr.length-50);i<arr.length;i++)d.push(arr[i].time-arr[i-1].time);
+  d.sort((x,y)=>x-y);
+  const step=d[d.length>>1]||60,last=arr[arr.length-1].time,day=Math.floor(last/86400),out=[];
+  for(let t=last+step;Math.floor(t/86400)===day&&out.length<2000;t+=step)if(inSession(t-OFF,step))out.push(t);
+  return out;
+}
+function extendLine(pts,times){
+  if(!pts.length||!times.length)return pts;
+  const v=pts[pts.length-1].value;
+  return pts.concat(times.map(t=>({time:t,value:v})));
+}
 function futurePts(arr){
   if(arr.length<2)return [];
   const d=[];for(let i=Math.max(1,arr.length-50);i<arr.length;i++)d.push(arr[i].time-arr[i-1].time);
@@ -579,7 +593,7 @@ function rebuild(){
       if(!pivotShown(S,k)||!PV[k].length)continue;
       const col=k==='P'?S.pc:k[0]==='R'?S.rc:S.sc;
       SR['pv_'+k]=chart.addLineSeries({color:col,lineWidth:pivWidth(S,k),priceLineVisible:false,lastValueVisible:S.lb!==false,crosshairMarkerVisible:false,title:S.lb!==false?k:'',priceScaleId:scaleSide()});
-      SR['pv_'+k].setData(PV[k]);
+      SR['pv_'+k].setData(extendLine(PV[k],dayPts(arr)));
     }
     pivDay=arr.length?Math.floor(arr[arr.length-1].time/86400):null;
   }
