@@ -662,7 +662,9 @@ function chartTick(){
   if(!chart||!SR.main)return;
   const arr=cur(),l=arr[arr.length-1];
   if(!l)return;
-  SR.main.update(mainPt(l));
+  // with empty future points after the last bar, update() would reject the live bar as older, so the candles are set again
+  if(FUT_SHOWN)setFuture(true);
+  else SR.main.update(mainPt(l));
   if(indOn('pivot')){const d=Math.floor(l.time/86400);if(d!==pivDay)rebuild()} // new day: the pivots move
   if(SR.volS)SR.volS.update(volPt(l));
   const last=a=>a[a.length-1];
