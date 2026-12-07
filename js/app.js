@@ -485,6 +485,15 @@ function wmark(C){
   if(!w){w=document.createElement('div');w.id='wmark';w.setAttribute('aria-hidden','true');host.appendChild(w)}
   w.textContent=ui.sym||'';w.style.color=C.wmC||'#b2b5be';w.hidden=!C.wmOn;
 }
+// empty time points after the last bar, so the time scale labels and grids the space to the right of the latest candle
+const FUTURE_BARS=40;
+function futurePts(arr){
+  if(arr.length<2)return [];
+  const d=[];for(let i=Math.max(1,arr.length-50);i<arr.length;i++)d.push(arr[i].time-arr[i-1].time);
+  d.sort((a,b)=>a-b);
+  const step=d[d.length>>1]||60,last=arr[arr.length-1].time;
+  return Array.from({length:FUTURE_BARS},(_,k)=>({time:last+step*(k+1)}));
+}
 function rebuild(){
   if(!chart)return;
   for(const k in SR){if(SR[k]){chart.removeSeries(SR[k]);SR[k]=null}}
@@ -523,7 +532,7 @@ function rebuild(){
   else if(ui.type==='bar')SR.main=chart.addBarSeries(Object.assign({upColor:bodyUp,downColor:bodyDn},pf));
   else SR.main=chart.addAreaSeries(Object.assign({lineColor:css('--accent'),topColor:css('--accent-a'),bottomColor:'rgba(0,0,0,0)',lineWidth:2},pf));
   const pts=ui.type==='candle'&&C.prev?arr.map((b,i)=>{const pc=i?arr[i-1].close:b.open,u=b.close>=pc;return {time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,color:u?bodyUp:bodyDn,borderColor:u?borUp:borDn,wickColor:u?wkUp:wkDn}}):arr.map(mainPt);
-  SR.main.setData(pts);
+  SR.main.setData(pts.concat(futurePts(arr)));
   const lg=$('#legend');if(lg){lg.style.display=C.legend===false?'none':'';lg.style.background=C.lgBg?(C.lgBgC||css('--panel')):''}
   wmark(C);
   applyChartChrome();
