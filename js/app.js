@@ -528,12 +528,26 @@ function bindFuture(el){
   window.addEventListener('pointerup',end);
   window.addEventListener('pointercancel',end);
 }
+// trading hours: NSE 9:15 to 15:30 IST, Monday to Friday; forex trades every weekday.
+// chart times are local wall-clock values (unix + OFF), so the session test works on UTC instants.
+function inSession(unix,step){
+  const wd=new Date(unix*1000).getUTCDay();
+  if(wd===0||wd===6)return false;
+  if(step>=86400||MODE!=='in')return true;
+  const ist=new Date((unix+19800)*1000),m=ist.getUTCHours()*60+ist.getUTCMinutes();
+  return m+step/60>555&&m<930;
+}
 function futurePts(arr){
   if(arr.length<2)return [];
   const d=[];for(let i=Math.max(1,arr.length-50);i<arr.length;i++)d.push(arr[i].time-arr[i-1].time);
-  d.sort((a,b)=>a-b);
-  const step=d[d.length>>1]||60,last=arr[arr.length-1].time;
-  return Array.from({length:FUT_N},(_,k)=>({time:last+step*(k+1)}));
+  d.sort((x,y)=>x-y);
+  const step=d[d.length>>1]||60;
+  let t=arr[arr.length-1].time;const out=[];
+  for(let guard=0;out.length<FUT_N&&guard<FUT_N*2000;guard++){
+    t+=step;
+    if(inSession(t-OFF,step))out.push({time:t});
+  }
+  return out;
 }
 function rebuild(){
   if(!chart)return;
