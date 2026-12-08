@@ -345,7 +345,7 @@ const lineC=()=>chartPref().scaleC||css('--line');
 function chartOpts(){
   const C=chartPref(),side=scaleSide(),xh=C.xhC||'#758696',mg={top:(+C.mTop||0)/100,bottom:(+C.mBot||0)/100};
   const mode={log:1,percent:2}[C.scaleMode]||0;
-  const ps={minimumWidth:78,scaleMargins:mg,mode,invertScale:!!C.invert,borderColor:lineC()};
+  const ps={minimumWidth:50,scaleMargins:mg,mode,invertScale:!!C.invert,borderColor:lineC()};
   return {
     layout:{background:{type:'solid',color:chartPref().bg||css('--panel')},textColor:chartPref().txtC||css('--muted'),fontSize:+chartPref().txtSz||12,fontFamily:'-apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,sans-serif'},
     grid:{vertLines:{color:(gridOn().v)?(chartPref().gridC||css('--grid')):'rgba(0,0,0,0)'},horzLines:{color:(gridOn().h)?(chartPref().gridC||css('--grid')):'rgba(0,0,0,0)'}},
