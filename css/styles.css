@@ -791,3 +791,6 @@ body.no-pos .posbar{display:none!important}
   .mnav .mtrade svg{width:44px;height:44px;padding:9px;border-radius:50%;background:var(--accent);color:#fff;margin-top:-18px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
   .mnav .mtrade{position:relative}
 }
+
+/* bar countdown on the price scale, under the last price */
+.axcount{position:absolute;z-index:6;pointer-events:none;padding:2px 0;border-radius:3px;color:#fff;font-size:11px;line-height:14px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}

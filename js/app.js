@@ -403,12 +403,27 @@ function indHtml(arr,t){
   if(indOn('bb')){const B=ui.ind.bb,b=bb(arr,B.n,B.k);add('BB '+B.n+' up',at(b.u));add('BB '+B.n+' mid',at(b.m));add('BB '+B.n+' low',at(b.l))}
   return out.join('');
 }
-// time left until the current bar closes, shown in the status line
-function countdownHtml(){
-  if(!chartPref().countdown)return '';
+// time left until the current bar closes, shown under the last price on the price scale
+function countdownText(){
   const secs=TFS[ui.tf]||60,nowS=Date.now()/1000+OFF,rem=Math.max(0,Math.ceil((Math.floor(nowS/secs)+1)*secs-nowS));
   const h=Math.floor(rem/3600),m=Math.floor(rem%3600/60),s=rem%60,p2=n=>(n<10?'0':'')+n;
-  return '<span>Bar closes in<b>'+(h?h+':':'')+p2(m)+':'+p2(s)+'</b></span>';
+  return (h?h+':':'')+p2(m)+':'+p2(s);
+}
+function updateAxCount(){
+  const el=$('#axCount');
+  const arr=cur(),l=arr[arr.length-1];
+  if(!chart||!SR.main||!l||!chartPref().countdown){el.hidden=true;return}
+  const y=SR.main.priceToCoordinate(l.close);
+  if(y==null||!isFinite(y)){el.hidden=true;return}
+  const dr=$('#dsvg').getBoundingClientRect(),cr=$('.cplot').getBoundingClientRect();
+  const W=dr.width;let aw=60;try{aw=chart.priceScale(scaleSide()).width()||60}catch(_){}
+  const C=chartPref(),up=l.close>=l.open;
+  el.textContent=countdownText();
+  el.style.background=up?(C.up||css('--up')):(C.dn||css('--down'));
+  el.style.width=(aw-6)+'px';
+  el.style.left=(dr.left-cr.left+(scaleSide()==='left'?3:W-aw+3))+'px';
+  el.style.top=(dr.top-cr.top+y+12)+'px';
+  el.hidden=false;
 }
 // price lines the settings can add: previous day close, day high / low, average close, bid / ask
 // Pivot Points Standard: the levels of one day, from the day before it
@@ -697,10 +712,10 @@ function showLegend(d){
   else{o=l.open;h=l.high;lo=l.low;c=l.close}
   const C=chartPref(),day=C.lgDay===false?'':dayHtml(),vol=C.lgVol===false?'':volHtml(arr,t);
   const si=SYMS.find(i=>i.s===ui.sym),title=C.lgTitle==='hidden'?'':C.lgTitle==='name'&&si?'<b class="lsym">'+si.n+'</b>':SYMB();
-  if(ui.type==='line'||o===undefined){box.innerHTML=title+(C.lgOhlc===false?'':'<span>Close<b>'+px2(c)+'</b></span>')+vol+day+indHtml(arr,t)+countdownHtml();return}
+  if(ui.type==='line'||o===undefined){box.innerHTML=title+(C.lgOhlc===false?'':'<span>Close<b>'+px2(c)+'</b></span>')+vol+day+indHtml(arr,t);return}
   const cp=o>0?(c/o-1)*100:0; // candle % change (close vs open)
   const ohlc=C.lgOhlc===false?'':'<span>O<b>'+px2(o)+'</b></span><span>H<b>'+px2(h)+'</b></span><span>L<b>'+px2(lo)+'</b></span><span>C<b>'+px2(c)+'</b></span>';
-  box.innerHTML=title+ohlc+vol+(C.lgChg===false?'':'<b class="'+cls(cp)+'" style="margin:0">'+spct(cp)+'</b>')+day+indHtml(arr,t)+countdownHtml();
+  box.innerHTML=title+ohlc+vol+(C.lgChg===false?'':'<b class="'+cls(cp)+'" style="margin:0">'+spct(cp)+'</b>')+day+indHtml(arr,t);
 }
 function syncLines(){
   if(!SR.main||!dirty.lines)return;
@@ -1792,7 +1807,7 @@ function protUp(){
   renderAll(true);
 }
 function protCancel(){if(PROT)cleanupProtect()}
-function renderOverlay(){renderDraw();renderTrade();renderPosBar();updateLiveLines();renderSessions()}
+function renderOverlay(){renderDraw();renderTrade();renderPosBar();updateLiveLines();renderSessions();updateAxCount()}
 // session breaks: a dashed line at the first bar of each new day (not on the daily timeframe)
 function renderSessions(){
   const host=$('#chart').parentElement;if(!host||!chart)return;
@@ -2549,7 +2564,7 @@ if(ui.theme)document.documentElement.dataset.theme=ui.theme;
   dirty.orders=dirty.hist=true;
   renderAll(true);
   setInterval(tick,TICK_MS);
-  setInterval(save,8000);setInterval(()=>{if(chartPref().countdown)showLegendIfIdle()},1000);
+  setInterval(save,8000);setInterval(()=>{if(chartPref().countdown)showLegendIfIdle();updateAxCount()},1000);
   setInterval(()=>pollQuotes().catch(e=>{banner(e.message);setStatus('Feed error · retrying',true)}),POLL_MS);
 })();
 })();
