@@ -65,7 +65,7 @@ export default {
       }
       if (u.pathname === '/api/history') {
         const s = u.searchParams.get('symbol') || '', iv = u.searchParams.get('interval'), rg = u.searchParams.get('range');
-        if (!SYM.test(s) || !/^(1m|5m|15m|60m|1d)$/.test(iv) || !/^(5d|1mo|3mo|1y)$/.test(rg)) return send(400, { error: 'bad params' });
+        if (!SYM.test(s) || !/^(1m|2m|5m|15m|30m|60m|1d|1wk|1mo|3mo)$/.test(iv) || !/^(5d|1mo|3mo|1y|5y)$/.test(rg)) return send(400, { error: 'bad params' });
         return send(200, { candles: await history(s, iv, rg) });
       }
       return send(404, { error: 'not found' });

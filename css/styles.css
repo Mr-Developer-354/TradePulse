@@ -796,3 +796,21 @@ body.no-pos .posbar{display:none!important}
 .axcount{position:absolute;z-index:6;pointer-events:none;padding:0;border-radius:0;color:#fff;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .axcount .axp{font-size:12px;line-height:18px}
 .axcount .axt{font-size:12px;line-height:14px;padding-bottom:0}
+
+/* timeframe menu: TradingView-style groups, dark selected row, favourite stars */
+.tfdd{position:relative;display:inline-flex}
+.tfbtn{display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.tfpanel{position:fixed;z-index:60;width:200px;max-height:70vh;overflow:auto;padding:4px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.tfhead{display:flex;align-items:center;justify-content:space-between;width:100%;height:28px;padding:0 10px;border:0;background:var(--panel2);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-align:left;cursor:pointer}
+.tfchev{display:inline-flex;transition:transform .15s}
+.tfchev svg{display:block;width:10px;height:6px}
+.tfchev.closed{transform:rotate(180deg)}
+.tfrow{display:flex;align-items:center;height:32px}
+.tfopt{flex:1;min-width:0;height:32px;padding:0 12px;border:0;background:transparent;color:var(--ink);text-align:left;font-size:13px;white-space:nowrap;cursor:pointer}
+.tfopt:hover{background:var(--panel2)}
+.tfrow.sel .tfopt{background:#2a2e39;color:#fff;font-weight:600}
+.tfstar{flex:none;width:28px;height:28px;margin-right:6px;padding:0;border:0;background:transparent;color:var(--muted);opacity:0;cursor:pointer}
+.tfrow:hover .tfstar,.tfstar.on{opacity:1}
+.tfstar svg{display:block;width:14px;height:14px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.tfstar.on svg{fill:currentColor}
+.tfrow.sel .tfstar{color:#fff}

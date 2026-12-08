@@ -5,7 +5,45 @@ const $$=s=>Array.from(document.querySelectorAll(s));
 
 /* ---------- constants & market definition ---------- */
 const TICK_MS=700;
-const TFS={'1m':60,'5m':300,'15m':900,'1h':3600,'1D':86400};
+// every timeframe: its label, bar length in seconds and where its candles come from
+// (iv/rg: Yahoo interval and range; from: built from another timeframe's candles; cal: calendar buckets in months)
+const TF={
+  '1m':{lbl:'1 minute',sec:60,iv:'1m',rg:'5d'},
+  '2m':{lbl:'2 minutes',sec:120,iv:'2m',rg:'1mo'},
+  '3m':{lbl:'3 minutes',sec:180,from:'1m'},
+  '5m':{lbl:'5 minutes',sec:300,iv:'5m',rg:'1mo'},
+  '10m':{lbl:'10 minutes',sec:600,from:'5m'},
+  '15m':{lbl:'15 minutes',sec:900,iv:'15m',rg:'1mo'},
+  '20m':{lbl:'20 minutes',sec:1200,from:'5m'},
+  '30m':{lbl:'30 minutes',sec:1800,iv:'30m',rg:'1mo'},
+  '1h':{lbl:'1 hour',sec:3600,iv:'60m',rg:'3mo'},
+  '2h':{lbl:'2 hours',sec:7200,from:'1h'},
+  '3h':{lbl:'3 hours',sec:10800,from:'1h'},
+  '4h':{lbl:'4 hours',sec:14400,from:'1h'},
+  '1D':{lbl:'1 day',sec:86400,iv:'1d',rg:'1y'},
+  '1W':{lbl:'1 week',sec:604800,ofs:345600,iv:'1wk',rg:'5y'},
+  '1Mo':{lbl:'1 month',sec:2592000,cal:1,iv:'1mo',rg:'5y'},
+  '3Mo':{lbl:'3 months',sec:7776000,cal:3,iv:'3mo',rg:'5y'},
+  '6Mo':{lbl:'6 months',sec:15552000,cal:6,from:'1Mo'},
+  '12Mo':{lbl:'12 months',sec:31536000,cal:12,from:'1Mo'},
+};
+const TFS=Object.fromEntries(Object.entries(TF).map(([k,v])=>[k,v.sec]));
+// calendar bucket of a time (months grouped in n), and where the bucket after t ends
+function calKey(t,n){const dt=new Date(t*1000);return Math.floor((dt.getUTCFullYear()*12+dt.getUTCMonth())/n)}
+function bucketEnd(d,t){
+  if(d.cal){const dt=new Date(t*1000),nm=(Math.floor((dt.getUTCFullYear()*12+dt.getUTCMonth())/d.cal)+1)*d.cal;return Date.UTC(Math.floor(nm/12),nm%12,1)/1000}
+  const o=d.ofs||0;return (Math.floor((t-o)/d.sec)+1)*d.sec+o;
+}
+// a higher timeframe made from the candles of a lower one
+function derive(src,d){
+  const out=[];let last=null,lk=null;
+  for(const c of src){
+    const k=d.cal?calKey(c.time,d.cal):Math.floor(c.time/d.sec);
+    if(last&&k===lk){last.high=Math.max(last.high,c.high);last.low=Math.min(last.low,c.low);last.close=c.close;last.volume+=c.volume||0}
+    else{lk=k;last={time:d.cal?c.time:k*d.sec,open:c.open,high:c.high,low:c.low,close:c.close,volume:c.volume||0};out.push(last)}
+  }
+  return out;
+}
 const TF_BARS={'1m':600,'5m':500,'15m':500,'1h':500,'1D':400};
 const TF_SPEED={'1m':4,'5m':4,'15m':4,'1h':2,'1D':1};
 const YEAR=31536000;
@@ -89,7 +127,6 @@ function save(){
 const M={};
 const OFF=-new Date().getTimezoneOffset()*60; // chart axis in the browser's local time
 function setBA(m){const h=S.spr/2e4;m.bid=m.price*(1-h);m.ask=m.price*(1+h)}
-const HIST={'1m':'1m|5d','5m':'5m|1mo','15m':'15m|1mo','1h':'60m|3mo','1D':'1d|1y'};
 // Where the price API lives: the Cloudflare Worker (see worker/README.md).
 const API_BASE='https://tradepulse-api.mr-developer354.workers.dev';
 async function api(path){
@@ -110,12 +147,19 @@ function setStatus(t,bad,tip){const el=document.querySelector('.brand small');if
 function feed(){const m=M[ui.sym],st=m&&m.open===false?'market closed':'live';setStatus(CFG[MODE].name+' · '+st,false,CFG[MODE].name+' · '+st+' · '+CFG[MODE].src)} // short label, full source details in the tooltip
 function ensure(m,tf){
   if(m.candles[tf])return m.candles[tf];
+  const d=TF[tf];
+  if(d.from){ // made from the lower timeframe's candles, which load first
+    const src=ensure(m,d.from);
+    if(src.length){m.candles[tf]=derive(src,d);return m.candles[tf]}
+    return [];
+  }
+  const shown=()=>m.info.s===ui.sym&&(tf===ui.tf||TF[ui.tf].from===tf);
   if(!m.loading[tf]){
-    m.loading[tf]=1;const [iv,rg]=HIST[tf].split('|');
-    api('/api/history?symbol='+encodeURIComponent(m.info.y)+'&interval='+iv+'&range='+rg).then(d=>{
-      m.candles[tf]=d.candles.map(c=>Object.assign(c,{time:c.time+OFF}));
-      if(m.info.s===ui.sym&&tf===ui.tf)rebuild();
-    }).catch(e=>{m.loading[tf]=0;setStatus('Chart history failed: '+e.message+' · retrying',true);setTimeout(()=>{if(m.info.s===ui.sym&&tf===ui.tf)rebuild()},5000)});
+    m.loading[tf]=1;
+    api('/api/history?symbol='+encodeURIComponent(m.info.y)+'&interval='+d.iv+'&range='+d.rg).then(r=>{
+      m.candles[tf]=r.candles.map(c=>Object.assign(c,{time:c.time+OFF}));
+      if(shown())rebuild();
+    }).catch(e=>{m.loading[tf]=0;setStatus('Chart history failed: '+e.message+' · retrying',true);setTimeout(()=>{if(shown())rebuild()},5000)});
   }
   return [];
 }
@@ -123,7 +167,9 @@ function pushTick(m,now){
   const p=m.price,t=now+OFF;
   for(const tf in m.candles){
     const arr=m.candles[tf],sec=TFS[tf],l=arr[arr.length-1];if(!l)continue;
-    if(t<l.time+sec){if(p>l.high)l.high=p;if(p<l.low)l.low=p;l.close=p}
+    const d=TF[tf],same=d.cal?calKey(t,d.cal)===calKey(l.time,d.cal):t<l.time+sec;
+    if(same){if(p>l.high)l.high=p;if(p<l.low)l.low=p;l.close=p}
+    else if(d.cal){delete m.candles[tf];if(m.info.s===ui.sym&&tf===ui.tf)setTimeout(rebuild,0)} // month-long bars reload from the server
     else arr.push({time:l.time+sec*Math.floor((t-l.time)/sec),open:l.close,high:Math.max(l.close,p),low:Math.min(l.close,p),close:p,volume:0});
   }
 }
@@ -405,7 +451,7 @@ function indHtml(arr,t){
 }
 // time left until the current bar closes, shown under the last price on the price scale
 function countdownText(){
-  const secs=TFS[ui.tf]||60,nowS=Date.now()/1000+OFF,rem=Math.max(0,Math.ceil((Math.floor(nowS/secs)+1)*secs-nowS));
+  const nowS=Date.now()/1000+OFF,rem=Math.max(0,Math.ceil(bucketEnd(TF[ui.tf],nowS)-nowS));
   const h=Math.floor(rem/3600),m=Math.floor(rem%3600/60),s=rem%60,p2=n=>(n<10?'0':'')+n;
   return (h?h+':':'')+p2(m)+':'+p2(s);
 }
@@ -1818,7 +1864,7 @@ function renderSessions(){
   const host=$('#chart').parentElement;if(!host||!chart)return;
   let L=$('#sbLayer');
   if(!L){L=document.createElement('div');L.id='sbLayer';L.setAttribute('aria-hidden','true');host.appendChild(L)}
-  const C=chartPref(),on=!!C.sbOn&&ui.tf!=='1D'&&!!SR.main;
+  const C=chartPref(),on=!!C.sbOn&&TFS[ui.tf]<86400&&!!SR.main;
   L.hidden=!on;L.innerHTML='';
   if(!on)return;
   const arr=cur(),ts2=chart.timeScale(),w=host.clientWidth;let pd=null;
@@ -2326,13 +2372,47 @@ function indThemeDef(k,f){
   if(k==='macd')return f==='sc'?css('--c1'):css('--accent');
   return null;
 }
+// timeframe menu, grouped as TradingView groups it; favourites (stars) are saved with the layout
+const TF_GROUPS=[['MINUTES',['1m','2m','3m','5m','10m','15m','20m','30m']],['HOURS',['1h','2h','3h','4h']],['DAYS',['1D','1W','1Mo','3Mo','6Mo','12Mo']]];
+const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z"/></svg>';
+const CHEV_SVG='<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function bindTf(){
+  const btn=$('#tfBtn'),pan=$('#tfPanel'),collapsed={};
+  const favs=()=>ui.favTf||(ui.favTf=[]);
+  const short=k=>k.replace('Mo','M');
+  const close=()=>{pan.hidden=true;btn.setAttribute('aria-expanded','false')};
+  const paint=()=>{
+    btn.textContent=short(ui.tf);
+    btn.title='Timeframe: '+TF[ui.tf].lbl;btn.setAttribute('aria-label','Timeframe: '+TF[ui.tf].lbl);
+    pan.textContent='';
+    for(const [name,keys] of TF_GROUPS){
+      const h=document.createElement('button');h.type='button';h.className='tfhead';
+      h.innerHTML='<span>'+name+'</span><span class="tfchev'+(collapsed[name]?' closed':'')+'">'+CHEV_SVG+'</span>';
+      h.onclick=()=>{collapsed[name]=!collapsed[name];paint()};
+      pan.appendChild(h);
+      if(collapsed[name])continue;
+      for(const k of keys){
+        const row=document.createElement('div');row.className='tfrow'+(k===ui.tf?' sel':'');
+        const b=document.createElement('button');b.type='button';b.className='tfopt';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',String(k===ui.tf));b.textContent=TF[k].lbl;
+        b.onclick=()=>{ui.tf=k;close();rebuild();save()};
+        const st=document.createElement('button');st.type='button';st.className='tfstar'+(favs().includes(k)?' on':'');st.setAttribute('aria-label','Favourite: '+TF[k].lbl);st.innerHTML=STAR_SVG;
+        st.onclick=e=>{e.stopPropagation();const f=favs(),i=f.indexOf(k);i>=0?f.splice(i,1):f.push(k);save();paint()};
+        row.append(b,st);pan.appendChild(row);
+      }
+    }
+  };
+  const open=()=>{paint();const r=btn.getBoundingClientRect();pan.style.left=r.left+'px';pan.style.top=(r.bottom+4)+'px';pan.hidden=false;btn.setAttribute('aria-expanded','true')};
+  btn.setAttribute('aria-haspopup','menu');btn.setAttribute('aria-expanded','false');
+  btn.onclick=e=>{e.stopPropagation();pan.hidden?open():close()};
+  // a click that repaints the menu detaches its target, so only clicks still on the page count as outside
+  document.addEventListener('click',e=>{if(!pan.hidden&&e.target.isConnected&&!pan.contains(e.target))close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  paint();
+}
 function bind(){
   $$('#modeSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===MODE);b.onclick=()=>{if(b.dataset.m===MODE)return;save();localStorage.setItem('tradepulse.mode',b.dataset.m);location.reload()}});
   // timeframe, chart type, indicators (dropdowns)
-  const tfSel=$('#tfSel');
-  Object.keys(TFS).forEach(tf=>{const o=document.createElement('option');o.value=tf;o.textContent=tf;tfSel.appendChild(o)});
-  tfSel.value=ui.tf;
-  tfSel.onchange=()=>{ui.tf=tfSel.value;rebuild();save()};
+  bindTf();
   // chart type + indicators: icon-only dropdowns that show just the selected things
   fillIcons();
   const typeDD=$('#typeDD'),indDD=$('#indDD');
