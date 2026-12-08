@@ -420,8 +420,12 @@ function updateAxCount(){
   const C=chartPref(),up=l.close>=l.open;
   el.textContent=countdownText();
   el.style.background=up?(C.up||css('--up')):(C.dn||css('--down'));
-  el.style.width=aw+'px';
-  el.style.left=(dr.left-cr.left+(scaleSide()==='left'?0:W-aw))+'px';
+  // same box as the price label: as wide as its text plus padding, on the scale's edge
+  const cx=updateAxCount.cx||(updateAxCount.cx=document.createElement('canvas').getContext('2d'));
+  cx.font='12px '+getComputedStyle(el).fontFamily;
+  const tw=Math.ceil(cx.measureText(l.close.toFixed(PR())).width)+12;
+  el.style.width=tw+'px';
+  el.style.left=(dr.left-cr.left+(scaleSide()==='left'?aw-tw:W-tw))+'px';
   el.style.top=(dr.top-cr.top+y+10)+'px';
   el.hidden=false;
 }
