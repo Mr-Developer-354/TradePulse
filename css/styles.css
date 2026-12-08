@@ -814,3 +814,6 @@ body.no-pos .posbar{display:none!important}
 .tfstar svg{display:block;width:14px;height:14px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .tfstar.on svg{fill:currentColor}
 .tfrow.sel .tfstar{color:#fff}
+/* the timeframe button looks like the chart type and indicator buttons beside it */
+.ctools .tfbtn{height:30px;padding:0 10px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;color:var(--ink);font-weight:600;white-space:nowrap}
+.ctools .tfbtn:hover,.ctools .tfbtn[aria-expanded="true"]{border-color:var(--muted)}
