@@ -793,4 +793,4 @@ body.no-pos .posbar{display:none!important}
 }
 
 /* bar countdown on the price scale, under the last price */
-.axcount{position:absolute;z-index:6;pointer-events:none;padding:2px 0;border-radius:3px;color:#fff;font-size:11px;line-height:14px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.axcount{position:absolute;z-index:6;pointer-events:none;padding:2px 0;border-radius:3px;color:#fff;font-size:12px;line-height:14px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}

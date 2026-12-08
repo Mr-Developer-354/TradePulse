@@ -420,8 +420,8 @@ function updateAxCount(){
   const C=chartPref(),up=l.close>=l.open;
   el.textContent=countdownText();
   el.style.background=up?(C.up||css('--up')):(C.dn||css('--down'));
-  el.style.width=(aw-6)+'px';
-  el.style.left=(dr.left-cr.left+(scaleSide()==='left'?3:W-aw+3))+'px';
+  el.style.width=aw+'px';
+  el.style.left=(dr.left-cr.left+(scaleSide()==='left'?0:W-aw))+'px';
   el.style.top=(dr.top-cr.top+y+6)+'px';
   el.hidden=false;
 }
