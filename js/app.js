@@ -425,7 +425,7 @@ function updateAxCount(){
   cx.font='12px '+getComputedStyle(el).fontFamily;
   const tw=Math.ceil(cx.measureText(l.close.toFixed(PR())).width)+12;
   el.style.width=tw+'px';
-  el.style.left=(dr.left-cr.left+(scaleSide()==='left'?aw-tw:W-tw))+'px';
+  el.style.left=(dr.left-cr.left+(scaleSide()==='left'?3:W-aw+3))+'px';
   el.style.top=(dr.top-cr.top+y+10)+'px';
   el.hidden=false;
 }
