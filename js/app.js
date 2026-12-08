@@ -422,7 +422,7 @@ function updateAxCount(){
   el.style.background=up?(C.up||css('--up')):(C.dn||css('--down'));
   el.style.width=aw+'px';
   el.style.left=(dr.left-cr.left+(scaleSide()==='left'?0:W-aw))+'px';
-  el.style.top=(dr.top-cr.top+y+6)+'px';
+  el.style.top=(dr.top-cr.top+y+10)+'px';
   el.hidden=false;
 }
 // price lines the settings can add: previous day close, day high / low, average close, bid / ask
