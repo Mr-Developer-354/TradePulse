@@ -418,11 +418,11 @@ function updateAxCount(){
   const dr=$('#dsvg').getBoundingClientRect(),cr=$('.cplot').getBoundingClientRect();
   const W=dr.width;let aw=60;try{aw=chart.priceScale(scaleSide()).width()||60}catch(_){}
   const C=chartPref(),up=l.close>=l.open;
-  el.textContent=countdownText();
+  el.innerHTML='<div class="axp">'+l.close.toFixed(PR())+'</div><div class="axt">'+countdownText()+'</div>';
   el.style.background=up?(C.up||css('--up')):(C.dn||css('--down'));
   el.style.width=(aw-6)+'px';
   el.style.left=(dr.left-cr.left+(scaleSide()==='left'?3:W-aw+3))+'px';
-  el.style.top=(dr.top-cr.top+y+6)+'px';
+  el.style.top=(dr.top-cr.top+y-9)+'px';
   el.hidden=false;
 }
 // price lines the settings can add: previous day close, day high / low, average close, bid / ask
@@ -587,7 +587,7 @@ function rebuild(){
   const bodyUp=C.bodyOn===false?clr:upB,bodyDn=C.bodyOn===false?clr:dnB;
   const borUp=C.borOn===false?clr:(C.borUp||upB),borDn=C.borOn===false?clr:(C.borDn||dnB);
   const wkUp=C.wickOn===false?clr:(C.wickUp||upB),wkDn=C.wickOn===false?clr:(C.wickDn||dnB);
-  const lm=chartPref().lastMode;const pf={priceFormat:{type:'price',precision:PR(),minMove:MM()},priceLineVisible:lm==='valueLine'||lm==='line',lastValueVisible:lm==='valueLine'||lm==='value',priceScaleId:scaleSide()};
+  const lm=chartPref().lastMode;const pf={priceFormat:{type:'price',precision:PR(),minMove:MM()},priceLineVisible:lm==='valueLine'||lm==='line',lastValueVisible:(lm==='valueLine'||lm==='value')&&!chartPref().countdown,priceScaleId:scaleSide()};
   chart.applyOptions(chartOpts());
   chart.priceScale(scaleSide()).applyOptions({scaleMargins:{top:.08,bottom:ui.inds.vol?.24:.08}});
   if(ui.inds.vol&&chartPref().vol){
