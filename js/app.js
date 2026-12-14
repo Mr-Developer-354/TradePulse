@@ -1272,7 +1272,29 @@ function renderMini(){
   const e=$('#mpPl');e.textContent='Open P&L '+smoney(pl);e.className=cls(pl);
 }
 let renderCount=0;
+// trades saved with commission: replay the history oldest first and recalculate every closed trade's P&L without it, once
+function migratePnL(){
+  if(S.pnlV===2)return;
+  const rate=sym=>{const q=M[sym]&&M[sym].info.qc;if(!q)return 1;return M[q]&&M[q].price>0?1/M[q].price:0};
+  for(const h of S.hist)if(!(rate(h.sym)>0))return; // rates not loaded yet: try again on the next refresh
+  const P={};let realized=0,fees=0;
+  for(const h of S.hist.slice().reverse()){
+    fees+=h.fee||0;
+    const sgn=h.side==='buy'?1:-1,p=P[h.sym]||(P[h.sym]={qty:0,avg:0}),old=p.qty,nq=Math.round((old+sgn*h.qty)*1e6)/1e6;
+    const closing=old!==0&&Math.sign(old)!==sgn;
+    h.comm=0;h.fee=0;
+    if(closing){const cq=Math.min(h.qty,Math.abs(old)),r=(h.px-p.avg)*cq*Math.sign(old)*rate(h.sym);h.real=r;h.gross=r;realized+=r}
+    else{h.real=null;h.gross=null}
+    if(old===0||Math.sign(old)===sgn)p.avg=(p.avg*Math.abs(old)+h.px*h.qty)/(Math.abs(old)+h.qty);
+    else if(nq!==0&&Math.sign(nq)!==Math.sign(old))p.avg=h.px;
+    p.qty=nq;
+  }
+  S.realized=realized;S.cash+=fees; // the commission that was taken from cash comes back
+  for(const k in S.pos)S.pos[k].fee=0;
+  S.pnlV=2;dirty.hist=true;save();
+}
 function renderAll(force){
+  migratePnL();
   renderCount++;
   renderAcct();
   renderHeader();renderWatch();renderPositions();renderOrders();renderAlerts();renderHist();renderMini();renderBook();renderBookSum();updateTicket();
