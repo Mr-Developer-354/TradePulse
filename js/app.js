@@ -2112,7 +2112,7 @@ function renderAcct(){
   const eq=equity(),u=unreal(),ret=(eq/S.start-1)*100,bp=Math.max(0,eq-marginUsed())*S.lev;
   const realized=S.realized;
   const card=(l,v,c)=>'<div class="acc-card"><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>';
-  $('#accCards').innerHTML=[card('Equity',money(eq)),card('Cash',money(S.cash)),card('Buying power',money(bp)),card('Open P&amp;L',smoney(u),cls(u)),card('Realized P&amp;L',smoney(realized),cls(realized)),card('Total return',spct(ret),cls(ret)),card('Starting balance',money(S.start)),card('Leverage',S.lev+'×'),card('Commission',money(S.fee)),card('Spread',S.spr+' bp')].join('');
+  $('#accCards').innerHTML=[card('Equity',money(eq)),card('Cash',money(S.cash)),card('Buying power',money(bp)),card('Open P&amp;L',smoney(u),cls(u)),card('Realized P&amp;L',smoney(realized),cls(realized)),card('Total return',spct(ret),cls(ret)),card('Starting balance',money(S.start)),card('Leverage',S.lev+'×'),card('Spread',S.spr+' bp')].join('');
   const syms=Object.keys(S.pos);
   $('#accPos').innerHTML=syms.length?'<table class="acc-t"><thead><tr><th>Symbol</th><th class="r">Qty</th><th class="r">Avg</th><th class="r">Last</th><th class="r">P&amp;L</th><th></th></tr></thead><tbody>'+syms.map(k=>{const p=S.pos[k],pl=(M[k].price-p.avg)*p.qty*uf(k);return '<tr><td><b>'+k+'</b></td><td class="r">'+fq(k,p.qty)+'</td><td class="r">'+px2(p.avg)+'</td><td class="r">'+px2(M[k].price)+'</td><td class="r '+cls(pl)+'">'+smoney(pl)+'</td><td class="r"><button type="button" class="btn sm" data-close="'+k+'">Close</button></td></tr>'}).join('')+'</tbody></table>':'<p class="mut">No open positions.</p>';
   const open=S.orders.filter(o=>o.status==='open');
@@ -2161,14 +2161,14 @@ function bindPages(){
   });
   $('#pgSave').onclick=()=>{
     const bal=Math.max(1000,parseFloat($('#pgBal').value)||CFG[MODE].bal);
-    S.lev=parseInt($('#pgLev').value)||1;S.fee=Math.max(0,parseFloat($('#pgFee').value)||0);S.spr=Math.min(50,Math.max(0,parseFloat($('#pgSpr').value)||0));
+    S.lev=parseInt($('#pgLev').value)||1;S.fee=0;S.spr=Math.min(50,Math.max(0,parseFloat($('#pgSpr').value)||0));
     for(const k in M)setBA(M[k]);save();renderAll(true);toast('Settings saved','ok');
   };
   $('#pgRst').onclick=()=>{
     const b=$('#pgRst');
     if(!pgArmed){pgArmed=true;b.textContent='Click again to erase everything';b.classList.add('arm');clearTimeout(pgArmT);pgArmT=setTimeout(()=>{pgArmed=false;b.textContent='Reset account';b.classList.remove('arm')},4000);return}
     const bal=Math.max(1000,parseFloat($('#pgBal').value)||CFG[MODE].bal),keepAl=S.alerts;
-    S=defaults();S.alerts=keepAl;S.cash=S.start=bal;S.lev=parseInt($('#pgLev').value)||1;S.fee=Math.max(0,parseFloat($('#pgFee').value)||0);S.spr=Math.min(50,Math.max(0,parseFloat($('#pgSpr').value)||0));
+    S=defaults();S.alerts=keepAl;S.cash=S.start=bal;S.lev=parseInt($('#pgLev').value)||1;S.fee=0;S.spr=Math.min(50,Math.max(0,parseFloat($('#pgSpr').value)||0));
     S.eq=[{t:Math.floor(Date.now()/1000),v:bal}];
     for(const k in M)setBA(M[k]);
     if(eqChart){eqChart.remove();eqChart=null;eqSeries=null}
