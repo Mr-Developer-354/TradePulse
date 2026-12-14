@@ -234,7 +234,7 @@ function execute(ord,px){
   }else{
     if(!marginCheck(sym,sgn*q,px).ok){cancelOrder(ord,'Rejected: not enough buying power',true);toast('Order rejected: not enough buying power · '+sym,'err');return false}
   }
-  const d=sgn*q,fee=S.fee;
+  const d=sgn*q,fee=0; // no commission is charged
   const closing=old!==0&&Math.sign(old)!==sgn;
   let real=0,entryShare=0;
   if(closing){const cq=Math.min(q,Math.abs(old));real=(px-pos.avg)*cq*Math.sign(old)*uf(sym);entryShare=(pos.fee||0)*cq/Math.abs(old)}
@@ -1088,7 +1088,6 @@ function updateTicket(){
   $('#sPx').textContent=ref?px2(ref):'–';
   $('#sVal').textContent=money(q*ref*uf(ui.sym));
   $('#sMar').textContent=T.type==='trail'?'–':money(q*ref*uf(ui.sym)/S.lev);
-  $('#sFee').textContent=money(S.fee);
   $('#sAvl').textContent=money(Math.max(0,equity()-marginUsed())*S.lev);
   const old=S.pos[ui.sym]?S.pos[ui.sym].qty:0,nq=Math.round((old+v.sgn*q)*1e6)/1e6;
   $('#sAft').textContent=nq===0?'Flat':(nq>0?'Long ':'Short ')+fq(ui.sym,Math.abs(nq));
@@ -1185,17 +1184,11 @@ function renderOrders(){
   $('#ordEmpty').hidden=S.orders.length>0;$('#nOrd').textContent=S.orders.length;
   $('#cancelAll').hidden=!(S.orders.length&&ui.tab==='orders');
 }
-// a row's figures: commission, and the closed trade's P&L before and after commission (older rows have no gross, so it is worked back from the net)
-const tradeFig=h=>{
-  const comm=h.comm!=null?h.comm:h.fee||0;
-  if(h.real==null)return {comm,gross:null,net:null};
-  return {comm,gross:h.gross!=null?h.gross:h.real+(h.fee||0),net:h.real};
-};
 const figCell=v=>v==null?'–':'<span class="'+cls(v)+'">'+smoney(v)+'</span>';
 function renderHist(){
   if(!dirty.hist)return;dirty.hist=false;
   $('#hisBody').innerHTML=S.hist.slice(0,200).map(h=>
-    '<tr><td>'+tstr(h.ts)+'</td><td><b>'+h.sym+'</b></td><td><span class="tag '+h.side+'">'+h.side+'</span></td><td>'+h.type+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r">'+money(tradeFig(h).comm)+'</td><td class="r">'+figCell(tradeFig(h).gross)+'</td><td class="r">'+figCell(tradeFig(h).net)+'</td></tr>').join('');
+    '<tr><td>'+tstr(h.ts)+'</td><td><b>'+h.sym+'</b></td><td><span class="tag '+h.side+'">'+h.side+'</span></td><td>'+h.type+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r">'+figCell(h.real)+'</td></tr>').join('');
   $('#hisEmpty').hidden=S.hist.length>0;
 }
 function renderPerf(){
@@ -2125,7 +2118,7 @@ function renderAcct(){
   const open=S.orders.filter(o=>o.status==='open');
   $('#accOrd').innerHTML=open.length?'<ul class="wm-syms">'+open.map(o=>'<li><span class="wm-sym">'+escH(o.sym)+'</span><span class="mut">'+escH(o.side)+' '+escH(o.type)+' '+fq(o.sym,o.qty)+'</span><span class="wm-px">@ '+px2(o.limit??o.stop??M[o.sym].price)+'</span><button type="button" class="btn sm" data-cancel="'+o.id+'">Cancel</button></li>').join('')+'</ul>':'<p class="mut">No open orders.</p>';
   const recent=S.hist.slice(0,10);
-  $('#accHist').innerHTML=recent.length?'<table class="acc-t"><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Commission</th><th class="r">Before commission</th><th class="r">After commission</th></tr></thead><tbody>'+recent.map(h=>'<tr><td>'+tstr(h.ts)+'</td><td><b>'+escH(h.sym)+'</b></td><td>'+escH(h.side)+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r">'+money(tradeFig(h).comm)+'</td><td class="r">'+figCell(tradeFig(h).gross)+'</td><td class="r">'+figCell(tradeFig(h).net)+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">No trades yet.</p>';
+  $('#accHist').innerHTML=recent.length?'<table class="acc-t"><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="r">Qty</th><th class="r">Price</th><th class="r">P&amp;L</th></tr></thead><tbody>'+recent.map(h=>'<tr><td>'+tstr(h.ts)+'</td><td><b>'+escH(h.sym)+'</b></td><td>'+escH(h.side)+'</td><td class="r">'+fq(h.sym,h.qty)+'</td><td class="r">'+px2(h.px)+'</td><td class="r">'+figCell(h.real)+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">No trades yet.</p>';
 }
 function renderWM(){
   if(PAGE!=='watch')return;
@@ -2139,7 +2132,7 @@ function renderWM(){
 function fillPg(){
   $('#pgBal').value=S.start;
   $('#pgLev').innerHTML=CFG[MODE].lev.map(l=>'<option value="'+l+'">'+(l===1?'1× (no leverage)':l+'×')+'</option>').join('');
-  $('#pgLev').value=String(S.lev);$('#pgFee').value=S.fee;$('#pgSpr').value=S.spr;
+  $('#pgLev').value=String(S.lev);$('#pgSpr').value=S.spr;
   pgArmed=false;$('#pgRst').textContent='Reset account';$('#pgRst').classList.remove('arm');
 }
 function bindPages(){

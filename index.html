@@ -119,7 +119,6 @@
             <dt>Order value</dt><dd id="sVal">–</dd>
             <dt>Margin needed</dt><dd id="sMar">–</dd>
             <dt>Available</dt><dd id="sAvl">–</dd>
-            <dt>Commission</dt><dd id="sFee">–</dd>
             <dt>Position after</dt><dd id="sAft">–</dd>
           </dl>
           <p class="msg" id="tmsg" role="alert"></p>
@@ -222,7 +221,7 @@
         <div class="empty" id="alEmpty">No alerts yet. You get a notification and a short beep when a price is reached.</div>
       </div>
       <div class="tbody" id="tab-history" role="tabpanel" hidden>
-        <table><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Type</th><th class="r">Qty</th><th class="r">Fill price</th><th class="r">Commission</th><th class="r">P&amp;L before commission</th><th class="r">P&amp;L after commission</th></tr></thead><tbody id="hisBody"></tbody></table>
+        <table><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Type</th><th class="r">Qty</th><th class="r">Fill price</th><th class="r">P&amp;L</th></tr></thead><tbody id="hisBody"></tbody></table>
         <div class="empty" id="hisEmpty">Filled orders will appear here.</div>
       </div>
       <div class="tbody" id="tab-perf" role="tabpanel" hidden>
@@ -275,7 +274,7 @@
       <div class="setcard"><h3>Open orders</h3><div id="accOrd"></div></div>
       <div class="setcard acc-wide"><h3>Recent trades</h3><div id="accHist"></div></div>
     </div>
-    <p class="mut acc-note">Starting balance, leverage, commission and spread are changed on the Settings page.</p>
+    <p class="mut acc-note">Starting balance, leverage and spread are changed on the Settings page.</p>
   </section>
 
   <section class="page" id="page-settings" aria-label="Settings" hidden>
@@ -287,7 +286,6 @@
         <div class="setrows">
           <label class="f">Starting balance (used when you reset)<input class="in" id="pgBal" type="number" min="1000" step="1000"></label>
           <label class="f">Leverage<select id="pgLev"></select></label>
-          <label class="f">Commission per order<input class="in" id="pgFee" type="number" min="0" step="0.01"></label>
           <label class="f">Spread (basis points)<input class="in" id="pgSpr" type="number" min="0" max="50" step="0.5"></label>
         </div>
         <div class="setbtns"><button type="button" class="btn sm pri" id="pgSave">Save settings</button><button type="button" class="btn sm dng" id="pgRst">Reset account</button></div>
