@@ -855,3 +855,5 @@ body.no-pos .posbar{display:none!important}
 .posbar #pbText .tx{display:flex;align-items:center;padding:0 8px}
 .posbar #pbClose{height:22px;padding:0 7px;border:1px solid var(--c,var(--accent));border-radius:0 4px 4px 0;background:var(--panel);color:var(--c,var(--accent));font-size:16px;font-weight:700;line-height:20px;cursor:pointer}
 .posbar #pbClose:hover{background:var(--panel2)}
+/* the close button joins the pill: no gap and no border between them */
+.posbar #pbClose{margin-left:-6px;border-left:0}
