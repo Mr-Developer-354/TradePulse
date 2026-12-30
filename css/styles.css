@@ -64,7 +64,7 @@ button{cursor:pointer}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .ph h2{margin:0;font-size:13px;font-weight:600}
 .list{overflow-y:auto;flex:1}
-.wi{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 14px;background:transparent;border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);text-align:left}
+.wi{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 14px;background:transparent;border:0;border-left:3px solid transparent;border-bottom:1px solid var(--grid);text-align:left}
 .wi:hover{background:var(--panel2)}
 .wi[aria-current="true"]{background:var(--panel2);border-left-color:var(--accent)}
 .wi.live{background:color-mix(in srgb,var(--accent) 12%,transparent)}
@@ -79,7 +79,7 @@ button{cursor:pointer}
 @media (max-width:1099px){
   .watch .ph{display:none}
   .list{display:flex;overflow-x:auto;overflow-y:hidden}
-  .wi{min-width:150px;border-bottom:0;border-right:1px solid var(--line);border-left:0;border-top:3px solid transparent}
+  .wi{min-width:150px;border-bottom:0;border-right:1px solid var(--grid);border-left:0;border-top:3px solid transparent}
   .wi[aria-current="true"]{border-top-color:var(--accent)}
 }
 
@@ -147,7 +147,7 @@ dl.sum dt{color:var(--muted)} dl.sum dd{margin:0;text-align:right}
 .tbody{flex:1;overflow:auto}
 table{width:100%;border-collapse:collapse;white-space:nowrap}
 th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:400;color:var(--muted);padding:7px 12px;border-bottom:1px solid var(--line);font-size:12px}
-td{padding:7px 12px;border-bottom:1px solid var(--line)}
+td{padding:7px 12px;border-bottom:1px solid var(--grid)}
 th.r,td.r{text-align:right}
 .lnk{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .tag{display:inline-block;padding:0 6px;border-radius:4px;font-size:11px;margin-left:4px}
@@ -538,7 +538,7 @@ body.resizing-x{user-select:none;cursor:col-resize}
 @media (max-width:1099px){.swz{display:none}}
 
 /* watchlist: column headers (sort) and manual order (drag grip) */
-.wlhead{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:6px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.wlhead{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:6px 14px;border-bottom:1px solid var(--grid);font-size:11px;color:var(--muted)}
 .wlhead button{background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
 .wlhead button:hover{color:var(--ink)}
 .wlhead button[aria-sort="ascending"],.wlhead button[aria-sort="descending"]{color:var(--ink);font-weight:600}
@@ -717,7 +717,7 @@ body.no-pos .posbar{display:none!important}
 .wm-add{display:flex;gap:8px;margin:12px 0 6px}
 .wm-add .in{flex:1;min-width:0}
 .wm-syms{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;max-height:60vh;overflow:auto}
-.wm-syms li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.wm-syms li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--grid)}
 .wm-syms li:last-child{border-bottom:0}
 .wm-syms li.empty{color:var(--muted);justify-content:center}
 .wm-sym{font-weight:600;flex:1}
@@ -739,7 +739,7 @@ body.no-pos .posbar{display:none!important}
 .acc-wide{grid-column:1/-1}
 @media (max-width:759px){.acc-grid{grid-template-columns:1fr}}
 .acc-t{width:100%;border-collapse:collapse;font-size:12px}
-.acc-t th,.acc-t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.acc-t th,.acc-t td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
 .acc-t th{color:var(--muted);font-weight:500}
 .acc-t .r{text-align:right}
 .acc-t td.up{color:var(--up)}
@@ -753,7 +753,7 @@ body.no-pos .posbar{display:none!important}
   .watch .ph{display:flex}
   .list{display:block;overflow-y:auto;overflow-x:hidden}
   .wlhead{display:flex}
-  .wi{min-width:0;border:0;border-bottom:1px solid var(--line);border-left:3px solid transparent;border-top:0;border-right:0}
+  .wi{min-width:0;border:0;border-bottom:1px solid var(--grid);border-left:3px solid transparent;border-top:0;border-right:0}
   .wi[aria-current="true"]{border-left-color:var(--accent);border-top-color:transparent}
   .book{height:auto}
 }
