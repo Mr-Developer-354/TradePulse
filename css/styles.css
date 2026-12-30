@@ -817,3 +817,10 @@ body.no-pos .posbar{display:none!important}
 /* the timeframe button looks like the chart type and indicator buttons beside it */
 .ctools .tfbtn{height:30px;padding:0 10px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;color:var(--ink);font-weight:600;white-space:nowrap}
 .ctools .tfbtn:hover,.ctools .tfbtn[aria-expanded="true"]{border-color:var(--muted)}
+
+/* stop-loss pill: outlined, the quantity filled with the colour, the close button outlined */
+.tpill.sl{--c:var(--c1);--on-c:#FFFFFF;background:var(--panel);color:var(--c);border:1px solid var(--c);padding:0 3px 0 0}
+.tpill.sl .tq{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 7px;background:var(--c);color:var(--on-c);border-radius:3px 0 0 3px}
+.tpill.sl .tx{padding-left:4px}
+.tpill.sl .tx-x{background:transparent;color:var(--c);border:1px solid var(--c)}
+.tpill.sl .tx-x:hover{background:var(--panel2)}

@@ -1696,10 +1696,12 @@ function setPillText(el,o,price,edge){
   const full=ordLabel(o),short={'Stop loss':'SL','Take profit':'TP','Trailing stop':'TS'}[full]||full;
   // expected result if this exit fills at its price (the price itself is on the price scale)
   const pos=S.pos[o.sym],exp=o.reduceOnly&&pos&&price>0?(price-pos.avg)*pos.qty*uf(o.sym):null;
-  el.querySelector('.tx').textContent=pre+fq(o.sym,o.qty)+' · '+short+(exp!=null?' · '+smoney(exp):'');
+  el.querySelector('.tq').textContent=pre+fq(o.sym,o.qty);
+  el.querySelector('.tx').textContent=' · '+short+(exp!=null?' · '+smoney(exp):'');
   // colour by type: stop loss red, take profit blue, other orders by side
   const kind=o.tag==='Stop loss'?'sl':o.tag==='Take profit'?'tp':(o.side==='buy'?'buy':'sell');
   el.classList.toggle('buy',kind==='buy');el.classList.toggle('sell',kind==='sell'||kind==='sl');el.classList.toggle('tp',kind==='tp');
+  el.classList.toggle('sl',kind==='sl'); // stop loss: outlined, with the quantity filled
   el.classList.toggle('nodrag',!canDragOrd(o));
   el.title=full+' · '+(canDragOrd(o)?'Drag up or down to change the price':'Moves automatically');
 }
@@ -1707,7 +1709,7 @@ function pillEl(o){
   let el=PILLS[o.id];
   if(!el){
     el=document.createElement('div');el.className='tpill';el.dataset.oid=o.id;
-    el.innerHTML='<span class="tx"></span><button type="button" class="tx-x" title="Cancel order" aria-label="Cancel order">×</button>';
+    el.innerHTML='<span class="tq"></span><span class="tx"></span><button type="button" class="tx-x" title="Cancel order" aria-label="Cancel order">×</button>';
     el.addEventListener('pointerdown',pillDown);el.addEventListener('pointermove',pillMove);
     el.addEventListener('pointerup',pillUp);el.addEventListener('pointercancel',pillCancel);
     el.querySelector('.tx-x').addEventListener('click',()=>cancelFromPill(o.id));
