@@ -829,3 +829,10 @@ body.no-pos .posbar{display:none!important}
 .tpill.sl{font-size:12px;font-weight:700}
 .tpill.sl .tx{font-weight:700}
 .tpill.sl .tx-x{width:18px;height:18px;font-size:16px;font-weight:700;line-height:18px}
+
+/* take-profit pill: the stop-loss design in green */
+.tpill.tp{--c:var(--up);--on-c:#FFFFFF;background:var(--panel);color:var(--c);border:1px solid var(--c);padding:0 3px 0 0;font-size:12px;font-weight:700}
+.tpill.tp .tq{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 7px;background:var(--c);color:var(--on-c);border-radius:3px 0 0 3px}
+.tpill.tp .tx{padding-left:4px;font-weight:700}
+.tpill.tp .tx-x{width:18px;height:18px;padding:0;border:0;background:transparent;color:var(--c);font-size:16px;font-weight:700;line-height:18px}
+.tpill.tp .tx-x:hover{background:var(--panel2)}
