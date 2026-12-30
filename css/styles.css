@@ -824,3 +824,8 @@ body.no-pos .posbar{display:none!important}
 .tpill.sl .tx{padding-left:4px}
 .tpill.sl .tx-x{background:transparent;color:var(--c);border:0}
 .tpill.sl .tx-x:hover{background:var(--panel2)}
+
+/* stop-loss pill: bolder, larger text and close icon */
+.tpill.sl{font-size:12px;font-weight:700}
+.tpill.sl .tx{font-weight:700}
+.tpill.sl .tx-x{width:18px;height:18px;font-size:16px;font-weight:700;line-height:18px}
