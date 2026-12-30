@@ -369,10 +369,13 @@ button.bs:hover{background:var(--panel2)}
 .tpill .tx{overflow:hidden;text-overflow:ellipsis}
 .tpill .tx-x{flex:none;width:16px;height:16px;padding:0;border:0;border-radius:3px;background:rgba(0,0,0,.18);color:inherit;font-size:13px;line-height:16px}
 .tpill .tx-x:hover{background:rgba(0,0,0,.36)}
-.ghost{position:absolute;left:0;height:0;border-top:1px dashed var(--c,var(--ink));pointer-events:none}
-.ghost.buy{--c:var(--up);--on-c:var(--on-up)}
-.ghost.sell{--c:var(--down);--on-c:var(--on-down)}
-.ghost span{position:absolute;right:6px;bottom:3px;padding:1px 6px;border-radius:4px;background:var(--c,var(--ink));color:var(--on-c,var(--panel));font-size:11px;white-space:nowrap}
+.ghost{position:absolute;left:0;height:0;border-top:1px solid var(--c,var(--ink));pointer-events:none}
+.ghost.buy{--c:var(--accent);--on-c:#FFFFFF}
+.ghost.sell{--c:var(--down);--on-c:#FFFFFF}
+.ghost .gp{position:absolute;right:6px;top:-10px;display:flex;align-items:stretch;height:20px;background:var(--panel);border:1px solid var(--c,var(--ink));border-radius:4px;color:var(--c,var(--ink));font-size:12px;font-weight:700;line-height:18px;white-space:nowrap}
+.ghost .tq{display:flex;align-items:center;padding:0 7px;background:var(--c,var(--ink));color:var(--on-c,#fff);border-radius:3px 0 0 3px;font-style:normal}
+.ghost .tq:empty{display:none}
+.ghost .tx{font-style:normal;align-self:center;padding:0 7px 0 6px}
 body.placing,body.placing *{cursor:grabbing!important}
 .dtools{position:relative;flex:0 0 auto;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;overflow-y:auto;scrollbar-width:none;background:var(--panel);border:0;border-right:1px solid var(--line)}
 .dtools::-webkit-scrollbar{display:none}

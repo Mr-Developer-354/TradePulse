@@ -1829,7 +1829,8 @@ function placeMove(e){
   if(PLACE.price==null){g.hidden=true;return}
   const kind=placeKind(PLACE.side,PLACE.price);
   g.hidden=false;g.className='ghost '+PLACE.side;g.style.top=y+'px';g.style.right=psW()+'px';
-  g.querySelector('span').textContent=kind?(kind==='limit'?'Limit':'Stop')+' '+PLACE.side+' @ '+px2(PLACE.price):'Drop away from the price';
+  g.querySelector('.tq').textContent=fq(ui.sym,parseFloat($('#qty').value)||0);
+  g.querySelector('.tx').textContent=kind?(kind==='limit'?'Limit':'Stop')+' '+PLACE.side+' @ '+px2(PLACE.price):'Drop away from the price';
 }
 function cleanupPlace(){
   PLACE=null;document.body.classList.remove('placing');
@@ -1863,7 +1864,8 @@ function protMove(e){
   if(PROT.price==null){g.hidden=true;return}
   g.hidden=false;g.className='ghost';g.style.setProperty('--c',css(PROT.kind==='tp'?'--up':'--down'));
   g.style.top=y+'px';g.style.right=psW()+'px';
-  g.querySelector('span').textContent=PROT_NAME[PROT.kind]+' @ '+px2(PROT.price);
+  g.querySelector('.tq').textContent='';
+  g.querySelector('.tx').textContent=PROT_NAME[PROT.kind]+' @ '+px2(PROT.price);
 }
 function cleanupProtect(){
   PROT=null;document.body.classList.remove('placing');
