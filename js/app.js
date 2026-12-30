@@ -774,12 +774,12 @@ function syncLines(){
   priceLines.forEach(l=>{try{SR.main.removePriceLine(l)}catch(e){}});priceLines=[];posLine=null;trailLines=[];
   for(const k in LIVE)delete LIVE[k];
   const p=S.pos[ui.sym];
-  if(p&&chartPref().tPos){posLine=SR.main.createPriceLine({price:p.avg,color:css('--accent'),lineWidth:1,lineStyle:0,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
+  if(p&&chartPref().tPos){posLine=SR.main.createPriceLine({price:p.avg,color:p.qty>0?css('--accent'):css('--down'),lineWidth:1,lineStyle:0,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
   for(const k in LINE_BY_OID)delete LINE_BY_OID[k];
   if(chartPref().tOrd)S.orders.filter(o=>o.sym===ui.sym).forEach(o=>{
     // stop-loss lines are orange and take-profit lines green, both solid; the other order lines stay dotted
     const sl=o.reduceOnly&&o.tag==='Stop loss',tp=o.reduceOnly&&o.tag==='Take profit';
-    const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:sl?css('--c1'):tp?css('--up'):o.reduceOnly?css('--c1'):css('--accent'),lineWidth:1,lineStyle:sl||tp||!o.reduceOnly?0:1,axisLabelVisible:true,title:''});
+    const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:sl?css('--c1'):tp?css('--up'):o.reduceOnly?css('--c1'):(o.side==='buy'?css('--accent'):css('--down')),lineWidth:1,lineStyle:sl||tp||!o.reduceOnly?0:1,axisLabelVisible:true,title:''});
     priceLines.push(line);LINE_BY_OID[o.id]=line;
     if(o.type==='trail')trailLines.push({o,line});
   });
@@ -792,7 +792,7 @@ function updatePosLine(){
   trailLines.forEach(t=>{try{t.line.applyOptions({price:t.o.stop})}catch(e){}});
   const p=S.pos[ui.sym];if(!p||!posLine)return;
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
-  posLine.applyOptions({title:'',color:css('--accent')});
+  posLine.applyOptions({title:'',color:p.qty>0?css('--accent'):css('--down')});
 }
 
 /* equity chart */
@@ -1996,7 +1996,7 @@ function renderPosBar(){
   for(const [id,k] of [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']])
     $('#'+id).classList.toggle('done',S.orders.some(o=>o.sym===ui.sym&&o.reduceOnly&&o.tag===TAGS[k]));
   // sit the bar on the position's average-price line; hide it if that price is off the chart
-  bar.style.setProperty('--c',css('--accent')); // open positions are blue
+  bar.style.setProperty('--c',p.qty>0?css('--accent'):css('--down')); // long is blue, short is red
   bar.hidden=false;
   const y=pToY(p.avg),H=bar.parentElement.clientHeight;
   if(y==null||y<0||y>H){bar.hidden=true;return}

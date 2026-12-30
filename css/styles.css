@@ -371,7 +371,7 @@ button.bs:hover{background:var(--panel2)}
 .tpill .tx-x:hover{background:rgba(0,0,0,.36)}
 .ghost{position:absolute;left:0;height:0;border-top:1px solid var(--c,var(--ink));pointer-events:none}
 .ghost.buy{--c:var(--accent);--on-c:#FFFFFF}
-.ghost.sell{--c:var(--accent);--on-c:#FFFFFF}
+.ghost.sell{--c:var(--down);--on-c:#FFFFFF}
 .ghost .gp{position:absolute;right:6px;top:-10px;display:flex;align-items:stretch;height:20px;background:var(--panel);border:1px solid var(--c,var(--ink));border-radius:4px;color:var(--c,var(--ink));font-size:12px;font-weight:700;line-height:18px;white-space:nowrap}
 .ghost .tq{display:flex;align-items:center;padding:0 7px;background:var(--c,var(--ink));color:var(--on-c,#fff);border-radius:3px 0 0 3px;font-style:normal}
 .ghost .tq:empty{display:none}
@@ -842,7 +842,7 @@ body.no-pos .posbar{display:none!important}
 
 /* entry-order pill: the stop-loss design, blue for a long (buy) and red for a short (sell) */
 .tpill.ord.buy{--c:var(--accent)}
-.tpill.ord.sell{--c:var(--accent)}
+.tpill.ord.sell{--c:var(--down)}
 .tpill.ord{--on-c:#FFFFFF;background:var(--panel);color:var(--c);border:1px solid var(--c);padding:0 3px 0 0;font-size:12px;font-weight:700}
 .tpill.ord .tq{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 7px;background:var(--c);color:var(--on-c);border-radius:3px 0 0 3px}
 .tpill.ord .tx{padding-left:4px;font-weight:700}
@@ -858,5 +858,3 @@ body.no-pos .posbar{display:none!important}
 /* the close button joins the pill: no gap and no border between them */
 .posbar #pbClose{margin-left:-6px;border-left:0}
 
-/* open positions and placed orders are blue, whichever side they are on */
-.posbar #pbText{--c:var(--accent)}
