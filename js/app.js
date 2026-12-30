@@ -1984,9 +1984,7 @@ function renderPosBar(){
   const bar=$('#posbar');if(!bar)return;
   const p=S.pos[ui.sym];if(!p){bar.hidden=true;return}
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
-  // outlined pill: quantity, a divider, then the P&L in its colour; the direction is in the tooltip
-  $('#pbText').innerHTML=fq(ui.sym,Math.abs(p.qty))+'<i class="pbdiv"></i><b class="'+cls(pl)+'">'+plText(p,pl)+'</b>';
-  $('#pbText').title=(p.qty>0?'Long':'Short')+' position';
+  $('#pbText').innerHTML=(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' · <b class="'+cls(pl)+'">'+plText(p,pl)+'</b>';
   // hide TP / SL / TS once that protection is already on the chart
   for(const [id,k] of [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']])
     $('#'+id).classList.toggle('done',S.orders.some(o=>o.sym===ui.sym&&o.reduceOnly&&o.tag===TAGS[k]));
