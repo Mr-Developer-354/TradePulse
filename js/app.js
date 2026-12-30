@@ -777,7 +777,9 @@ function syncLines(){
   if(p&&chartPref().tPos){posLine=SR.main.createPriceLine({price:p.avg,color:css('--accent'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
   for(const k in LINE_BY_OID)delete LINE_BY_OID[k];
   if(chartPref().tOrd)S.orders.filter(o=>o.sym===ui.sym).forEach(o=>{
-    const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:o.reduceOnly?(o.tag==='Stop loss'?css('--down'):o.tag==='Take profit'?css('--accent'):css('--c1')):(o.side==='buy'?css('--accent'):css('--down')),lineWidth:1,lineStyle:1,axisLabelVisible:true,title:''});
+    // a stop-loss line is orange and solid; the other order lines stay dotted
+    const sl=o.reduceOnly&&o.tag==='Stop loss';
+    const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:sl?css('--c1'):o.reduceOnly?(o.tag==='Take profit'?css('--accent'):css('--c1')):(o.side==='buy'?css('--accent'):css('--down')),lineWidth:1,lineStyle:sl?0:1,axisLabelVisible:true,title:''});
     priceLines.push(line);LINE_BY_OID[o.id]=line;
     if(o.type==='trail')trailLines.push({o,line});
   });
