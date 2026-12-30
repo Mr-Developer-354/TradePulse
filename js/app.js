@@ -774,7 +774,7 @@ function syncLines(){
   priceLines.forEach(l=>{try{SR.main.removePriceLine(l)}catch(e){}});priceLines=[];posLine=null;trailLines=[];
   for(const k in LIVE)delete LIVE[k];
   const p=S.pos[ui.sym];
-  if(p&&chartPref().tPos){posLine=SR.main.createPriceLine({price:p.avg,color:css('--accent'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
+  if(p&&chartPref().tPos){posLine=SR.main.createPriceLine({price:p.avg,color:p.qty>0?css('--up'):css('--down'),lineWidth:1,lineStyle:0,axisLabelVisible:true,title:''});priceLines.push(posLine);updatePosLine()}
   for(const k in LINE_BY_OID)delete LINE_BY_OID[k];
   if(chartPref().tOrd)S.orders.filter(o=>o.sym===ui.sym).forEach(o=>{
     // stop-loss lines are orange and take-profit lines green, both solid; the other order lines stay dotted
@@ -792,7 +792,7 @@ function updatePosLine(){
   trailLines.forEach(t=>{try{t.line.applyOptions({price:t.o.stop})}catch(e){}});
   const p=S.pos[ui.sym];if(!p||!posLine)return;
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
-  posLine.applyOptions({title:'',color:pl>=0?css('--up'):css('--down')});
+  posLine.applyOptions({title:'',color:p.qty>0?css('--up'):css('--down')});
 }
 
 /* equity chart */
@@ -1989,12 +1989,14 @@ function renderPosBar(){
   const bar=$('#posbar');if(!bar)return;
   const p=S.pos[ui.sym];if(!p){bar.hidden=true;return}
   const pl=(M[ui.sym].price-p.avg)*p.qty*uf(ui.sym);
-  $('#pbText').innerHTML=(p.qty>0?'Long ':'Short ')+fq(ui.sym,Math.abs(p.qty))+' · <b class="'+cls(pl)+'">'+plText(p,pl)+'</b>';
+  // quantity filled in the side's colour, then the P&L in an outlined pill; the direction is in the tooltip
+  $('#pbText').innerHTML='<span class="tq">'+fq(ui.sym,Math.abs(p.qty))+'</span><span class="tx">'+plText(p,pl)+'</span>';
+  $('#pbText').title=(p.qty>0?'Long':'Short')+' position';
   // hide TP / SL / TS once that protection is already on the chart
   for(const [id,k] of [['pbTp','tp'],['pbSl','sl'],['pbTr','trail']])
     $('#'+id).classList.toggle('done',S.orders.some(o=>o.sym===ui.sym&&o.reduceOnly&&o.tag===TAGS[k]));
   // sit the bar on the position's average-price line; hide it if that price is off the chart
-  bar.style.setProperty('--c',pl>=0?css('--up'):css('--down'));
+  bar.style.setProperty('--c',p.qty>0?css('--up'):css('--down')); // green for long, red for short
   bar.hidden=false;
   const y=pToY(p.avg),H=bar.parentElement.clientHeight;
   if(y==null||y<0||y>H){bar.hidden=true;return}

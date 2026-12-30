@@ -848,3 +848,10 @@ body.no-pos .posbar{display:none!important}
 .tpill.ord .tx{padding-left:4px;font-weight:700}
 .tpill.ord .tx-x{width:18px;height:18px;padding:0;border:0;background:transparent;color:var(--c);font-size:16px;font-weight:700;line-height:18px}
 .tpill.ord .tx-x:hover{background:var(--panel2)}
+
+/* position bar: the order design, green for long and red for short; quantity filled, P&L outlined, close joined on the right */
+.posbar #pbText{display:inline-flex;align-items:stretch;height:22px;padding:0;background:var(--panel);border:1px solid var(--c,var(--accent));border-right:0;border-radius:4px 0 0 4px;color:var(--c,var(--accent));font-size:12px;font-weight:700;line-height:20px;white-space:nowrap}
+.posbar #pbText .tq{display:flex;align-items:center;padding:0 8px;background:var(--c,var(--accent));color:#FFFFFF;border-radius:3px 0 0 3px}
+.posbar #pbText .tx{display:flex;align-items:center;padding:0 8px}
+.posbar #pbClose{height:22px;padding:0 7px;border:1px solid var(--c,var(--accent));border-radius:0 4px 4px 0;background:var(--panel);color:var(--c,var(--accent));font-size:16px;font-weight:700;line-height:20px;cursor:pointer}
+.posbar #pbClose:hover{background:var(--panel2)}
