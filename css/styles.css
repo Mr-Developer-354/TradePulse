@@ -817,3 +817,9 @@ body.no-pos .posbar{display:none!important}
 /* the timeframe button looks like the chart type and indicator buttons beside it */
 .ctools .tfbtn{height:30px;padding:0 10px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;color:var(--ink);font-weight:600;white-space:nowrap}
 .ctools .tfbtn:hover,.ctools .tfbtn[aria-expanded="true"]{border-color:var(--muted)}
+
+/* position bar: outlined pill (quantity, divider, P&L) with the close button joined on its right */
+.posbar #pbText{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--c,var(--accent));border-right:0;border-radius:4px 0 0 4px;background:var(--panel);color:var(--ink)}
+.posbar #pbText b{color:var(--c,var(--accent))}
+.posbar .pbdiv{display:inline-block;flex:none;width:1px;height:12px;margin:0 8px;background:var(--c,var(--accent))}
+.posbar #pbClose{height:22px;padding:0 7px;border:1px solid var(--c,var(--accent));border-radius:0 4px 4px 0;background:var(--panel);color:var(--c,var(--accent));font-size:14px;line-height:1;cursor:pointer}
