@@ -779,7 +779,7 @@ function syncLines(){
   if(chartPref().tOrd)S.orders.filter(o=>o.sym===ui.sym).forEach(o=>{
     // stop-loss lines are orange and take-profit lines green, both solid; the other order lines stay dotted
     const sl=o.reduceOnly&&o.tag==='Stop loss',tp=o.reduceOnly&&o.tag==='Take profit';
-    const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:sl?css('--c1'):tp?css('--up'):o.reduceOnly?css('--c1'):(o.side==='buy'?css('--accent'):css('--down')),lineWidth:1,lineStyle:sl||tp?0:1,axisLabelVisible:true,title:''});
+    const line=SR.main.createPriceLine({price:o.type==='limit'?o.limit:o.stop,color:sl?css('--c1'):tp?css('--up'):o.reduceOnly?css('--c1'):(o.side==='buy'?css('--accent'):css('--down')),lineWidth:1,lineStyle:sl||tp||!o.reduceOnly?0:1,axisLabelVisible:true,title:''});
     priceLines.push(line);LINE_BY_OID[o.id]=line;
     if(o.type==='trail')trailLines.push({o,line});
   });
@@ -1702,6 +1702,7 @@ function setPillText(el,o,price,edge){
   const kind=o.tag==='Stop loss'?'sl':o.tag==='Take profit'?'tp':(o.side==='buy'?'buy':'sell');
   el.classList.toggle('buy',kind==='buy');el.classList.toggle('sell',kind==='sell'||kind==='sl');el.classList.toggle('tp',kind==='tp');
   el.classList.toggle('sl',kind==='sl'); // stop loss: outlined, with the quantity filled
+  el.classList.toggle('ord',!o.reduceOnly); // entry orders: same outlined design, blue for long and red for short
   el.classList.toggle('nodrag',!canDragOrd(o));
   el.title=full+' · '+(canDragOrd(o)?'Drag up or down to change the price':'Moves automatically');
 }
